@@ -1097,6 +1097,21 @@ const chatUnread = (code)=>{
 };
 const chatUnreadAll = ()=> S.orders.reduce((n,o)=>n+(o.code?chatUnread(o.code):0),0);
 
+/* The shop's database can refuse us \u2014 usually because its rules were never
+   republished after the staff logins went in. Silence looked like "nothing
+   has happened yet", which is the one thing it must never look like. */
+const LINK={bad:null, since:0};
+function linkTrouble(what){ if(!LINK.bad){ LINK.bad=what; LINK.since=Date.now(); render(); } }
+function linkOK(){ if(LINK.bad){ LINK.bad=null; render(); } }
+function linkWarn(){
+  if(!LINK.bad) return null;
+  return el("div","idwarn",
+    `<b>Live updates aren't coming through</b>`+
+    `<span>Your order is with the shop \u2014 this page just can't show its progress `+
+    `or their replies at the moment. Ring ${esc(SHOP_PHONE||"the shop")} for an update.`+
+    `<br><small style="opacity:.6">Shop: republish your Firestore rules.</small></span>`);
+}
+
 async function chatPull(codes){
   if(!cloudOn()||!codes.length) return false;
   let fresh=null;
@@ -1104,6 +1119,7 @@ async function chatPull(codes){
     try{
       const r=await fetch(`${FS()}/chats/${encodeURIComponent(code)}?key=${CLOUD.apiKey}`,
                           {headers:(await token())?{Authorization:"Bearer "+(await token())}:{}});
+      if(r.status===401||r.status===403){ linkTrouble("chat"); continue; }
       if(!r.ok) continue;
       const d=fsDoc(await r.json());
       const before=((CHATS[code]||{}).fromShop||[]).length;
@@ -1149,7 +1165,10 @@ async function checkMine(){
   for(const o of live){
     try{
       const r=await fetch(`${FS()}/status/${encodeURIComponent(o.code)}?key=${CLOUD.apiKey}`);
+      if(r.status===401||r.status===403){ linkTrouble("read"); continue; }
+      if(r.status===404){ linkOK(); continue; }
       if(!r.ok) continue;
+      linkOK();
       const doc=fsDoc(await r.json())||{};
       const st=doc.state;
 
@@ -1460,7 +1479,7 @@ const deliverOn   = ()=> !!DELIV.on && withinHours();
 /* If both are shut there is nothing to order, however the page got here. */
 const takingOrders = ()=> collectOn() || deliverOn();
 
-const BUILD="28 Nov 19:10";
+const BUILD="28 Nov 21:30";
 const BANDS_DEFAULT=[{mi:1.5,fee:1.49},{mi:2,fee:1.79},{mi:3,fee:1.99}];
 const DELIV={on:false, fee:1.49, bag:0.20, collect:0.50, min:0, area:"", mins:"",
              bands:BANDS_DEFAULT.slice()};
@@ -1821,7 +1840,7 @@ async function pullAccount(){
     const remote=doc.orders||[];
     if(!remote.length) return;
     const byCode=new Map();
-    const rank={new:0,picking:1,ready:2,collected:3,cancelled:3};
+    const rank={new:0,picking:1,ready:2,onway:3,collected:4,cancelled:4};
     [...remote, ...S.orders].forEach(o=>{
       if(!o?.code) return;
       const have=byCode.get(o.code);
@@ -2739,6 +2758,7 @@ function viewMyOrders(){
   b.onclick=()=>{ S.screen="shop"; render(); };
   head.append(b, el("h1",null, onHistory?"Order history":"My orders"));
   f.appendChild(head);
+  const lw=linkWarn(); if(lw) f.appendChild(lw);
 
   if(!S.orders.length){
     f.appendChild(el("div","empty","<b>No orders yet</b><p>Once you send one it'll be saved here with its collection code.</p>"));

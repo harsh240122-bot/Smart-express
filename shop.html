@@ -1384,10 +1384,13 @@ async function chatSend(code,text){
   if(!cloudOn()||!signedIn()) return;
   try{
     const t=await cloudAuth();
+    const ord=(S.orders||[]).find(x=>x.code===code)||{};
     const r=await fetch(`${FS()}/chats/${encodeURIComponent(code)}?key=${CLOUD.apiKey}`+
-                        `&updateMask.fieldPaths=fromShop&updateMask.fieldPaths=code`,{
+                        `&updateMask.fieldPaths=fromShop&updateMask.fieldPaths=code`+
+                        `&updateMask.fieldPaths=cuid&updateMask.fieldPaths=name`,{
       method:"PATCH", headers:{"Content-Type":"application/json",Authorization:"Bearer "+t},
-      body:JSON.stringify({fields:fsFields({code, fromShop:CHATS[code].fromShop})})});
+      body:JSON.stringify({fields:fsFields({code, cuid:ord.cuid||"", name:ord.customer||"",
+                                            fromShop:CHATS[code].fromShop})})});
     if(!r.ok) throw new Error("send failed ("+r.status+")");
   }catch(e){
     toast("Message saved here but not sent: "+e.message);
@@ -1454,6 +1457,7 @@ async function pullCloudOrders(){
                      mode: dv?"delivery":"collect",
                      address: d.address||"", postcode: d.postcode||"", dnote: d.dnote||"",
                      fee: Number(d.fee)||0, feeNote: d.feeNote||"", pin: d.pin||"",
+                     cuid: d.uid||"",
                      day:S.today, createdAt:d.createdAt||new Date().toISOString(), by:"customer"});
       toast(dv ? `New DELIVERY order \u2014 ${d.customer||"customer"}`
                : `New online order \u2014 ${d.customer||"customer"}`);
@@ -1825,14 +1829,31 @@ async function markLineOut(o, idx, out){
 }
 
 async function publishStatus(o,state,extra){
-  if(!cloudOn() || !signedIn() || !o?.code) return;
+  if(!cloudOn() || !signedIn() || !o?.code) return true;
   try{
     const t=await cloudAuth();
-    await fetch(`${FS()}/status/${encodeURIComponent(o.code)}?key=${CLOUD.apiKey}`,{
+    const r=await fetch(`${FS()}/status/${encodeURIComponent(o.code)}?key=${CLOUD.apiKey}`,{
       method:"PATCH", headers:{"Content-Type":"application/json",Authorization:"Bearer "+t},
       body:JSON.stringify({fields:fsFields({state, updatedAt:new Date().toISOString(),
         ...(extra||{})})})});
-  }catch(e){}
+    if(r.ok) return true;
+    tellStatusFailed(o, r.status);
+    return false;
+  }catch(e){ tellStatusFailed(o, 0); return false; }
+}
+
+/* A refused write means the customer's phone shows nothing at all, which
+   is worse than an error. Say so where it will be seen. */
+let statusGripe=0;
+function tellStatusFailed(o, code){
+  const who = ME.role && ME.role!=="owner" ? `A ${myRole().name.toLowerCase()} login can't publish order progress. `
+                                           : "";
+  const why = code===403||code===401
+    ? `${who}The database rules are refusing it \u2014 republish them in Firebase \u2192 Firestore Database \u2192 Rules.`
+    : `Couldn't reach the customer's copy of the order${code?" ("+code+")":""}.`;
+  if(Date.now()-statusGripe > 8000){ statusGripe=Date.now(); toast("Customer NOT told \u2014 "+why); }
+  addNote({kind:"warn", title:`Order ${o.code||""}: the customer wasn't told`,
+           body:why, orderId:o.id||""});
 }
 
 /* Photos are shrunk on the phone before they are saved: 320px, JPEG.
@@ -2630,7 +2651,8 @@ async function setOrderStatus(o,status,idCheck){
       patch.pinCheck={ result:idCheck.pin, at:new Date().toISOString(), by:deviceName()||"" };
     if(status==="cancelled") patch.cancelledAt=new Date().toISOString();
     await ordersRef().doc(o.id).update(patch);
-    publishStatus(o,status);
+    const told=await publishStatus(o,status);
+    if(!told && status==="onway") toast("Marked on the way here, but the customer wasn't notified");
     if(status==="ready"){
       try{ S.room?.emit("changed",{by:S.uid,text:`${o.customer} ${o.code} is ready`}); }catch(e){}
       toast(o.phone ? `Marked ready — ring ${o.customer} on ${o.phone}` : `${o.code} is ready for collection`);
@@ -3246,7 +3268,7 @@ function chrome(){
 }
 
 
-const BUILD="28 Nov 19:10";
+const BUILD="28 Nov 21:30";
 function locked(){ return cloudOn() && (!signedIn() || ME.revoked); }
 
 function render(){
