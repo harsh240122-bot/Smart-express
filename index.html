@@ -868,6 +868,101 @@
     font-size:14.5px;max-width:680px;margin:0 auto;box-shadow:0 16px 40px -14px rgba(0,0,0,.9);
   }
 
+
+  /* ---------- the delivered animation ----------
+     Built in the same language as the shopfront intro: flat bold shapes,
+     one weight of white, a green strike at the end. The door swings open,
+     the bag comes down, the mark on it lights. Nothing here is shaded or
+     textured; that is the point. */
+  .film{
+    position:fixed;inset:0;z-index:140;display:grid;place-items:center;
+    overflow:hidden;opacity:0;animation:fmIn .3s ease forwards;
+    -webkit-tap-highlight-color:transparent;cursor:pointer;
+  }
+  @keyframes fmIn{to{opacity:1}}
+  .film.out{animation:fmOut .45s ease forwards}
+  @keyframes fmOut{to{opacity:0}}
+  .dl-night{
+    position:absolute;inset:0;
+    background:
+      radial-gradient(70% 48% at 50% 58%, rgba(34,197,94,.1), transparent 70%),
+      linear-gradient(180deg,#0B0D0F 0%,#101316 52%,#08090B 100%);
+  }
+  .dl-stage{position:relative;display:grid;justify-items:center;padding:0 24px}
+  .dl-scene{width:min(178px,46vw);height:auto;display:block;overflow:visible}
+
+  /* the frame draws itself, the way the sign does in the intro */
+  .dl-frame{stroke:#F2F5F7;animation:dlDraw .5s cubic-bezier(.4,.5,.2,1) .12s forwards}
+  @keyframes dlDraw{to{stroke-dashoffset:0}}
+
+  /* then the door swings away from you */
+  .dl-leaf{
+    transform-box:fill-box;transform-origin:left center;
+    animation:dlOpen .62s cubic-bezier(.45,.05,.25,1) .5s forwards;
+  }
+  @keyframes dlOpen{from{transform:scaleX(1)}to{transform:scaleX(.14)}}
+  .dl-inside{opacity:0;animation:dlInside .5s ease .62s forwards}
+  @keyframes dlInside{to{opacity:1}}
+
+  /* the bag comes down and takes its own weight */
+  .dl-bag{transform:translateY(-74px);animation:dlFall .4s cubic-bezier(.5,.02,.72,.62) .98s forwards}
+  @keyframes dlFall{to{transform:translateY(0)}}
+  .dl-settle{transform-box:fill-box;transform-origin:50% 100%;
+             animation:dlSettle .3s cubic-bezier(.3,.6,.4,1) 1.38s both}
+  @keyframes dlSettle{
+    0%{transform:scaleY(1) scaleX(1)}
+    28%{transform:scaleY(.94) scaleX(1.05)}
+    64%{transform:scaleY(1.012) scaleX(.992)}
+    100%{transform:none}
+  }
+  /* two stutters, then it holds — the same strike as the shopfront sign */
+  .dl-mark{animation:dlStrike .9s steps(1,end) 1.6s forwards}
+  @keyframes dlStrike{
+    0%   {filter:none;opacity:.5}
+    8%   {filter:drop-shadow(0 0 8px rgba(34,197,94,.95));opacity:1}
+    16%  {filter:none;opacity:.45}
+    27%  {filter:drop-shadow(0 0 11px rgba(34,197,94,1));opacity:1}
+    34%  {filter:none;opacity:.55}
+    46%,100%{filter:drop-shadow(0 0 14px rgba(34,197,94,.8))
+             drop-shadow(0 0 30px rgba(34,197,94,.35));opacity:1}
+  }
+  .dl-pool{opacity:0;animation:dlPool .6s ease 1.7s forwards}
+  @keyframes dlPool{to{opacity:1}}
+
+  /* the words, in the intro's own type */
+  .dl-name{display:flex;gap:.03em;justify-content:center;flex-wrap:wrap;margin-top:8px}
+  .dl-name .ch{
+    display:inline-block;color:#fff;letter-spacing:-.008em;
+    font-family:"Archivo",system-ui,sans-serif;font-weight:800;font-stretch:112%;
+    font-size:clamp(1.35rem,6.2vw,2rem);line-height:1;
+    opacity:0;transform:translateY(10px);
+    animation:dlCh .5s cubic-bezier(.22,.9,.3,1) forwards;
+  }
+  @keyframes dlCh{to{opacity:1;transform:none}}
+  .dl-sub{
+    margin-top:10px;font-size:12.5px;font-weight:700;letter-spacing:.005em;
+    color:var(--mint);opacity:0;animation:dlSub .5s ease 2.5s forwards;text-align:center;
+  }
+  @keyframes dlSub{to{opacity:.92}}
+  .dl-chip{
+    margin-top:16px;padding:7px 13px;border-radius:999px;font-size:13px;font-weight:600;
+    color:#4ADE80;background:rgba(34,197,94,.11);border:1px solid rgba(34,197,94,.26);
+    opacity:0;animation:dlSub .5s ease 2.68s forwards;
+  }
+  .dl-tap{
+    position:absolute;left:0;right:0;bottom:-50px;text-align:center;
+    font-size:12.5px;color:#5B6166;opacity:0;animation:dlSub .6s ease 3.2s forwards;
+  }
+
+  @media(prefers-reduced-motion:reduce){
+    .film *{animation:none!important}
+    .film .dl-frame{stroke-dashoffset:0}
+    .film .dl-leaf{transform:scaleX(.14)}
+    .film .dl-inside,.film .dl-pool{opacity:1}
+    .film .dl-bag,.film .dl-settle{transform:none}
+    .film .dl-name .ch,.film .dl-sub,.film .dl-chip,.film .dl-tap{opacity:1;transform:none}
+  }
+
   @media(prefers-reduced-motion:reduce){*{animation-duration:.001ms!important;transition-duration:.001ms!important}}
 </style>
 </head>
@@ -1219,6 +1314,7 @@ async function checkMine(){
         if(st==="ready" && !dv) nowReady=o;
         if(st==="onway" && dv) nowReady=o;
         if(st==="collected") updateMyOrder(o.code,{collectedAt:Date.now()});
+        if(st==="collected") queueFilm({...o, state:st});
       }
     }catch(e){}
   }
@@ -1233,6 +1329,105 @@ async function checkMine(){
     toast(dv?"The driver is on the way to your home":`Order ${nowReady.code} is ready to collect`);
   }
 }
+/* ---------- the delivered animation ----------
+   Plays once, when the shop marks a delivery off. Same flat shapes and
+   same green strike as the shopfront intro, so the two read as one
+   piece of work. Built at the moment it plays, held back while the app
+   is in the background, and skipped for anyone whose phone has asked
+   for less motion. */
+const filmSeen = (code)=>{ try{ return !!localStorage.getItem("smartexpress.film."+code); }
+                           catch(e){ return false; } };
+const markFilm  = (code)=>{ try{ localStorage.setItem("smartexpress.film."+code,"1"); }catch(e){} };
+let filmWaiting=null, filmTimer=null;
+
+function queueFilm(o){
+  if(!o || !o.code || !isDelivOrder(o) || filmSeen(o.code)) return;
+  markFilm(o.code);
+  const bill={code:o.code, total:Number(o.total)||0,
+              name:String(o.name||"").trim().split(/\s+/)[0]||""};
+  if(document.hidden){ filmWaiting=bill; return; }
+  playFilm(bill);
+}
+document.addEventListener("visibilitychange",()=>{
+  if(!document.hidden && filmWaiting){ const b=filmWaiting; filmWaiting=null; playFilm(b); }
+});
+
+const dlScene = ()=>`
+  <svg class="dl-scene" viewBox="0 0 100 118" aria-hidden="true">
+    <defs>
+      <radialGradient id="dlGlow" cx="0.5" cy="0.5" r="0.5">
+        <stop offset="0" stop-color="#22C55E" stop-opacity=".30"/>
+        <stop offset="55%" stop-color="#22C55E" stop-opacity=".10"/>
+        <stop offset="100%" stop-color="#22C55E" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="dlWay" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#22C55E" stop-opacity=".17"/>
+        <stop offset="1" stop-color="#22C55E" stop-opacity=".03"/>
+      </linearGradient>
+    </defs>
+
+    <ellipse class="dl-pool" cx="50" cy="104" rx="46" ry="11" fill="url(#dlGlow)"/>
+
+    <!-- what the open door lets out -->
+    <g class="dl-inside">
+      <rect x="27" y="29" width="46" height="73" rx="3" fill="url(#dlWay)"/>
+      <rect x="27" y="29" width="2.4" height="73" fill="#4ADE80" opacity=".5"/>
+    </g>
+
+    <!-- the door itself, swinging away -->
+    <rect class="dl-leaf" x="27" y="29" width="46" height="73" rx="3" fill="#E9EDF0"/>
+
+    <!-- the frame, drawn on -->
+    <path class="dl-frame" d="M24 104 V32 a6 6 0 0 1 6 -6 h40 a6 6 0 0 1 6 6 v72"
+          fill="none" stroke-width="6.5" stroke-linecap="round"
+          stroke-dasharray="230" stroke-dashoffset="230"/>
+
+    <!-- the bag, down from the top -->
+    <g class="dl-bag"><g class="dl-settle">
+      <path d="M40 73.5 C40 61.5 60 61.5 60 73.5" fill="none" stroke="#F2F5F7"
+            stroke-width="3.6" stroke-linecap="round"/>
+      <path d="M36.5 72.5 L34.8 99.5 a3.4 3.4 0 0 0 3.4 3.4 h23.6
+               a3.4 3.4 0 0 0 3.4 -3.4 L63.5 72.5 Z" fill="#F2F5F7"/>
+      <g class="dl-mark">
+        <rect x="40.5" y="81" width="19" height="11.5" rx="3.4" fill="#16A34A"/>
+        <text x="50" y="89.8" text-anchor="middle"
+              font-family="Instrument Sans, system-ui, sans-serif"
+              font-size="7.6" font-weight="700" fill="#F7FFF9">SE</text>
+      </g>
+    </g></g>
+  </svg>`;
+
+function playFilm(bill){
+  if(!bill) return;
+  const old=document.getElementById("film"); if(old) old.remove();
+  if(filmTimer){ clearTimeout(filmTimer); filmTimer=null; }
+  const d=el("div","film");
+  d.id="film"; d.setAttribute("role","dialog");
+  d.setAttribute("aria-label","Your order has been delivered");
+  const word="Order delivered";
+  const chars=[...word].map((c,i)=>
+    `<span class="ch" style="animation-delay:${(1.92+i*0.03).toFixed(2)}s">${
+      c===" "?"&nbsp;":esc(c)}</span>`).join("");
+  d.innerHTML=`
+    <div class="dl-night"></div>
+    <div class="dl-stage">
+      ${dlScene()}
+      <div class="dl-name">${chars}</div>
+      <div class="dl-sub">${bill.name ? `Left at your door, ${esc(bill.name)}`
+                                      : `Left at your door`}</div>
+      <div class="dl-chip">Order ${esc(bill.code)} · ${money(bill.total)}</div>
+      <div class="dl-tap">Tap anywhere to close</div>
+    </div>`;
+  const shut=()=>{
+    if(filmTimer){ clearTimeout(filmTimer); filmTimer=null; }
+    d.classList.add("out");
+    setTimeout(()=>d.remove(), 460);
+  };
+  d.addEventListener("click", shut);
+  document.body.appendChild(d);
+  filmTimer=setTimeout(shut, 6400);
+}
+
 function watchMine(){
   if(!cloudOn()) return;
   if(mineTimer) clearInterval(mineTimer);
@@ -1480,7 +1675,7 @@ const deliverOn   = ()=> !!DELIV.on && withinHours();
 /* If both are shut there is nothing to order, however the page got here. */
 const takingOrders = ()=> collectOn() || deliverOn();
 
-const BUILD="3 Dec 19:40";
+const BUILD="3 Dec 19:55";
 const BANDS_DEFAULT=[{mi:1.5,fee:1.49},{mi:2,fee:1.79},{mi:3,fee:1.99}];
 const DELIV={on:false, fee:1.49, bag:0.20, collect:0.50, min:0, area:"", mins:"",
              bands:BANDS_DEFAULT.slice()};
