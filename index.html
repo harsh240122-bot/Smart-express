@@ -862,6 +862,17 @@
     background:linear-gradient(170deg,rgba(34,197,94,.16),rgba(255,98,0,.05));
     border:1px solid rgba(34,197,94,.32);border-radius:18px;padding:26px 18px;text-align:center;margin:18px 0;
   }
+  .oc-lost{
+    margin:12px 0 0;padding:11px 12px;border-radius:12px;font-size:13px;line-height:1.5;
+    color:#FCA5A5;background:rgba(248,113,113,.09);border:1px solid rgba(248,113,113,.26);
+  }
+  .oc-lost b{color:#FECACA}
+  .oc-kill{
+    display:block;width:100%;margin:8px 0 0;padding:11px 12px;min-height:44px;
+    border:1px solid var(--edge2);border-radius:12px;background:transparent;
+    color:var(--text3);font-size:13.5px;font-weight:600;cursor:pointer;
+  }
+  .oc-kill:hover{color:#FCA5A5;border-color:rgba(248,113,113,.4)}
   .toast{
     position:fixed;left:16px;right:16px;bottom:calc(100px + var(--safe-b));z-index:50;
     background:#242424;border:1px solid var(--edge2);border-radius:12px;padding:12px 15px;
@@ -1246,9 +1257,17 @@ async function checkMine(){
     try{
       const r=await fetch(`${FS()}/status/${encodeURIComponent(o.code)}?key=${CLOUD.apiKey}`);
       if(r.status===401||r.status===403){ linkTrouble("read"); continue; }
-      if(r.status===404){ linkOK(); continue; }
+      if(r.status===404){
+        linkOK();
+        /* the shop stamps a status the moment it takes an order in, so
+           nothing here after a while means it never arrived */
+        if(!o.seen && o.state==="new" && Date.now()-(o.at||0) > 25*60*1000 && !o.lost)
+          updateMyOrder(o.code,{lost:true}), changed=true;
+        continue;
+      }
       if(!r.ok) continue;
       linkOK();
+      if(!o.seen){ updateMyOrder(o.code,{seen:true, lost:false}); changed=true; }
       const doc=fsDoc(await r.json())||{};
       const st=doc.state;
 
@@ -1569,7 +1588,7 @@ const deliverOn   = ()=> !!DELIV.on && withinHours();
 /* If both are shut there is nothing to order, however the page got here. */
 const takingOrders = ()=> collectOn() || deliverOn();
 
-const BUILD="3 Dec 20:40";
+const BUILD="3 Dec 20:50";
 const BANDS_DEFAULT=[{mi:1.5,fee:1.49},{mi:2,fee:1.79},{mi:3,fee:1.99}];
 const DELIV={on:false, fee:1.49, bag:0.20, collect:0.50, min:0, area:"", mins:"",
              bands:BANDS_DEFAULT.slice()};
@@ -2017,6 +2036,40 @@ function updateMyOrder(code, patch){
   S.orders=list; saveOrders(list); pushAccount();
 }
 const ACTIVE=(o)=> o.state!=="collected" && o.state!=="cancelled";
+/* Before the shop starts picking, the order is still the customer's to
+   call off. */
+const CANCELLABLE=(o)=> o.state==="new" || o.state==="picking";
+function forgetMyOrder(code){
+  const list=S.orders.filter(o=>o.code!==code);
+  S.orders=list; saveOrders(list); pushAccount();
+}
+/* The order document is the shop's; the one thing a customer may change
+   on it is calling their own order off. If the rules have not been
+   published that write is refused, so the shop is told in the chat too
+   \u2014 that one they can always read. */
+async function cancelMyOrder(o){
+  let told=false;
+  if(cloudOn() && o.docId){
+    try{
+      const t=await token();
+      const r=await fetch(`${FS()}/orders/${encodeURIComponent(o.docId)}?key=${CLOUD.apiKey}`+
+                          `&updateMask.fieldPaths=status&updateMask.fieldPaths=cancelledAt`,{
+        method:"PATCH",
+        headers:Object.assign({"Content-Type":"application/json"}, t?{Authorization:"Bearer "+t}:{}),
+        body:JSON.stringify({fields:fsFields({status:"cancelled",
+                                              cancelledAt:new Date().toISOString()})})});
+      told = r.ok;
+    }catch(e){}
+  }
+  try{ await chatSend(o.code, "I've cancelled this order."); }catch(e){}
+  updateMyOrder(o.code,{state:"cancelled", cancelledAt:Date.now()});
+  addNote({code:o.code, title:`Order ${o.code} cancelled`,
+           body: told ? "The shop has been told."
+                      : "Ring the shop on "+SHOP_PHONE+" to make sure they have seen it."});
+  render();
+  toast(told ? "Order cancelled \u2014 the shop has been told"
+             : "Cancelled here \u2014 please ring the shop to confirm");
+}
 const readyCount=()=> S.orders.filter(o=>o.state==="ready").length;
 
 const S={screen:"shop", q:"", cat:"all", basket:new Map(),
@@ -2977,6 +3030,12 @@ function orderCard(o){
   c.appendChild(el("div","oc-tot",
     `<span>Total${Number(o.fee)?(dv?" (inc. delivery)":" (inc. charge)"):""}</span>`+
     `<b>${money(o.total||0)}</b>`));
+  /* An order the shop never acknowledged, said before the buttons that
+     act on it, so nobody is left watching something that was never there. */
+  if(o.lost && ACTIVE(o)) c.appendChild(el("p","oc-lost",
+    `<b>The shop hasn't got this one.</b> It never reached them \u2014 `+
+    `${o.sent==="text" ? "the text may not have gone through. " : ""}`+
+    `Ring ${esc(SHOP_PHONE)} or put it through again.`));
   if(ACTIVE(o) && cloudOn()){
     const un=chatUnread(o.code);
     const mb=el("button","oc-chat"+(un?" hot":""),
@@ -3014,6 +3073,26 @@ function orderCard(o){
     S.screen="shop"; scrollTo({top:0}); render();
   };
   c.appendChild(again);
+
+  /* Theirs to call off until the picking starts, and theirs to clear out
+     afterwards either way. Nothing to call off on an order that never
+     arrived, so that one is only ever removed. */
+  const kill=el("button","oc-kill",
+    (CANCELLABLE(o) && !o.lost) ? "Cancel this order" : "Remove from my list");
+  kill.onclick=()=>{
+    if(CANCELLABLE(o) && !o.lost){
+      if(!confirm(`Cancel order ${o.code}?\n\nThe shop is told straight away. `+
+                  `You can order the same things again afterwards.`)) return;
+      cancelMyOrder(o);
+    }else{
+      if(ACTIVE(o) && !o.lost &&
+         !confirm(`Remove order ${o.code} from your list?\n\nThis does not cancel it. `+
+                  `The shop still has it \u2014 ring ${SHOP_PHONE} if you need it stopped.`)) return;
+      forgetMyOrder(o.code); render();
+      toast(`Order ${o.code} removed from your list`);
+    }
+  };
+  c.appendChild(kill);
   return c;
 }
 
@@ -3327,7 +3406,7 @@ function viewCheckout(){
     if(cloudOn()){
       S.sending=true; save.disabled=true; save.textContent="Sending\u2026";
       try{
-        await cloudSendOrder({
+        const docId = await cloudSendOrder({
           code:S.code, customer:S.name.trim(), phone:S.phone||"", when:S.when||"", note:S.note||"",
           mode: wantsDeliv()?"delivery":"collect",
           address: wantsDeliv()?String(S.address||"").trim():"",
@@ -3344,7 +3423,7 @@ function viewCheckout(){
           status:"new", source:"online", taken:false, createdAt:new Date().toISOString()
         });
         emailTheShop();
-        addMyOrder({code:S.code, pin:S.pin||"", name:S.name, phone:S.phone||"", when:S.when||"",
+        addMyOrder({code:S.code, docId, pin:S.pin||"", name:S.name, phone:S.phone||"", when:S.when||"",
                     items:lines().map(i=>({id:i.id,name:i.name,unit:i.unit||"",qty:i.qty,price:i.price,
                                        offerQty:Number(i.offerQty)||null, offerPrice:Number(i.offerPrice)||null,
                                        age18:!!i.age18})),

@@ -1472,6 +1472,7 @@ async function pullCloudOrders(){
                      fee: Number(d.fee)||0, feeNote: d.feeNote||"", pin: d.pin||"",
                      cuid: d.uid||"",
                      day:S.today, createdAt:d.createdAt||new Date().toISOString(), by:"customer"});
+      publishStatus({code:d.code, id}, "new");
       toast(dv ? `New DELIVERY order \u2014 ${d.customer||"customer"}`
                : `New online order \u2014 ${d.customer||"customer"}`);
       const n18=items.filter(x=>x.age18).length;
@@ -3291,7 +3292,7 @@ function chrome(){
 }
 
 
-const BUILD="3 Dec 20:30";
+const BUILD="3 Dec 20:50";
 function locked(){ return cloudOn() && (!signedIn() || ME.revoked); }
 
 function render(){
