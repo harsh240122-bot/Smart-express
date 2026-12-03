@@ -1118,7 +1118,14 @@ const ROLES={
             blurb:"Orders only — picking, packing and handing over." },
 };
 const ME={ uid:"", username:"", name:"", role:"owner", mustChange:false,
-           loaded:false, revoked:false };
+           loaded:false, revoked:false, blocked:"" };
+/* why the app is shut, in words the person can act on */
+const BLOCKED={
+  rules  : "Signed in, but the shop's database won't confirm your access. "+
+           "The owner needs to publish the staff rules in Firebase \u2192 "+
+           "Firestore Database \u2192 Rules.",
+  offline: "Couldn't check your access just now. Check your connection and try again.",
+};
 const myRole = ()=> ROLES[ME.role] || ROLES.worker;
 const can    = (what)=> !!myRole().can[what];
 const canSee = (tab)=> myRole().tabs.includes(tab);
@@ -1130,7 +1137,7 @@ async function loadMe(){
   const c=getCreds();
   if(!c){ ME.loaded=false; return; }
   const em=String(c.email||"").toLowerCase();
-  ME.username=emailToUser(em);
+  ME.username=emailToUser(em); ME.blocked="";
   if(em===OWNER_EMAIL){
     ME.role="owner"; ME.name="Owner"; ME.mustChange=false; ME.loaded=true;
     return;
@@ -1149,15 +1156,20 @@ async function loadMe(){
       ME.role = ROLES[d.role] ? d.role : "worker";
       ME.name = d.name||ME.username;
       ME.mustChange = !!d.mustChange;
-    }else if(r.status===404 || r.status===403){
+    }else if(r.status===404){
       /* the owner took their record away, so there is nothing to be */
       ME.revoked=true; ME.loaded=true; return;
+    }else if(r.status===401 || r.status===403){
+      /* The rules are refusing the read. That is the shop's setup, not
+         this person's account \u2014 telling them they have been removed
+         sends them off to ask for a login they already have. */
+      ME.blocked="rules"; ME.loaded=true; return;
     }else{
       throw new Error("couldn't check");          /* a blip, not a removal */
     }
   }catch(e){
     if(ME.role && ME.loaded) { ME.loaded=true; return; }   /* keep what we had */
-    ME.revoked=true; ME.loaded=true; return;
+    ME.blocked="offline"; ME.loaded=true; return;   /* a blip is not a removal */
   }
   ME.loaded=true;
 }
@@ -1168,7 +1180,7 @@ function kickOut(why){
   setCreds(null); cloudTok=null; cloudExp=0;
   if(cloudTimer) clearInterval(cloudTimer);
   ME.uid=""; ME.username=""; ME.name=""; ME.role="worker";
-  ME.mustChange=false; ME.loaded=false; ME.revoked=false;
+  ME.mustChange=false; ME.loaded=false; ME.revoked=false; ME.blocked="";
   S.cloud=null; S.screen=null; S.tab="orders"; S.staffCache=null;
   toast(why||"That login has been removed.");
   render();
@@ -1178,6 +1190,7 @@ async function recheckMe(){
   const was=ME.role;
   await loadMe();
   if(ME.revoked) return kickOut("Your access has been removed. Ask the owner.");
+  if(ME.blocked){ ME.blocked=""; return; }   /* a refused check is not a removal */
   if(ME.role!==was){
     if(!canSee(S.tab)) S.tab=myRole().tabs[0];
     toast(`You're a ${myRole().name.toLowerCase()} now.`);
@@ -2041,6 +2054,15 @@ async function shopSignIn(who,password){
       toast("That login has been removed.");
       render(); return;
     }
+    if(ME.blocked){
+      const why=BLOCKED[ME.blocked]||BLOCKED.offline;
+      setCreds(null); cloudTok=null; cloudExp=0;
+      ME.loaded=false;
+      S.cloud={ok:false,msg:why};
+      toast(ME.blocked==="rules" ? "The database is refusing the staff check"
+                                 : "Couldn't check your access");
+      ME.blocked=""; render(); return;
+    }
     S.cloud={ok:true,at:Date.now()};
     if(ME.mustChange){ S.screen={name:"newpass"}; render(); return; }
     if(!canSee(S.tab)) S.tab=myRole().tabs[0];
@@ -2468,8 +2490,9 @@ render();
   /* work out who this is before the first paint settles */
   if(getCreds()) loadMe().then(()=>{
     if(ME.revoked) return kickOut("Your access has been removed. Ask the owner.");
-    if(ME.mustChange) S.screen={name:"newpass"};
-    else if(!canSee(S.tab)) S.tab=myRole().tabs[0];
+    if(ME.blocked){ ME.blocked=""; }
+    else if(ME.mustChange) S.screen={name:"newpass"};
+    if(!ME.blocked && !canSee(S.tab)) S.tab=myRole().tabs[0];
     render();
   }).catch(()=>{});
 })();
@@ -3268,7 +3291,7 @@ function chrome(){
 }
 
 
-const BUILD="28 Nov 21:30";
+const BUILD="3 Dec 20:30";
 function locked(){ return cloudOn() && (!signedIn() || ME.revoked); }
 
 function render(){
