@@ -308,6 +308,19 @@
   .oitem.oosrow .opic{opacity:.35;filter:grayscale(1)}
   .oitem.oosrow .tick{opacity:.35}
   .oostag{color:#FCA5A5;font-weight:800}
+  /* what the customer asked for when something runs out */
+  .subsrow{
+    display:flex;align-items:center;gap:9px;flex-wrap:wrap;
+    margin:10px 0 0;padding:9px 11px;border-radius:11px;
+    background:var(--glass2);border:1px solid var(--edge);
+  }
+  .subs-h{font-size:11px;font-weight:700;letter-spacing:.05em;
+          text-transform:uppercase;color:var(--text3)}
+  .subs-b{font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:999px;
+          background:var(--glass2);color:var(--text2)}
+  .subs-b.swap{background:rgba(74,168,255,.18);color:#7cc1ff}
+  .subs-b.ask{background:var(--amber-dim);color:var(--amber)}
+  .subs-i{flex:1;min-width:140px;font-style:normal;font-size:12.5px;color:var(--text3)}
   .nopr{color:var(--coral)}
   .pedit{padding:12px 13px;background:rgba(34,197,94,.07);border-bottom:1px solid var(--edge);
          display:grid;gap:8px}
@@ -1104,6 +1117,16 @@ const emailToUser=(e)=>{
 };
 const okUsername=(u)=>/^[a-z0-9][a-z0-9._-]{2,19}$/.test(String(u||"").trim().toLowerCase());
 
+/* What the customer asked us to do when something has run out. The
+   picker needs it at the moment they press the button, not buried in
+   the order somewhere. */
+const SUBS_SAY={
+  swap : ["Swap it",   "Pick something similar"],
+  leave: ["Leave it",  "Leave it off the order"],
+  ask  : ["Ask first", "Message them before deciding"],
+};
+const subsOf=(o)=> SUBS_SAY[o&&o.subs] || SUBS_SAY.leave;
+
 const ROLES={
   owner  :{ name:"Owner",   tabs:["orders","stock","products","history","sales"],
             can:{staff:1,settings:1,products:1,sales:1,stock:1,prices:1,
@@ -1470,6 +1493,7 @@ async function pullCloudOrders(){
                      mode: dv?"delivery":"collect",
                      address: d.address||"", postcode: d.postcode||"", dnote: d.dnote||"",
                      fee: Number(d.fee)||0, feeNote: d.feeNote||"", pin: d.pin||"",
+                     subs: d.subs||"leave", miles: Number(d.miles)||null,
                      cuid: d.uid||"",
                      day:S.today, createdAt:d.createdAt||new Date().toISOString(), by:"customer"});
       publishStatus({code:d.code, id}, "new");
@@ -3292,7 +3316,7 @@ function chrome(){
 }
 
 
-const BUILD="3 Dec 20:50";
+const BUILD="3 Dec 21:05";
 function locked(){ return cloudOn() && (!signedIn() || ME.revoked); }
 
 function render(){
@@ -3887,6 +3911,16 @@ function viewOrder(){
     f.appendChild(ad);
   }
 
+  /* What the customer asked us to do if something has run out, said
+     before the lines they are about to work through. */
+  {
+    const [tag,say]=subsOf(o);
+    f.appendChild(el("div","subsrow",
+      `<span class="subs-h">If out of stock</span>`+
+      `<b class="subs-b ${esc(o.subs||"leave")}">${esc(tag)}</b>`+
+      `<i class="subs-i">${esc(say)}</i>`));
+  }
+
   const items=o.items||[];
   const bill=billOf(items);
   const fee=Number(o.fee)||0;
@@ -3961,7 +3995,16 @@ function viewOrder(){
     r.appendChild(el("span","lineamt", out?"—":(pr?money(lineTotal(it)):"—")));
     const ob=el("button","oosbtn"+(out?" on":""), out?"Back in":"Out of stock");
     ob.setAttribute("aria-label",(out?"Put back ":"Mark out of stock: ")+it.name);
-    ob.onclick=()=>markLineOut(o,idx,!out);
+    ob.onclick=()=>{
+      /* the customer asked for something other than the default, so check
+         before the line comes off and they are only told afterwards */
+      if(!out && (o.subs==="swap"||o.subs==="ask")){
+        const [,say]=subsOf(o);
+        if(!confirm(`${it.name} is out of stock.\n\nThis customer asked: `+
+                    `${say.toLowerCase()}.\n\nTake it off the order anyway?`)) return;
+      }
+      markLineOut(o,idx,!out);
+    };
     const d=el("button","del",ic("trash",17)); d.setAttribute("aria-label","Remove "+it.name);
     d.onclick=()=>orderItemChange(o,idx,{remove:true});
     const ctl=el("div","ctl"); ctl.append(ob,st,d); r.appendChild(ctl);

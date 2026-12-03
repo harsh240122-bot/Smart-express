@@ -862,6 +862,39 @@
     background:linear-gradient(170deg,rgba(34,197,94,.16),rgba(255,98,0,.05));
     border:1px solid rgba(34,197,94,.32);border-radius:18px;padding:26px 18px;text-align:center;margin:18px 0;
   }
+  /* the arrival window, said once and said plainly */
+  .oc-eta{
+    display:flex;align-items:baseline;justify-content:space-between;gap:10px;
+    margin:12px 0 0;padding:10px 12px;border-radius:12px;
+    background:rgba(34,197,94,.09);border:1px solid rgba(34,197,94,.22);
+  }
+  .oc-eta span{font-size:12px;font-weight:700;letter-spacing:.04em;
+               text-transform:uppercase;color:var(--text3)}
+  .oc-eta b{font-size:16px;font-weight:700;color:var(--mint);letter-spacing:-.01em}
+
+  /* the steps, with the line running between them */
+  .oc-track{margin:12px 0 2px;padding:2px 2px 0}
+  .trk{position:relative;display:flex;align-items:center;gap:11px;min-height:30px}
+  .trk::before{
+    content:"";position:absolute;left:5.5px;top:16px;bottom:-14px;width:2px;
+    background:var(--edge2);opacity:.5;
+  }
+  .trk.last::before{display:none}
+  .trk.done::before{background:var(--mint);opacity:.55}
+  .trk-dot{
+    flex:0 0 auto;width:13px;height:13px;border-radius:50%;
+    border:2px solid var(--edge2);background:var(--bg);z-index:1;
+  }
+  .trk.done .trk-dot{border-color:var(--mint);background:var(--mint)}
+  .trk.now  .trk-dot{box-shadow:0 0 0 4px rgba(34,197,94,.18);animation:trkBeat 1.9s ease-in-out infinite}
+  @keyframes trkBeat{0%,100%{box-shadow:0 0 0 4px rgba(34,197,94,.16)}
+                     50%{box-shadow:0 0 0 7px rgba(34,197,94,.05)}}
+  .trk-lab{flex:1;font-size:13.5px;color:var(--text3);line-height:1.3}
+  .trk.done .trk-lab{color:var(--text2)}
+  .trk.now  .trk-lab{color:#F2F5F7;font-weight:700}
+  .trk-at{font-size:12px;color:var(--text3);font-style:normal;opacity:.8}
+  @media(prefers-reduced-motion:reduce){ .trk.now .trk-dot{animation:none} }
+
   .oc-lost{
     margin:12px 0 0;padding:11px 12px;border-radius:12px;font-size:13px;line-height:1.5;
     color:#FCA5A5;background:rgba(248,113,113,.09);border:1px solid rgba(248,113,113,.26);
@@ -1297,7 +1330,10 @@ async function checkMine(){
       }
 
       if(st && st!==o.state){
-        updateMyOrder(o.code,{state:st});
+        const times=Object.assign({}, o.times||{});
+        if(!times.new) times.new = o.at || Date.now();
+        times[stepKey(st,o)] = Date.now();
+        updateMyOrder(o.code,{state:st, times});
         changed=true;
         const dv=isDelivOrder(o);
         const WORD= dv
@@ -1588,7 +1624,7 @@ const deliverOn   = ()=> !!DELIV.on && withinHours();
 /* If both are shut there is nothing to order, however the page got here. */
 const takingOrders = ()=> collectOn() || deliverOn();
 
-const BUILD="3 Dec 20:50";
+const BUILD="3 Dec 21:05";
 const BANDS_DEFAULT=[{mi:1.5,fee:1.49},{mi:2,fee:1.79},{mi:3,fee:1.99}];
 const DELIV={on:false, fee:1.49, bag:0.20, collect:0.50, min:0, area:"", mins:"",
              bands:BANDS_DEFAULT.slice()};
@@ -2036,6 +2072,50 @@ function updateMyOrder(code, patch){
   S.orders=list; saveOrders(list); pushAccount();
 }
 const ACTIVE=(o)=> o.state!=="collected" && o.state!=="cancelled";
+
+/* The steps an order goes through, which is what the customer is really
+   watching. Collection has one fewer: there is no journey. */
+const STEPS=(o)=> isDelivOrder(o)
+  ? [["new","Order placed"],["picking","Being picked"],["packed","Packed"],
+     ["onway","On the way"],["collected","Delivered"]]
+  : [["new","Order placed"],["picking","Being picked"],
+     ["ready","Ready to collect"],["collected","Collected"]];
+/* the shop calls the packed state "ready" for both; the word differs */
+const stepKey=(st,o)=> (isDelivOrder(o) && st==="ready") ? "packed" : st;
+const stepAt=(o,k)=> (o.times||{})[k] || (k==="new" ? o.at : 0);
+const stepDone=(o,k)=>{
+  const order=STEPS(o).map(x=>x[0]);
+  const here=order.indexOf(stepKey(o.state,o));
+  return here>=0 && order.indexOf(k)<=here;
+};
+
+/* How long the shop takes to pack, and how long the drive is. Minutes,
+   because an arrival time nobody can check is worse than none. */
+const PREP_MINS=14, MPH=16;
+function prepMins(){
+  const m=String(DELIV.mins||"").match(/(\d+)\s*[-–]\s*(\d+)/);
+  if(m) return (Number(m[1])+Number(m[2]))/2;
+  const one=String(DELIV.mins||"").match(/(\d+)/);
+  return one ? Number(one[1]) : PREP_MINS;
+}
+const driveMins=(mi)=> (mi==null ? 8 : Math.max(4, Math.round(mi/MPH*60) + 3));
+/* when we think it lands, in ms, or null when there is nothing to say */
+function etaAt(o){
+  if(!ACTIVE(o)) return null;
+  const t=o.times||{}, dv=isDelivOrder(o);
+  const drive=dv ? driveMins(o.miles) : 0;
+  if(dv && t.onway)  return t.onway + drive*60000;
+  if(t.ready)        return Date.now() + (dv?drive:0)*60000;
+  const from = t.picking || o.at || Date.now();
+  return from + (prepMins() + drive)*60000;
+}
+const clock=(ms)=> new Date(ms).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
+const round5=(ms)=> Math.round(ms/300000)*300000;
+function etaWindow(o){
+  const at=etaAt(o); if(at==null) return "";
+  const a=round5(at-4*60000), b=round5(at+9*60000);
+  return clock(a)+" \u2013 "+clock(b);
+}
 /* Before the shop starts picking, the order is still the customer's to
    call off. */
 const CANCELLABLE=(o)=> o.state==="new" || o.state==="picking";
@@ -2076,11 +2156,23 @@ const S={screen:"shop", q:"", cat:"all", basket:new Map(),
          name:"", phone:"", when:"", note:"", code:null,
          mode:"collect", address:"", postcode:"", dnote:"", modeChosen:false,
          products:CATALOGUE, sending:false, sentOnline:false, orders:[], ordersTab:"current", menu:null, sent:null,
-         notes:[], notesOpen:false, auth:null, authBusy:false, authMode:"in"};
+         notes:[], notesOpen:false, auth:null, authBusy:false, authMode:"in",
+         subs:loadSubs()};
 S.auth=getAuth();
 S.mode=loadMode(); S.modeChosen=false;
 loadBasket();
 loadAccountData();
+
+/* Every grocery app asks this, because running out is normal and the
+   answer changes what the picker does. Leaving it out is the safe
+   default, which is what the shop did before anyone was asked. */
+const SUBS=[["swap","Pick something similar"],
+            ["leave","Just leave it out"],
+            ["ask","Message me first"]];
+const subsWord=(k)=> (SUBS.find(x=>x[0]===k)||SUBS[1])[1];
+function loadSubs(){ try{ return localStorage.getItem("smartexpress.subs")||"leave"; }
+                     catch(e){ return "leave"; } }
+function saveSubs(v){ try{ localStorage.setItem("smartexpress.subs",v); }catch(e){} }
 
 const lines =()=>[...S.basket.values()];
 /* An offer is "offerQty for offerPrice", e.g. 2 for 4.00. Whole bundles go
@@ -2176,6 +2268,7 @@ function orderText(){
            wantsDeliv()&&S.dnote?("Driver: "+S.dnote):"",
            (wantsDeliv()?"Wanted: ":"Collect: ")+(S.when||"as soon as possible"),
            S.note?("Note: "+S.note):"",
+           "If out of stock: "+subsWord(S.subs),
            "---"];
   lines().forEach(i=>L.push(`${i.qty} x ${i.name}${i.unit?" ("+i.unit+")":""}`+
     `${isAge18(i)?" [18+]":""}${hasOffer(i)?" ["+offerLabel(i)+"]":""}  ${money(lineTotal(i))}`));
@@ -3013,6 +3106,25 @@ function orderCard(o){
     `${dv?'<span class="oc-state deliv">\u2192 delivery</span>':""}`+
     `<span class="oc-state ${esc(o.state||"new")}">${esc(stateWord(o.state,o))}</span>`));
   c.appendChild(el("div","oc-when", when + (o.when?` \u00b7 asked for ${esc(o.when)}`:"")));
+
+  /* The live tracker, on orders that are still running. History keeps the
+     chip alone \u2014 the journey is over and the steps are just noise. */
+  if(ACTIVE(o) && o.state!=="cancelled" && !o.lost){
+    const dv2=isDelivOrder(o), win=etaWindow(o);
+    if(win) c.appendChild(el("div","oc-eta",
+      `<span>${dv2?"Arriving":"Ready"}</span><b>${esc(win)}</b>`));
+    const tr=el("div","oc-track");
+    const steps=STEPS(o), hereK=stepKey(o.state,o);
+    steps.forEach(([k,label],i)=>{
+      const done=stepDone(o,k), now=(k===hereK);
+      const at=stepAt(o,k);
+      const row=el("div","trk"+(done?" done":"")+(now?" now":"")+(i===steps.length-1?" last":""));
+      row.innerHTML=`<i class="trk-dot"></i><span class="trk-lab">${esc(label)}</span>`+
+                    `<em class="trk-at">${done&&at?esc(clock(at)):""}</em>`;
+      tr.appendChild(row);
+    });
+    c.appendChild(tr);
+  }
   const L=el("div","oc-items");
   const outNames=(o.oos||[]);
   (o.items||[]).forEach(i=>{
@@ -3363,6 +3475,20 @@ function viewCheckout(){
       `<i>We'll set off as soon as it's packed. You'll get a message when the driver leaves.</i></span>`));
     S.when="";
   }
+  /* asked once, remembered, and sent to whoever picks the order */
+  const sw=el("div","field");
+  sw.appendChild(el("label",null,"IF SOMETHING'S OUT OF STOCK"));
+  const sc=el("div","chips");
+  SUBS.forEach(([k,label])=>{
+    const cb=el("button",null,label);
+    cb.setAttribute("aria-pressed", S.subs===k);
+    cb.onclick=()=>{ S.subs=k; saveSubs(k);
+      [...sc.children].forEach(z=>z.setAttribute("aria-pressed",z===cb)); };
+    sc.appendChild(cb);
+  });
+  sw.appendChild(sc);
+  f.appendChild(sw);
+
   const whenF=mk("WHEN WILL YOU COLLECT","when",{ph:"e.g. after 5pm"});
   if(!dv) f.appendChild(whenF.w);
   const chips=el("div","chips");
@@ -3413,6 +3539,8 @@ function viewCheckout(){
           postcode: wantsDeliv()?String(S.postcode||"").trim():"",
           dnote: wantsDeliv()?String(S.dnote||"").trim():"",
           fee: extras(), feeNote: feeNote(), pin: S.pin||"",
+          subs: S.subs||"leave", subsNote: subsWord(S.subs),
+          miles: wantsDeliv() ? (knownMiles()||null) : null,
           items:lines().map(i=>({id:i.id,name:i.name,unit:i.unit||"",qty:i.qty,
                                  price:typeof i.price==="number"?i.price:null,
                                  offerQty:Number(i.offerQty)||null,
@@ -3431,7 +3559,9 @@ function viewCheckout(){
                      mode: wantsDeliv()?"delivery":"collect",
                      address: wantsDeliv()?String(S.address||"").trim():"",
                      postcode: wantsDeliv()?String(S.postcode||"").trim():"",
-                     fee: extras(), feeNote: feeNote()});
+                     fee: extras(), feeNote: feeNote(),
+                     subs:S.subs||"leave", miles: wantsDeliv()?(knownMiles()||null):null,
+                     times:{new:Date.now()}});
         addNote({code:S.code, title:`Order ${S.code} sent to the shop`,
                  body:`${count()} item${count()===1?"":"s"} \u00b7 ${money(grand())} to pay `+
                        `${wantsDeliv()?"at the door":"on collection"}.`});
@@ -3453,7 +3583,9 @@ function viewCheckout(){
                  mode: wantsDeliv()?"delivery":"collect",
                  address: wantsDeliv()?String(S.address||"").trim():"",
                  postcode: wantsDeliv()?String(S.postcode||"").trim():"",
-                 fee: extras(), feeNote: feeNote()});
+                 fee: extras(), feeNote: feeNote(),
+                 subs:S.subs||"leave", miles: wantsDeliv()?(knownMiles()||null):null,
+                 times:{new:Date.now()}});
     sendByText();
     S.sentOnline=false;
     setTimeout(()=>finishOrder(), 600);
