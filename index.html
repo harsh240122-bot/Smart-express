@@ -868,6 +868,83 @@
     font-size:14.5px;max-width:680px;margin:0 auto;box-shadow:0 16px 40px -14px rgba(0,0,0,.9);
   }
 
+  /* ---------- the status notification ----------
+     What a customer actually waits for: the moment their order changes
+     hands. It used to arrive as a flat grey bar, which said nothing
+     about what had happened. Now the mark draws itself the way the
+     shopfront sign does, the card carries the order and the amount, and
+     tapping it opens that order. The hairline along the bottom shows
+     how long it is staying. */
+  .stoast{
+    position:fixed;left:14px;right:14px;bottom:calc(100px + var(--safe-b));z-index:60;
+    max-width:560px;margin:0 auto;overflow:hidden;cursor:pointer;
+    display:flex;gap:12px;align-items:flex-start;
+    padding:13px 12px 15px 13px;border-radius:16px;
+    background:linear-gradient(180deg,#1A1F23 0%,#121619 100%);
+    border:1px solid rgba(34,197,94,.3);
+    box-shadow:0 20px 46px -16px rgba(0,0,0,.95),
+               0 0 30px -10px rgba(34,197,94,.4);
+    transform:translateY(26px) scale(.96);opacity:0;
+    animation:stIn .52s cubic-bezier(.2,.9,.3,1) forwards;
+  }
+  @keyframes stIn{to{transform:none;opacity:1}}
+  .stoast.out{animation:stOut .32s ease forwards}
+  @keyframes stOut{to{transform:translateY(16px) scale(.98);opacity:0}}
+  .stoast.bad{
+    border-color:rgba(248,113,113,.32);
+    box-shadow:0 20px 46px -16px rgba(0,0,0,.95), 0 0 30px -12px rgba(248,113,113,.34);
+  }
+
+  .st-mark{flex:0 0 auto;width:36px;height:36px;margin-top:1px}
+  .st-ring{
+    fill:none;stroke:#22C55E;stroke-width:2.4;opacity:.45;
+    stroke-dasharray:101;stroke-dashoffset:101;
+    animation:stRing .6s cubic-bezier(.3,.6,.3,1) .1s forwards;
+  }
+  @keyframes stRing{to{stroke-dashoffset:0}}
+  .bad .st-ring{stroke:#F87171}
+  /* the tick is drawn, not faded in — it reads as something completing */
+  .st-draw{
+    fill:none;stroke:#4ADE80;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;
+    stroke-dasharray:30;stroke-dashoffset:30;
+    animation:stDraw .34s cubic-bezier(.4,.5,.2,1) .48s forwards;
+  }
+  @keyframes stDraw{to{stroke-dashoffset:0}}
+  .bad .st-draw{stroke:#FCA5A5}
+  .st-go{animation:stGo 1.5s ease-in-out .5s infinite}
+  @keyframes stGo{0%,100%{transform:translateX(-1px)}50%{transform:translateX(2.5px)}}
+
+  .st-txt{flex:1;min-width:0;padding-top:1px}
+  .st-txt b{
+    display:block;font-size:15px;font-weight:700;color:#F2F5F7;letter-spacing:-.012em;
+    line-height:1.25;
+  }
+  .st-txt span{
+    display:block;margin-top:3px;font-size:13px;line-height:1.45;color:var(--text3);
+  }
+  .st-txt em{font-style:normal;color:#4ADE80;font-weight:600}
+  .bad .st-txt em{color:#FCA5A5}
+  .st-x{
+    flex:0 0 auto;width:30px;height:30px;margin:-2px -2px 0 0;border:0;border-radius:50%;
+    background:transparent;color:var(--text3);font-size:19px;line-height:1;cursor:pointer;
+  }
+  .st-x:hover{background:rgba(255,255,255,.06);color:#F2F5F7}
+  .st-bar{
+    position:absolute;left:0;bottom:0;height:2px;width:100%;transform-origin:left;
+    background:linear-gradient(90deg,#15803D,#4ADE80);
+    animation:stBar 6.4s linear .25s forwards;
+  }
+  .bad .st-bar{background:linear-gradient(90deg,#991B1B,#F87171)}
+  @keyframes stBar{to{transform:scaleX(0)}}
+
+  @media(prefers-reduced-motion:reduce){
+    .stoast{animation:none;opacity:1;transform:none}
+    .st-ring,.st-draw{animation:none;stroke-dashoffset:0}
+    .st-go{animation:none}
+    .st-bar{animation:none;transform:scaleX(0)}
+  }
+
+
 
 
   @media(prefers-reduced-motion:reduce){*{animation-duration:.001ms!important;transition-duration:.001ms!important}}
@@ -1218,21 +1295,30 @@ async function checkMine(){
               : (!dv && st==="ready") ? `Come in and give the code at the counter. ${money(o.total||0)} to pay.`
               : st==="collected" ? "Thanks \u2014 it's in your order history now."
               : `We'll let you know when it's on the way.`});
-        if(st==="ready" && !dv) nowReady=o;
-        if(st==="onway" && dv) nowReady=o;
+        if(["ready","onway","collected","cancelled"].includes(st)) nowReady={o,st};
         if(st==="collected") updateMyOrder(o.code,{collectedAt:Date.now()});
       }
     }catch(e){}
   }
   if(changed) render();
   if(nowReady){
-    const dv=isDelivOrder(nowReady);
-    const t=dv?"The driver is on the way to your home":"Your order is ready";
-    const bd=dv?`Order ${nowReady.code} has left Smart Express.`
-              :`Order ${nowReady.code} is ready to collect at Smart Express.`;
+    const o=nowReady.o, st=nowReady.st, dv=isDelivOrder(o);
+    const SAY={
+      ready   : dv ? ["Packed and waiting","The driver picks it up next."]
+                   : ["Ready to collect","Give your code at the counter."],
+      onway   : ["On the way to you", `Have ${money(o.total||0)} ready at the door.`],
+      collected: dv ? ["Delivered","Left at your door."]
+                    : ["Collected","Thanks \u2014 see you next time."],
+      cancelled: ["Order cancelled","Nothing has been charged."],
+    }[st];
+    const kind = st==="cancelled" ? "bad" : st==="onway" ? "moving" : "done";
+    statusToast({ title:SAY[0], code:o.code, kind,
+      body:`${esc(SAY[1])} <em>${esc(o.code)}</em>` });
+    const phone={ready:dv?"Packed and waiting":"Your order is ready",
+                 onway:"On the way to you", collected:dv?"Delivered":"Collected",
+                 cancelled:"Order cancelled"}[st];
     try{ if("Notification" in window && Notification.permission==="granted")
-      new Notification(t, {body:bd}); }catch(e){}
-    toast(dv?"The driver is on the way to your home":`Order ${nowReady.code} is ready to collect`);
+      new Notification(phone, {body:`Order ${o.code} \u2014 ${SAY[1]}`}); }catch(e){}
   }
 }
 function watchMine(){
@@ -1482,7 +1568,7 @@ const deliverOn   = ()=> !!DELIV.on && withinHours();
 /* If both are shut there is nothing to order, however the page got here. */
 const takingOrders = ()=> collectOn() || deliverOn();
 
-const BUILD="3 Dec 20:15";
+const BUILD="3 Dec 20:25";
 const BANDS_DEFAULT=[{mi:1.5,fee:1.49},{mi:2,fee:1.79},{mi:3,fee:1.99}];
 const DELIV={on:false, fee:1.49, bag:0.20, collect:0.50, min:0, area:"", mins:"",
              bands:BANDS_DEFAULT.slice()};
@@ -1982,6 +2068,50 @@ function toast(msg){
   const t=el("div","toast",esc(msg)); document.body.appendChild(t);
   setTimeout(()=>t.remove(),3800);
 }
+
+/* The order milestones a customer is actually waiting on. Plain toast()
+   still handles everything else; this one is for the moment the order
+   changes hands, and it opens that order when tapped. */
+let stTimer=null;
+function statusToast({title, body, code, kind}){
+  const old=document.querySelector(".stoast"); if(old) old.remove();
+  if(stTimer){ clearTimeout(stTimer); stTimer=null; }
+  const mark = kind==="moving"
+    ? `<svg class="st-mark" viewBox="0 0 36 36" aria-hidden="true">
+         <circle class="st-ring" cx="18" cy="18" r="16"/>
+         <g class="st-go"><path class="st-draw" d="M12 18 H21 M17.5 14 L21.5 18 L17.5 22"/></g>
+       </svg>`
+    : kind==="bad"
+    ? `<svg class="st-mark" viewBox="0 0 36 36" aria-hidden="true">
+         <circle class="st-ring" cx="18" cy="18" r="16"/>
+         <path class="st-draw" d="M13 13 L23 23 M23 13 L13 23"/>
+       </svg>`
+    : `<svg class="st-mark" viewBox="0 0 36 36" aria-hidden="true">
+         <circle class="st-ring" cx="18" cy="18" r="16"/>
+         <path class="st-draw" d="M11.5 18.5 L16 23 L24.5 13.5"/>
+       </svg>`;
+  const t=el("div","stoast"+(kind==="bad"?" bad":""));
+  t.setAttribute("role","status");
+  t.innerHTML=`${mark}
+    <div class="st-txt"><b>${esc(title)}</b><span>${body}</span></div>
+    <button class="st-x" aria-label="Dismiss">×</button>
+    <i class="st-bar"></i>`;
+  const shut=(e)=>{
+    if(e) e.stopPropagation();
+    if(stTimer){ clearTimeout(stTimer); stTimer=null; }
+    t.classList.add("out"); setTimeout(()=>t.remove(), 340);
+  };
+  t.querySelector(".st-x").onclick=shut;
+  t.onclick=()=>{
+    const o=S.orders.find(x=>x.code===code);
+    shut();
+    if(o){ S.ordersTab=ACTIVE(o)?"current":"history"; S.screen="orders";
+           scrollTo({top:0}); render(); }
+  };
+  document.body.appendChild(t);
+  stTimer=setTimeout(()=>shut(), 6600);
+}
+
 
 /* the message the shop receives */
 function orderText(){
