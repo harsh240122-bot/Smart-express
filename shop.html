@@ -309,6 +309,19 @@
   .oitem.oosrow .tick{opacity:.35}
   .oostag{color:#FCA5A5;font-weight:800}
   /* what the customer asked for when something runs out */
+  /* where the day stands, before the orders themselves */
+  .dayband{margin:0 0 12px}
+  .db-row{display:flex;gap:8px;flex-wrap:wrap}
+  .db-c{
+    flex:1 1 0;min-width:76px;padding:9px 10px;border-radius:11px;
+    background:var(--glass2);border:1px solid var(--edge);
+  }
+  .db-c b{display:block;font-size:20px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+  .db-c span{display:block;margin-top:2px;font-size:11.5px;color:var(--text3);line-height:1.25}
+  .db-c.hot{background:rgba(248,113,113,.1);border-color:rgba(248,113,113,.3)}
+  .db-c.hot b{color:#FCA5A5}
+  .db-c.money{flex:1 1 100%;background:rgba(34,197,94,.09);border-color:rgba(34,197,94,.26)}
+  .db-c.money b{color:var(--mint)}
   .subsrow{
     display:flex;align-items:center;gap:9px;flex-wrap:wrap;
     margin:10px 0 0;padding:9px 11px;border-radius:11px;
@@ -3316,7 +3329,7 @@ function chrome(){
 }
 
 
-const BUILD="3 Dec 21:05";
+const BUILD="3 Dec 21:35";
 function locked(){ return cloudOn() && (!signedIn() || ME.revoked); }
 
 function render(){
@@ -3848,6 +3861,8 @@ function viewOrders(){
 
   if(!S.loaded.orders){ f.appendChild(el("p","ro","Loading orders…")); return f; }
 
+  f.appendChild(dayBand());
+
   const groups=[
     ["TO PICK", S.orders.filter(o=>o.status==="new"||o.status==="picking")],
     ["OUT FOR DELIVERY", S.orders.filter(o=>o.status==="onway")],
@@ -3866,6 +3881,36 @@ function viewOrders(){
   });
   return f;
 }
+/* Where the day stands, in one line, before the orders themselves. The
+   money only shows for whoever is allowed to see the takings. */
+function dayBand(){
+  const all=S.orders||[];
+  const waiting=all.filter(o=>o.status==="new").length;
+  const picking=all.filter(o=>o.status==="picking").length;
+  const out=all.filter(o=>o.status==="onway"||
+                          (o.status==="ready")).length;
+  const done=all.filter(o=>o.status==="collected"&&o.day===S.today);
+  const took=done.reduce((n,o)=>n+(billOf(o.items||[]).sum+(Number(o.fee)||0)),0);
+  const toBuy=(S.items||[]).filter(i=>i.status==="pending").length;
+
+  /* the date is already in the page header; saying it twice is clutter */
+  const w=el("div","dayband");
+  const row=el("div","db-row");
+  const cell=(n,label,cls)=>{
+    const c=el("div","db-c"+(cls?" "+cls:""));
+    c.innerHTML=`<b>${n}</b><span>${esc(label)}</span>`;
+    return c;
+  };
+  row.appendChild(cell(waiting,"waiting", waiting?"hot":""));
+  row.appendChild(cell(picking,"being picked"));
+  row.appendChild(cell(out,"packed or out"));
+  if(toBuy) row.appendChild(cell(toBuy,"to buy"));
+  if(can("sales")) row.appendChild(cell(money(took), done.length===1?"taken, 1 order"
+                                                     :`taken, ${done.length} orders`, "money"));
+  w.appendChild(row);
+  return w;
+}
+
 function orderCard(o){
   /* red while the customer still has to come for it, amber once it's
      picked and waiting, green once they've taken it */

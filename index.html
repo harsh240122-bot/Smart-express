@@ -96,6 +96,11 @@
     font-family:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
     font-size:16px;line-height:1.45;-webkit-font-smoothing:antialiased;
     padding-bottom:calc(96px + var(--safe-b));
+    /* the tabs take a strip of their own, so nothing ends up under them */
+    transition:padding-bottom .2s ease;
+  }
+  body.hastabs{
+    padding-bottom:calc(158px + var(--safe-b));
   }
   body::before{
     content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
@@ -235,11 +240,40 @@
   .qbox .q{min-width:26px;text-align:center;font-weight:700}
 
   /* basket bar */
+  /* Three places to be, always reachable. My orders used to live in the
+     corner menu, which is no place for the screen a customer checks
+     while they wait for a delivery. */
+  .tabbar{
+    position:fixed;left:0;right:0;bottom:0;z-index:45;display:none;
+    padding:6px 8px calc(4px + var(--safe-b));
+    background:linear-gradient(180deg,rgba(16,19,22,.86),rgba(16,19,22,.99));
+    backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+    border-top:1px solid var(--edge);
+  }
+  .tabbar.on{display:flex}
+  .tb{
+    flex:1;min-width:0;min-height:52px;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:3px;
+    background:transparent;border:0;cursor:pointer;color:var(--text3);
+    border-radius:12px;padding:4px 2px;
+  }
+  .tb:active{background:var(--glass2)}
+  .tb-i{position:relative;display:grid;place-items:center;height:22px}
+  .tb-i .ic{width:22px;height:22px}
+  .tb-l{font-size:11px;font-weight:700;letter-spacing:.01em;line-height:1}
+  .tb.here{color:var(--mint)}
+  .tb.here .tb-l{font-weight:800}
+  .tb-dot{
+    position:absolute;top:-2px;right:-7px;min-width:16px;height:16px;padding:0 4px;
+    border-radius:999px;background:var(--mint);color:#06240F;
+    font-size:10px;font-weight:800;line-height:16px;text-align:center;
+  }
   .bar{
     position:fixed;left:0;right:0;bottom:0;z-index:40;padding:10px 16px calc(10px + var(--safe-b));
     background:linear-gradient(180deg,rgba(18,20,22,.72),rgba(18,20,22,.97));
     backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--edge);
   }
+  .bar.above{bottom:calc(62px + var(--safe-b));padding-bottom:10px}
   .bar .inner{max-width:680px;margin:0 auto;display:flex;align-items:center;gap:12px}
   .bar .sum{flex:1;min-width:0}
   .bar .sum b{display:block;font-size:19px;letter-spacing:-.01em}
@@ -917,6 +951,95 @@
     color:var(--text3);font-size:13.5px;font-weight:600;cursor:pointer;
   }
   .oc-kill:hover{color:#FCA5A5;border-color:rgba(248,113,113,.4)}
+  /* the product, at a size worth looking at */
+  /* the things they always get, across the top */
+  .usual{margin:4px 0 2px}
+  .usual-h{
+    margin:0 0 9px;font-size:12px;font-weight:800;letter-spacing:.07em;
+    text-transform:uppercase;color:var(--text3);
+  }
+  .usual-rail{
+    display:flex;gap:9px;overflow-x:auto;padding:0 0 10px;
+    scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;
+  }
+  .usual-rail::-webkit-scrollbar{display:none}
+  .ucard{
+    flex:0 0 auto;width:92px;scroll-snap-align:start;
+    display:flex;flex-direction:column;gap:5px;padding:0;border:0;
+    background:transparent;color:inherit;text-align:left;cursor:pointer;
+  }
+  .ucard:active{transform:scale(.97)}
+  .uphoto{
+    position:relative;width:92px;height:92px;border-radius:14px;overflow:hidden;
+    display:grid;place-items:center;background:var(--glass2);border:1px solid var(--edge);
+  }
+  .uphoto img{width:100%;height:100%;object-fit:cover;display:block}
+  .unone{font-size:30px;font-weight:800;color:rgba(255,255,255,.16)}
+  .uin{
+    position:absolute;top:5px;right:5px;min-width:20px;height:20px;padding:0 5px;
+    border-radius:999px;background:var(--mint);color:#06240F;
+    font-size:11px;font-weight:800;line-height:20px;text-align:center;
+  }
+  .uname{
+    font-size:12.5px;line-height:1.25;color:var(--text2);
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  }
+  .uprice{font-size:13px;font-weight:700;color:var(--mint)}
+  .sheet{
+    position:fixed;inset:0;z-index:70;display:flex;align-items:flex-end;justify-content:center;
+    background:rgba(4,6,8,.62);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
+    animation:shFade .2s ease forwards;
+  }
+  @keyframes shFade{from{opacity:0}to{opacity:1}}
+  .sheet.out{animation:shGone .22s ease forwards}
+  @keyframes shGone{to{opacity:0}}
+  .sh-card{
+    position:relative;width:100%;max-width:520px;max-height:92svh;overflow:auto;
+    background:var(--card,#141719);border:1px solid var(--edge);
+    border-radius:22px 22px 0 0;padding-bottom:calc(16px + var(--safe-b));
+    transform:translateY(22px);animation:shUp .32s cubic-bezier(.2,.9,.3,1) forwards;
+  }
+  @keyframes shUp{to{transform:none}}
+  .sheet.out .sh-card{animation:shDown .22s ease forwards}
+  @keyframes shDown{to{transform:translateY(26px)}}
+  .sh-photo{
+    position:relative;width:100%;aspect-ratio:4/3;max-height:42svh;overflow:hidden;
+    border-radius:22px 22px 0 0;display:grid;place-items:center;background:var(--glass2);
+  }
+  .sh-photo img{width:100%;height:100%;object-fit:cover;display:block}
+  .sh-none{font-size:62px;font-weight:800;color:rgba(255,255,255,.16)}
+  .sh-x{
+    position:absolute;top:12px;right:12px;width:38px;height:38px;border-radius:50%;
+    border:0;background:rgba(8,10,12,.66);color:#F2F5F7;display:grid;place-items:center;
+    cursor:pointer;backdrop-filter:blur(6px);
+  }
+  .sh-body{padding:16px 18px 4px}
+  .sh-name{margin:0;font-size:21px;font-weight:800;letter-spacing:-.015em;line-height:1.2}
+  .sh-unit{margin:4px 0 0;font-size:14px;color:var(--text3)}
+  .sh-price{display:flex;align-items:baseline;gap:8px;margin-top:12px}
+  .sh-price b{font-size:26px;font-weight:800;letter-spacing:-.02em;color:var(--mint)}
+  .sh-price span{font-size:13px;color:var(--text3)}
+  .sh-offer{
+    margin:12px 0 0;padding:10px 12px;border-radius:12px;font-size:13.5px;line-height:1.45;
+    color:var(--amber);background:var(--amber-dim);border:1px solid rgba(34,197,94,.26);
+  }
+  .sh-note{margin:10px 0 0;font-size:13px;line-height:1.5;color:var(--text3)}
+  .sh-soldout{margin:16px 18px 6px;font-size:14px;color:var(--text3);text-align:center}
+  .sh-add{display:flex;gap:10px;align-items:center;padding:16px 18px 6px}
+  .sh-q{
+    display:flex;align-items:center;gap:2px;border:1px solid var(--edge2);border-radius:14px;
+    background:var(--glass2);padding:3px;
+  }
+  .sh-q button{
+    width:44px;height:48px;border:0;background:transparent;color:#F2F5F7;
+    display:grid;place-items:center;cursor:pointer;border-radius:11px;
+  }
+  .sh-q button:active{background:var(--glass)}
+  .sh-q .q{min-width:30px;text-align:center;font-size:17px;font-weight:700}
+  .sh-go{flex:1}
+  @media(prefers-reduced-motion:reduce){
+    .sheet,.sh-card,.sheet.out,.sheet.out .sh-card{animation:none;transform:none;opacity:1}
+  }
   .toast{
     position:fixed;left:16px;right:16px;bottom:calc(100px + var(--safe-b));z-index:50;
     background:#242424;border:1px solid var(--edge2);border-radius:12px;padding:12px 15px;
@@ -1062,6 +1185,18 @@
 </div>
 
 <div class="wrap" id="app"></div>
+<nav class="tabbar" id="tabbar" aria-label="Main">
+  <button class="tb" data-go="shop">
+    <span class="tb-i"></span><span class="tb-l">Shop</span>
+  </button>
+  <button class="tb" data-go="orders">
+    <span class="tb-i"><i class="tb-dot" id="tbDot" hidden></i></span><span class="tb-l">Orders</span>
+  </button>
+  <button class="tb" data-go="account">
+    <span class="tb-i"></span><span class="tb-l">Account</span>
+  </button>
+</nav>
+
 <div class="bar" id="bar" hidden>
   <div class="inner">
     <div class="sum"><b id="barTotal">£0.00</b><span id="barCount">nothing yet</span></div>
@@ -1635,7 +1770,7 @@ const deliverOn   = ()=> !!DELIV.on && withinHours();
 /* If both are shut there is nothing to order, however the page got here. */
 const takingOrders = ()=> collectOn() || deliverOn();
 
-const BUILD="3 Dec 21:15";
+const BUILD="3 Dec 21:35";
 const BANDS_DEFAULT=[{mi:1.5,fee:1.49},{mi:2,fee:1.79},{mi:3,fee:1.99}];
 const DELIV={on:false, fee:1.49, bag:0.20, collect:0.50, min:0, area:"", mins:"",
              bands:BANDS_DEFAULT.slice()};
@@ -2320,11 +2455,13 @@ function render(){
   if(S.screen==="checkout")  app.appendChild(viewCheckout());
   if(S.screen==="sent")      app.appendChild(viewSent());
 
+  drawTabs();
   const bar=$("#bar");
   const show = S.screen!=="sent" && S.screen!=="orders" && S.screen!=="account"
             && S.screen!=="verify" && S.screen!=="chat"
             && S.screen!=="addresses" && count()>0;
   bar.hidden=!show;
+  bar.classList.toggle("above", show && tabsUp());
   if(show){
     $("#barTotal").textContent=money(total());
     $("#barCount").textContent=`${count()} item${count()===1?"":"s"} · pay at the counter`;
@@ -2333,6 +2470,147 @@ function render(){
                   : (signedIn() ? "Review order" : "Review order");
     b.onclick = ()=>{ S.screen = S.screen==="checkout"?"shop":"checkout"; scrollTo({top:0}); render(); };
   }
+}
+
+/* Checkout, the chat and the receipt are one job each: the tabs would
+   only offer a way out of them halfway through. */
+const TAB_OFF=["checkout","verify","sent","chat"];
+const tabsUp = ()=> !TAB_OFF.includes(S.screen);
+const TABS=[["shop","Shop","store"],["orders","Orders","receipt"],["account","Account","user"]];
+function drawTabs(){
+  const nav=$("#tabbar"); if(!nav) return;
+  nav.classList.toggle("on", tabsUp());
+  document.body.classList.toggle("hastabs", tabsUp());
+  if(!tabsUp()) return;
+  const here = S.screen==="addresses" ? "account" : S.screen;
+  const live = S.orders.filter(ACTIVE).length;
+  [...nav.children].forEach((btn,i)=>{
+    const [key,label,icon]=TABS[i];
+    btn.classList.toggle("here", here===key);
+    btn.setAttribute("aria-current", here===key ? "page" : "false");
+    const box=btn.querySelector(".tb-i");
+    box.innerHTML = ic(icon,22) +
+      (key==="orders" && live ? `<i class="tb-dot">${live}</i>` : "");
+    btn.onclick=()=>{
+      if(key==="account" && !signedIn()){ S.authMode="in"; S.authNext=""; }
+      S.screen=key; S.menu=null; scrollTo({top:0}); render();
+    };
+  });
+}
+
+/* A tile can only say so much at a third of a screen wide. Tapping the
+   photo or the name opens the whole thing: the picture at a size worth
+   looking at, the unit price, the offer in full, and a count to set
+   before adding rather than tapping plus eight times. */
+function closeSheet(){
+  const sh=$("#sheet"); if(!sh) return;
+  sh.classList.add("out"); setTimeout(()=>sh.remove(), 240);
+}
+function openProduct(i){
+  closeSheet();
+  const wrap=el("div","sheet"); wrap.id="sheet";
+  wrap.setAttribute("role","dialog"); wrap.setAttribute("aria-label",i.name);
+  const card=el("div","sh-card");
+
+  const ph=el("div","sh-photo");
+  if(i.img) watchImg(ph, i.id);
+  else{
+    let n=0; for(const ch of (i.name||"")) n=(n*31+ch.charCodeAt(0))>>>0;
+    ph.style.background=`linear-gradient(145deg,hsl(${n%360} 26% 22%),hsl(${(n%360+38)%360} 22% 13%))`;
+    ph.appendChild(el("span","sh-none",esc(i.name.slice(0,1).toUpperCase())));
+  }
+  if(isOut(i)) ph.appendChild(el("span","tout","Sold out"));
+  card.appendChild(ph);
+
+  const x=el("button","sh-x",ic("x",20)); x.setAttribute("aria-label","Close");
+  x.onclick=closeSheet; card.appendChild(x);
+
+  const body=el("div","sh-body");
+  body.appendChild(el("h2","sh-name",esc(i.name)+(isAge18(i)?" "+badge18:"")));
+  if(i.unit) body.appendChild(el("p","sh-unit",esc(i.unit)));
+  body.appendChild(el("div","sh-price",
+    `<b>${money(i.price)}</b>${i.unit?`<span>per ${esc(i.unit)}</span>`:""}`));
+  if(hasOffer(i)) body.appendChild(el("p","sh-offer",
+    `${esc(offerLabel(i))} \u2014 we work the saving out at the till.`));
+  if(isAge18(i)) body.appendChild(el("p","sh-note",
+    "Over 18s only. Bring photo ID when you collect, or have it ready at the door."));
+  card.appendChild(body);
+
+  if(isOut(i)){
+    card.appendChild(el("p","sh-soldout","Not in the shop today."));
+  }else{
+    let n=(S.basket.get(i.id)||{}).qty || 1;
+    const row=el("div","sh-add");
+    const q=el("div","sh-q");
+    const m=el("button",null,ic("minus",20)), num=el("span","q num",String(n)),
+          pl=el("button",null,ic("plus",20));
+    m.setAttribute("aria-label","One fewer"); pl.setAttribute("aria-label","One more");
+    const draw=()=>{ num.textContent=String(n); go.textContent=`Add ${n} \u00b7 ${money(i.price*n)}`; };
+    m.onclick=()=>{ if(n>1){ n--; draw(); } };
+    pl.onclick=()=>{ if(n<99){ n++; draw(); } };
+    q.append(m,num,pl);
+    const go=el("button","btn btn-amber sh-go","");
+    go.onclick=()=>{
+      S.basket.set(i.id,{...i,id:i.id,qty:n}); saveBasket();
+      closeSheet(); render();
+      toast(`${n} \u00d7 ${i.name} in your basket`);
+    };
+    draw();
+    row.append(q,go); card.appendChild(row);
+  }
+
+  wrap.appendChild(card);
+  wrap.onclick=(e)=>{ if(e.target===wrap) closeSheet(); };
+  document.body.appendChild(wrap);
+}
+
+/* The things this customer orders, most-ordered first, that the shop
+   still sells today. */
+function usualItems(max){
+  const seen=new Map();
+  (S.orders||[]).forEach(o=>(o.items||[]).forEach(i=>{
+    const k=i.id||i.name; if(!k) return;
+    seen.set(k,(seen.get(k)||0)+1);
+  }));
+  if(!seen.size) return [];
+  const shelf=new Map();
+  S.products.forEach(c=>(c.items||[]).forEach(p=>{
+    shelf.set(p.id,p); shelf.set(p.name,p);
+  }));
+  const out=[], used=new Set();
+  [...seen.entries()].sort((a,b)=>b[1]-a[1]).forEach(([k])=>{
+    const p=shelf.get(k);
+    if(!p || used.has(p.id) || isOut(p) || typeof p.price!=="number" || !(p.price>0)) return;
+    used.add(p.id); out.push(p);
+  });
+  return out.slice(0, max||10);
+}
+function usualRow(){
+  const list=usualItems(10);
+  if(list.length<2) return null;          /* one thing is not a habit */
+  const w=el("div","usual");
+  w.appendChild(el("h3","usual-h","Buy it again"));
+  const rail=el("div","usual-rail");
+  list.forEach(i=>{
+    const card=el("button","ucard");
+    const ph=el("div","uphoto");
+    if(i.img) watchImg(ph,i.id);
+    else{
+      let n=0; for(const ch of (i.name||"")) n=(n*31+ch.charCodeAt(0))>>>0;
+      ph.style.background=`linear-gradient(145deg,hsl(${n%360} 26% 22%),hsl(${(n%360+38)%360} 22% 13%))`;
+      ph.appendChild(el("span","unone",esc(i.name.slice(0,1).toUpperCase())));
+    }
+    const inB=S.basket.get(i.id);
+    if(inB) ph.appendChild(el("span","uin",String(inB.qty)));
+    card.appendChild(ph);
+    card.appendChild(el("span","uname",esc(i.name)));
+    card.appendChild(el("span","uprice num",money(i.price)));
+    card.setAttribute("aria-label","Add "+i.name);
+    card.onclick=()=>{ add(i,1); };
+    rail.appendChild(card);
+  });
+  w.appendChild(rail);
+  return w;
 }
 
 function viewShop(){
@@ -2425,6 +2703,15 @@ function viewShop(){
   sticky.appendChild(cats);
   f.appendChild(sticky);
 
+  /* A corner shop is the same few things over and over. Their own past
+     orders already say which, so the second visit starts with them
+     rather than with the whole shop again. Only when they are not
+     searching or filtering, or it would hide what they asked for. */
+  if(S.cat==="all" && !S.q.trim()){
+    const row=usualRow();
+    if(row) f.appendChild(row);
+  }
+
   const holder=el("div"); f.appendChild(holder);
   function draw(){
     holder.innerHTML="";
@@ -2475,6 +2762,9 @@ function viewShop(){
           p.onclick=()=>add(i,1); foot.appendChild(p);
         }
         r.appendChild(foot);
+        ph.onclick=()=>openProduct(i);
+        r.querySelector(".tname").onclick=()=>openProduct(i);
+        ph.style.cursor="pointer";
         L.appendChild(r);
       });
       holder.appendChild(L);
