@@ -943,6 +943,19 @@
   }
 
   /* said once, near the top, when the shutters are close */
+  /* worth doing, not worth stopping anybody for */
+  .softnote{
+    margin:14px 0 0;padding:13px 14px;border-radius:14px;
+    background:var(--glass);border:1px solid var(--edge);
+  }
+  .softnote b{display:block;font-size:14.5px;font-weight:700}
+  .softnote span{display:block;margin-top:4px;font-size:13px;line-height:1.5;color:var(--text3)}
+  .soft-b{
+    margin-top:11px;min-height:40px;padding:0 14px;border-radius:11px;cursor:pointer;
+    background:transparent;border:1px solid var(--edge2);color:var(--text2);
+    font-size:13.5px;font-weight:700;
+  }
+  .soft-b:active{background:var(--glass2)}
   .lastord{
     margin:10px 0 0;padding:11px 13px;border-radius:13px;
     background:var(--amber-dim);border:1px solid rgba(34,197,94,.28);
@@ -1821,7 +1834,7 @@ const orderNow = ()=> takingOrders();
 const mayCollect = ()=> collectOn() || (canPre() && preCollect());
 const mayDeliver = ()=> deliverOn() || (canPre() && preDeliver());
 
-const BUILD="3 Dec 21:55";
+const BUILD="3 Dec 22:15";
 const BANDS_DEFAULT=[{mi:1.5,fee:1.49},{mi:2,fee:1.79},{mi:3,fee:1.99}];
 const DELIV={on:false, fee:1.49, bag:0.20, collect:0.50, min:0, area:"", mins:"",
              bands:BANDS_DEFAULT.slice()};
@@ -2969,7 +2982,8 @@ function viewAccount(){
     card.innerHTML=`<b>${esc(S.auth.email||"Signed in")}</b>`+
       `<span>${verified()
         ? "Confirmed. Your orders are saved to this account, so they're there on any phone you sign in on."
-        : "Not confirmed yet \u2014 open the link we emailed you before you can order."}</span>`;
+        : "Not confirmed yet. You can order without it \u2014 confirming is what carries "+
+          "your orders to another phone and gets you back in if you forget your password."}</span>`;
     f.appendChild(card);
     if(!verified()){
       const vb=el("button","btn btn-amber","Confirm your email");
@@ -3122,10 +3136,6 @@ function viewAccount(){
     try{
       if(up) await accountSignUp(e,p1); else await accountSignIn(e,p1);
       S.authBusy=false; S.authEmail="";
-      if(!verified()){
-        toast(up?"Account made — confirm your email":"Confirm your email to carry on");
-        S.screen="verify"; scrollTo({top:0}); render(); return;
-      }
       toast(up?"Account created":"Signed in");
       await pullAccount();
       pushAccount();
@@ -3827,16 +3837,15 @@ function viewCheckout(){
     : "Nothing to pay now — pay at the counter."));
 
   if(signedIn() && !verified()){
-    const v=el("div","acard gate");
-    v.innerHTML=`<b>Confirm your email to order</b>`+
-      `<span>We sent a link to ${esc(S.auth.email||"your inbox")}. Open it and your basket is ready to go.</span>`;
-    const vb=el("button","btn btn-amber","Go to confirmation");
-    vb.style.cssText="width:100%;margin-top:14px";
+    const v=el("div","softnote");
+    v.innerHTML=`<b>Confirm your email when you get a minute</b>`+
+      `<span>We sent a link to ${esc(S.auth.email||"your inbox")}. It isn't needed to order \u2014 `+
+      `it's what lets you pick your orders up on another phone, and get back in `+
+      `if you forget your password.</span>`;
+    const vb=el("button","soft-b","Open confirmation");
     vb.onclick=()=>{ S.authNext="checkout"; S.screen="verify"; scrollTo({top:0}); render(); };
     v.appendChild(vb);
     f.appendChild(v);
-    f.appendChild(el("p","note","Your basket stays put."));
-    return f;
   }
   if(!signedIn()){
     const gate=el("div","acard gate");
@@ -3932,12 +3941,11 @@ function viewCheckout(){
                                   : (n?`Closed \u2014 opens again ${n.label}`:"The shop is closed.")); }
     if(!signedIn()){ S.authMode="in"; S.authNext="checkout"; S.screen="account"; render();
                      return toast("Sign in to place your order."); }
-    if(!verified()){ S.authNext="checkout"; S.screen="verify"; render();
-                     return toast("Confirm your email first."); }
     if(!S.name.trim()) return toast("Put your name in so we know whose order it is.");
     S.code=newCode();
     /* four digits only this phone has seen - proves the order is theirs */
     S.pin=String(Math.floor(1000+Math.random()*9000));
+    let landed=false;
     if(cloudOn()){
       S.sending=true; save.disabled=true; save.textContent="Sending\u2026";
       try{
@@ -3961,6 +3969,7 @@ function viewCheckout(){
           total:Math.round(total()*100)/100,
           status:"new", source:"online", taken:false, createdAt:new Date().toISOString()
         });
+        landed=true;
         emailTheShop();
         addMyOrder({code:S.code, docId, pin:S.pin||"", name:S.name, phone:S.phone||"", when:S.when||"",
                     items:lines().map(i=>({id:i.id,name:i.name,unit:i.unit||"",qty:i.qty,price:i.price,
@@ -3986,7 +3995,16 @@ function viewCheckout(){
         await finishOrder();
         return;
       }catch(e){
-        S.sending=false; save.disabled=false;
+        S.sending=false;
+        if(landed){
+          /* it is already with the shop; a stumble after that is ours to
+             swallow, not theirs to send twice */
+          S.sentOnline=true;
+          try{ await finishOrder(); }
+          catch(e2){ S.screen="orders"; S.ordersTab="current"; render(); }
+          return;
+        }
+        save.disabled=false;
         save.textContent="Send this order by text";
         toast("Couldn't reach the shop \u2014 sending it as a text instead.");
       }
