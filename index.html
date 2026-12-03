@@ -1307,7 +1307,7 @@ async function checkMine(){
       ready   : dv ? ["Packed and waiting","The driver picks it up next."]
                    : ["Ready to collect","Give your code at the counter."],
       onway   : ["On the way to you", `Have ${money(o.total||0)} ready at the door.`],
-      collected: dv ? ["Delivered","Delivered to your door."]
+      collected: dv ? ["Delivered to your door","Saved to your order history."]
                     : ["Collected","Thanks \u2014 see you next time."],
       cancelled: ["Order cancelled","Nothing has been charged."],
     }[st];
@@ -1315,7 +1315,8 @@ async function checkMine(){
     statusToast({ title:SAY[0], code:o.code, kind,
       body:`${esc(SAY[1])} <em>${esc(o.code)}</em>` });
     const phone={ready:dv?"Packed and waiting":"Your order is ready",
-                 onway:"On the way to you", collected:dv?"Delivered":"Collected",
+                 onway:"On the way to you",
+                 collected:dv?"Delivered to your door":"Collected",
                  cancelled:"Order cancelled"}[st];
     try{ if("Notification" in window && Notification.permission==="granted")
       new Notification(phone, {body:`Order ${o.code} \u2014 ${SAY[1]}`}); }catch(e){}
@@ -1568,7 +1569,7 @@ const deliverOn   = ()=> !!DELIV.on && withinHours();
 /* If both are shut there is nothing to order, however the page got here. */
 const takingOrders = ()=> collectOn() || deliverOn();
 
-const BUILD="3 Dec 20:35";
+const BUILD="3 Dec 20:40";
 const BANDS_DEFAULT=[{mi:1.5,fee:1.49},{mi:2,fee:1.79},{mi:3,fee:1.99}];
 const DELIV={on:false, fee:1.49, bag:0.20, collect:0.50, min:0, area:"", mins:"",
              bands:BANDS_DEFAULT.slice()};
