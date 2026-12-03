@@ -905,6 +905,8 @@
   .oc-eta span{font-size:12px;font-weight:700;letter-spacing:.04em;
                text-transform:uppercase;color:var(--text3)}
   .oc-eta b{font-size:16px;font-weight:700;color:var(--mint);letter-spacing:-.01em}
+  .oc-eta.pre{background:var(--amber-dim);border-color:rgba(34,197,94,.26)}
+  .oc-eta.pre b{color:var(--amber)}
 
   /* the steps, with the line running between them */
   .oc-track{margin:12px 0 2px;padding:2px 2px 0}
@@ -940,6 +942,14 @@
     .trk.now .trk-dot,.trk.van.now .trk-dot{animation:none}
   }
 
+  /* said once, near the top, when the shutters are close */
+  .lastord{
+    margin:10px 0 0;padding:11px 13px;border-radius:13px;
+    background:var(--amber-dim);border:1px solid rgba(34,197,94,.28);
+  }
+  .lastord b{display:block;font-size:14px;color:var(--amber)}
+  .lastord span{display:block;margin-top:3px;font-size:13px;line-height:1.45;color:var(--text3)}
+  .statline.off.pre i{color:var(--amber)}
   .oc-lost{
     margin:12px 0 0;padding:11px 12px;border-radius:12px;font-size:13px;line-height:1.5;
     color:#FCA5A5;background:rgba(248,113,113,.09);border:1px solid rgba(248,113,113,.26);
@@ -952,6 +962,20 @@
   }
   .oc-kill:hover{color:#FCA5A5;border-color:rgba(248,113,113,.4)}
   /* the product, at a size worth looking at */
+  /* their last shop, rebuilt in one tap */
+  .again{
+    display:flex;align-items:center;gap:12px;margin:2px 0 14px;padding:13px 14px;
+    border-radius:15px;background:var(--glass);border:1px solid var(--edge);
+  }
+  .ag-t{flex:1;min-width:0}
+  .ag-t b{display:block;font-size:15px;font-weight:700;letter-spacing:-.01em}
+  .ag-t span{display:block;margin-top:2px;font-size:13px;color:var(--text3)}
+  .ag-go{
+    flex:0 0 auto;min-height:44px;padding:0 16px;border-radius:12px;border:0;cursor:pointer;
+    background:var(--mint);color:#06240F;font-size:14.5px;font-weight:800;
+  }
+  .ag-go:active{transform:scale(.97)}
+
   /* the things they always get, across the top */
   .usual{margin:4px 0 2px}
   .usual-h{
@@ -1753,6 +1777,14 @@ function nextOpening(from){
   }
   return null;
 }
+/* minutes until the shutters, or null when that is not a thing today */
+function minsToClose(){
+  const c=closesAt(); if(c==null) return null;
+  const e=hhmm(c); if(e==null) return null;
+  const now=new Date(), t=now.getHours()*60+now.getMinutes();
+  let d=e-t; if(d<0) d+=24*60;
+  return d;
+}
 function closesAt(when){
   const W=HOURS.week; if(!W) return null;
   const now=when||new Date(), d=now.getDay(), t=now.getHours()*60+now.getMinutes();
@@ -1770,11 +1802,30 @@ const deliverOn   = ()=> !!DELIV.on && withinHours();
 /* If both are shut there is nothing to order, however the page got here. */
 const takingOrders = ()=> collectOn() || deliverOn();
 
-const BUILD="3 Dec 21:35";
+/* A corner shop loses most of its online orders to the clock: people
+   think of the milk at eleven at night and the shop opens at seven.
+   Closed on the clock is not the same as closed for business, so the
+   basket can still be sent and simply waits for opening. Both switches
+   turned off by hand is a different thing and stays a hard stop —
+   nobody is coming in to pick it. */
+const preCollect = ()=> S.shopOpen!==false;
+const preDeliver = ()=> !!DELIV.on;
+function preFor(){
+  if(takingOrders() || withinHours()) return null;   /* open, or shut by the switches */
+  if(!preCollect() && !preDeliver()) return null;
+  return nextOpening();
+}
+const canPre   = ()=> !!preFor();
+const orderNow = ()=> takingOrders();
+/* what they may choose between, whether that is now or at opening */
+const mayCollect = ()=> collectOn() || (canPre() && preCollect());
+const mayDeliver = ()=> deliverOn() || (canPre() && preDeliver());
+
+const BUILD="3 Dec 21:55";
 const BANDS_DEFAULT=[{mi:1.5,fee:1.49},{mi:2,fee:1.79},{mi:3,fee:1.99}];
 const DELIV={on:false, fee:1.49, bag:0.20, collect:0.50, min:0, area:"", mins:"",
              bands:BANDS_DEFAULT.slice()};
-const canDeliver = ()=> deliverOn();
+const canDeliver = ()=> deliverOn() || (!!DELIV.on && !withinHours() && !!nextOpening());
 const wantsDeliv = ()=> S.mode==="delivery" && canDeliver();
 
 /* The further out, the more it costs. Past the last band we don't go. */
@@ -2248,6 +2299,7 @@ const driveMins=(mi)=> (mi==null ? 8 : Math.max(4, Math.round(mi/MPH*60) + 3));
 /* when we think it lands, in ms, or null when there is nothing to say */
 function etaAt(o){
   if(!ACTIVE(o)) return null;
+  if(o.preorder && o.state==="new") return null;   /* it waits for opening */
   const t=o.times||{}, dv=isDelivOrder(o);
   const drive=dv ? driveMins(o.miles) : 0;
   if(dv && t.onway)  return t.onway + drive*60000;
@@ -2564,6 +2616,41 @@ function openProduct(i){
   document.body.appendChild(wrap);
 }
 
+/* Most people come back for the same shop they did last time. One tap
+   should rebuild it, with the count of anything the shop no longer has
+   said plainly rather than quietly dropped. */
+function lastOrderRow(){
+  if(S.basket.size) return null;            /* they are already shopping */
+  const last=(S.orders||[]).filter(o=>(o.items||[]).length)
+                           .sort((a,b)=>(b.at||0)-(a.at||0))[0];
+  if(!last) return null;
+  const shelf=new Map();
+  S.products.forEach(c=>(c.items||[]).forEach(p=>{ shelf.set(p.id,p); shelf.set(p.name,p); }));
+  const hits=[], miss=[];
+  (last.items||[]).forEach(i=>{
+    const p=shelf.get(i.id)||shelf.get(i.name);
+    if(p && !isOut(p) && typeof p.price==="number" && p.price>0) hits.push({p, qty:i.qty||1});
+    else miss.push(i.name);
+  });
+  if(!hits.length) return null;
+  const sum=hits.reduce((n,h)=>n+lineTotal({...h.p, qty:h.qty}),0);
+  const w=el("div","again");
+  const n=hits.length;
+  w.innerHTML=`<div class="ag-t"><b>Same as last time</b>`+
+    `<span>${n} item${n===1?"":"s"} \u00b7 ${money(sum)}`+
+    `${miss.length?` \u00b7 ${miss.length} not in today`:""}</span></div>`;
+  const go=el("button","ag-go","Add it all");
+  go.onclick=()=>{
+    hits.forEach(h=>S.basket.set(h.p.id,{...h.p, id:h.p.id, qty:h.qty}));
+    saveBasket(); render();
+    toast(miss.length
+      ? `${n} back in your basket \u2014 ${miss.length} not in the shop today`
+      : `${n} item${n===1?"":"s"} back in your basket`);
+  };
+  w.appendChild(go);
+  return w;
+}
+
 /* The things this customer orders, most-ordered first, that the shop
    still sells today. */
 function usualItems(max){
@@ -2643,17 +2730,26 @@ function viewShop(){
           `<span class="d"></span><b>${cOn&&dOn?"Open":(cOn?"Collection only":"Delivery only")}</b>`+
           `<i>${bits.join(" \u00b7 ")}</i>`);
       })()
-    : (()=>{ const n=nextOpening();
+    : (()=>{ const n=nextOpening(), p=preFor();
         const shut = withinHours();   /* inside hours, so it's the switches, not the clock */
-        return el("div","statline off",
+        return el("div","statline off"+(p?" pre":""),
           `<span class="d"></span><b>${shut?"Not taking orders":"Closed"}</b>`+
-          `<i>${shut ? "collection and delivery are both off right now"
-                     : (n?`opens ${esc(n.label)}`:"have a look around")} \u00b7 `+
-          `ring ${esc(SHOP_PHONE||"the shop")}</i>`); })());
+          `<i>${shut ? "collection and delivery are both off right now \u00b7 ring "+
+                       esc(SHOP_PHONE||"the shop")
+                     : (p ? `order now for ${esc(p.label)}`
+                          : (n?`opens ${esc(n.label)} \u00b7 ring ${esc(SHOP_PHONE||"the shop")}`
+                              :"have a look around"))}</i>`); })());
   f.appendChild(top);
 
   if(S.menu){ const sh=el("div","cshade"); sh.onclick=()=>{ S.menu=null; render(); }; top.appendChild(sh); }
 
+  if(takingOrders()){
+    const left=minsToClose();
+    if(left!=null && left<=35) f.appendChild(el("div","lastord",
+      `<b>Last orders in ${left} minute${left===1?"":"s"}</b>`+
+      `<span>The shop closes at ${esc(nice(closesAt()))}. Anything sent after that `+
+      `goes in for ${esc((nextOpening()||{}).label||"the next opening")}.</span>`));
+  }
   if(!takingOrders() && withinHours()){
     const shut=el("div","shut");
     shut.innerHTML=`<b>Sorry \u2014 we can't take orders right now</b>`+
@@ -2708,6 +2804,8 @@ function viewShop(){
      rather than with the whole shop again. Only when they are not
      searching or filtering, or it would hide what they asked for. */
   if(S.cat==="all" && !S.q.trim()){
+    const again=lastOrderRow();
+    if(again) f.appendChild(again);
     const row=usualRow();
     if(row) f.appendChild(row);
   }
@@ -3412,7 +3510,10 @@ function orderCard(o){
      chip alone \u2014 the journey is over and the steps are just noise. */
   if(ACTIVE(o) && o.state!=="cancelled" && !o.lost){
     const dv2=isDelivOrder(o), win=etaWindow(o);
-    if(win) c.appendChild(el("div","oc-eta",
+    if(o.preorder && o.state==="new" && o.forLabel)
+      c.appendChild(el("div","oc-eta pre",
+        `<span>In for</span><b>${esc(o.forLabel)}</b>`));
+    else if(win) c.appendChild(el("div","oc-eta",
       `<span>${dv2?"Arriving":"Ready"}</span><b>${esc(win)}</b>`));
     const tr=el("div","oc-track");
     const steps=STEPS(o), hereK=stepKey(o.state,o);
@@ -3806,23 +3907,26 @@ function viewCheckout(){
   if(!dv) f.appendChild(chips);
   f.appendChild(mk("ANYTHING ELSE","note",{area:true,ph:"Swaps you're happy with, a brand you prefer…"}).w);
 
+  const pre=preFor();
   const save=el("button","btn btn-amber", takingOrders()
     ? (cloudOn()?"Send this order to the shop":"Send this order by text")
-    : (withinHours() ? "Collection and delivery are both off"
-                     : "The shop is closed right now"));
+    : (pre ? `Order for ${pre.label}`
+           : (withinHours() ? "Collection and delivery are both off"
+                            : "The shop is closed right now")));
   save.style.width="100%";
-  const mustChoose = canDeliver() && !S.modeChosen;
+  const mustChoose = mayDeliver() && mayCollect() && !S.modeChosen;
   const A=S.addr||{};
   const missingAddr = wantsDeliv() &&
     (!String(S.address||"").trim() || !String(S.postcode||"").trim() || !A.ok || A.far);
-  save.disabled=!S.name.trim()||S.sending||!takingOrders()||underMin()||missingAddr||mustChoose;
+  save.disabled=!S.name.trim()||S.sending||!(takingOrders()||pre)||underMin()
+                ||missingAddr||mustChoose;
   if(mustChoose) save.textContent="Choose collection or delivery";
-  else if(underMin()) save.textContent=`${money(DELIV.min)} minimum for delivery`;
+  else if(underMin() && !pre) save.textContent=`${money(DELIV.min)} minimum for delivery`;
   else if(missingAddr && S.name.trim())
     save.textContent = (!A.ok||A.far) ? "Check your postcode to send it"
                                       : "Pick your address to send it";
   save.onclick=async ()=>{
-    if(!takingOrders()){ await cloudLoadOpen(); render();
+    if(!takingOrders() && !preFor()){ await cloudLoadOpen(); render();
       const n=nextOpening();
       return toast(takingOrders() ? "The shop is open again \u2014 try now."
                                   : (n?`Closed \u2014 opens again ${n.label}`:"The shop is closed.")); }
@@ -3845,6 +3949,8 @@ function viewCheckout(){
           dnote: wantsDeliv()?String(S.dnote||"").trim():"",
           fee: extras(), feeNote: feeNote(), pin: S.pin||"",
           subs: S.subs||"leave", subsNote: subsWord(S.subs),
+          preorder: !takingOrders(), forLabel: (preFor()||{}).label || "",
+          forAt: (preFor()||{}).at ? preFor().at.toISOString() : "",
           miles: wantsDeliv() ? (knownMiles()||null) : null,
           items:lines().map(i=>({id:i.id,name:i.name,unit:i.unit||"",qty:i.qty,
                                  price:typeof i.price==="number"?i.price:null,
@@ -3866,10 +3972,15 @@ function viewCheckout(){
                      postcode: wantsDeliv()?String(S.postcode||"").trim():"",
                      fee: extras(), feeNote: feeNote(),
                      subs:S.subs||"leave", miles: wantsDeliv()?(knownMiles()||null):null,
+                     preorder: !takingOrders(), forLabel: (preFor()||{}).label || "",
                      times:{new:Date.now()}});
-        addNote({code:S.code, title:`Order ${S.code} sent to the shop`,
+        const waitFor=(preFor()||{}).label||"";
+        addNote({code:S.code,
+                 title: waitFor ? `Order ${S.code} is in for ${waitFor}`
+                                : `Order ${S.code} sent to the shop`,
                  body:`${count()} item${count()===1?"":"s"} \u00b7 ${money(grand())} to pay `+
-                       `${wantsDeliv()?"at the door":"on collection"}.`});
+                       `${wantsDeliv()?"at the door":"on collection"}.`+
+                       (waitFor?` The shop picks it up when they open.`:"")});
         watchMine();
         S.sentOnline=true; S.sending=false;
         await finishOrder();
@@ -3903,9 +4014,13 @@ function viewCheckout(){
           `<span>Both are switched off at the moment, so there's no way to send this order. `+
           `You're very welcome to come into the shop \u2014 we're at ${esc(SHOP_ADDRESS)}. `+
           `Your basket stays here, and this page opens by itself the moment either comes back on.</span>`
-        : `<b>${n?`Closed \u2014 opens again ${esc(n.label)}`:"The shop is closed right now"}</b>`+
-          `<span>Your basket is safe \u2014 it'll still be here when they open. `+
-          `This page opens by itself the moment they do.</span>`));
+        : (preFor()
+          ? `<b>Closed now \u2014 order for ${esc(preFor().label)}</b>`+
+            `<span>Send it anyway and it goes in the shop's list for opening time. `+
+            `They'll start on it then, and you'll get a message when they do.</span>`
+          : `<b>${n?`Closed \u2014 opens again ${esc(n.label)}`:"The shop is closed right now"}</b>`+
+            `<span>Your basket is safe \u2014 it'll still be here when they open. `+
+            `This page opens by itself the moment they do.</span>`)));
   }
   if(!connected()) f.appendChild(el("div","setup",
     "<b>Not connected \u2014 this order can't be delivered</b>"+

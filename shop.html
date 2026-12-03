@@ -322,6 +322,13 @@
   .db-c.hot b{color:#FCA5A5}
   .db-c.money{flex:1 1 100%;background:rgba(34,197,94,.09);border-color:rgba(34,197,94,.26)}
   .db-c.money b{color:var(--mint)}
+  .pill.ahead{background:var(--amber-dim);color:var(--amber)}
+  .aheadbar{
+    margin:10px 0 0;padding:11px 13px;border-radius:12px;
+    background:var(--amber-dim);border:1px solid rgba(34,197,94,.28);
+  }
+  .aheadbar b{display:block;font-size:14px;color:var(--amber)}
+  .aheadbar span{display:block;margin-top:3px;font-size:13px;line-height:1.45;color:var(--text3)}
   .subsrow{
     display:flex;align-items:center;gap:9px;flex-wrap:wrap;
     margin:10px 0 0;padding:9px 11px;border-radius:11px;
@@ -1507,6 +1514,7 @@ async function pullCloudOrders(){
                      address: d.address||"", postcode: d.postcode||"", dnote: d.dnote||"",
                      fee: Number(d.fee)||0, feeNote: d.feeNote||"", pin: d.pin||"",
                      subs: d.subs||"leave", miles: Number(d.miles)||null,
+                     preorder: d.preorder===true, forLabel: d.forLabel||"",
                      cuid: d.uid||"",
                      day:S.today, createdAt:d.createdAt||new Date().toISOString(), by:"customer"});
       publishStatus({code:d.code, id}, "new");
@@ -3329,7 +3337,7 @@ function chrome(){
 }
 
 
-const BUILD="3 Dec 21:35";
+const BUILD="3 Dec 21:55";
 function locked(){ return cloudOn() && (!signedIn() || ME.revoked); }
 
 function render(){
@@ -3926,6 +3934,8 @@ function orderCard(o){
     `<div class="pills">${isDeliv(o)?`<span class="pill deliv">${ic("van",17)} delivery</span>`:""}`+
     `<span class="pill ${o.status}">${statusWord(o.status,o)}</span>`+
     `${o.source==="online"?'<span class="pill online">ordered online</span>':""}`+
+    `${o.preorder&&o.status==="new"
+        ? `<span class="pill ahead">for ${esc(o.forLabel||"opening")}</span>`:""}`+
     `${o.createdAt?`<span class="pill taken">taken ${clock(o.createdAt)}</span>`:""}`+
     `${o.code&&chatUnread(o.code)?`<span class="pill chat">${ic("chat",16)} ${chatUnread(o.code)}</span>`:""}</div>`;
   c.onclick=()=>{ S.screen={name:"order",id:o.id}; scrollTo({top:0}); render(); };
@@ -3955,6 +3965,11 @@ function viewOrder(){
     ad.appendChild(bts);
     f.appendChild(ad);
   }
+
+  if(o.preorder && o.status==="new") f.appendChild(el("div","aheadbar",
+    `<b>Ordered while you were closed</b>`+
+    `<span>They sent this for ${esc(o.forLabel||"opening time")}. `+
+    `Nothing is late \u2014 start it when you are ready and they get told then.</span>`));
 
   /* What the customer asked us to do if something has run out, said
      before the lines they are about to work through. */
