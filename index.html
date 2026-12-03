@@ -10,33 +10,36 @@
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
 <style>
   :root{
-    color-scheme:dark;
-    --bg:#121416;
-    --panel:#1B1F22;
-    --card:#24292D;
-    --text:#FFFFFF;
-    --text2:#B4B8C2;
-    --text3:#9195A0;
-    --glass:rgba(255,255,255,.045);
-    --glass2:rgba(255,255,255,.085);
-    --edge:#343A40;
-    --edge2:#4A5157;
-    --amber:#22C55E;
-    --amber2:#15803D;
-    --amber-dim:rgba(34,197,94,.16);
-    --accent:#4ADE80;
-    --mint:#22C55E;
-    --mint-dim:rgba(34,197,94,.16);
-    --coral:#EF4444;
-    --coral-dim:rgba(239,68,68,.16);
-    --warn:#F59E0B;
-    --warn-dim:rgba(245,158,11,.16);
+    color-scheme:light;
+    /* Daylight. The neutrals carry a trace of the brand green so the
+       white reads as this shop's white and not a default one. */
+    --bg:#FFFFFF;
+    --panel:#F3F7F4;
+    --card:#FFFFFF;
+    --text:#0E1711;
+    --text2:#44524A;
+    --text3:#5E6D65;
+    --glass:#F5F8F6;
+    --glass2:#EAF0EC;
+    --edge:#E2E9E4;
+    --edge2:#C6D1CA;
+    /* deep enough to read as text on white, bright enough to fill */
+    --amber:#0B7D3B;
+    --amber2:#0A6A33;
+    --amber-dim:rgba(11,125,59,.10);
+    --accent:#16A34A;
+    --mint:#0B7D3B;
+    --mint-dim:rgba(11,125,59,.10);
+    --coral:#C92A2A;
+    --coral-dim:rgba(201,42,42,.10);
+    --warn:#A75B09;
+    --warn-dim:rgba(167,91,9,.13);
     --t-fast:140ms; --t-mid:220ms; --t-slow:380ms;
     --ease:cubic-bezier(.4,0,.2,1);
     --ease-out:cubic-bezier(.22,1,.36,1);
     --r:14px; --tap:48px;
     --safe-b:env(safe-area-inset-bottom,0px);
-    --shadow:0 18px 40px -22px rgba(0,0,0,.95);
+    --shadow:0 10px 26px -16px rgba(14,40,26,.28);
   }
 
   /* ---- icons: one grid, one stroke, three sizes ---- */
@@ -173,15 +176,19 @@
     transition:border-color .16s,transform .12s;
   }
   .tile.in{border-color:var(--amber);box-shadow:0 0 0 1px var(--amber) inset,var(--shadow)}
-  .tile .tphoto::after{content:"";position:absolute;inset:0;pointer-events:none;
+  .tile .tphoto.shot::after{content:"";position:absolute;inset:0;pointer-events:none;
     background:linear-gradient(180deg,transparent 58%,rgba(0,0,0,.34));}
   .tphoto{
     position:relative;width:100%;aspect-ratio:1/1;background:var(--glass2);
     display:grid;place-items:center;overflow:hidden;
   }
   .tphoto img{width:100%;height:100%;object-fit:cover;display:block}
-  .tnone{font-size:32px;font-weight:800;color:#fff;opacity:.17;
+  /* the aisle's own ink, set at a weight that reads as a label rather
+     than a missing picture */
+  .tnone{font-size:38px;font-weight:800;opacity:.4;
          font-family:"Archivo",system-ui,sans-serif;font-stretch:112%}
+  .uphoto .tnone{font-size:30px}
+  .sh-photo .tnone{font-size:72px;opacity:.34}
   .tflag{position:absolute;left:5px;top:5px;max-width:calc(100% - 10px);
          padding:3px 6px;border-radius:7px;background:var(--amber);color:#fff;
          font-size:9.5px;font-weight:800;line-height:1.25;letter-spacing:.01em;
@@ -218,7 +225,7 @@
   @media (min-width:760px){ .grid{grid-template-columns:repeat(5,1fr);gap:12px}
                             .tname{font-size:13.5px} .tprice{font-size:15px} }
   .list{background:var(--glass);border:1px solid var(--edge);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow)}
-  .prow{display:flex;align-items:center;gap:11px;padding:11px 13px;border-bottom:1px solid rgba(255,255,255,.08);min-height:56px}
+  .prow{display:flex;align-items:center;gap:11px;padding:11px 13px;border-bottom:1px solid var(--edge);min-height:56px}
   .prow:last-child{border-bottom:0}
   .pthumb{
     width:54px;height:54px;border-radius:11px;flex:0 0 auto;overflow:hidden;
@@ -246,7 +253,7 @@
   .tabbar{
     position:fixed;left:0;right:0;bottom:0;z-index:45;display:none;
     padding:6px 8px calc(4px + var(--safe-b));
-    background:linear-gradient(180deg,rgba(16,19,22,.86),rgba(16,19,22,.99));
+    background:rgba(255,255,255,.94);
     backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
     border-top:1px solid var(--edge);
   }
@@ -265,12 +272,12 @@
   .tb.here .tb-l{font-weight:800}
   .tb-dot{
     position:absolute;top:-2px;right:-7px;min-width:16px;height:16px;padding:0 4px;
-    border-radius:999px;background:var(--mint);color:#06240F;
+    border-radius:999px;background:var(--mint);color:#FFFFFF;
     font-size:10px;font-weight:800;line-height:16px;text-align:center;
   }
   .bar{
     position:fixed;left:0;right:0;bottom:0;z-index:40;padding:10px 16px calc(10px + var(--safe-b));
-    background:linear-gradient(180deg,rgba(18,20,22,.72),rgba(18,20,22,.97));
+    background:rgba(255,255,255,.95);
     backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--edge);
   }
   .bar.above{bottom:calc(62px + var(--safe-b));padding-bottom:10px}
@@ -283,7 +290,7 @@
     display:flex;align-items:center;justify-content:center;gap:9px;padding:0 20px;
   }
   .btn:active{transform:scale(.985)}
-  .btn-amber{background:var(--amber);color:#ffffff;box-shadow:0 14px 34px -18px rgba(34,197,94,.95)}
+  .btn-amber{background:var(--amber);color:#ffffff;box-shadow:0 12px 26px -14px rgba(11,125,59,.6)}
   .btn-mint{background:var(--mint);color:#07241a}
   .btn-out{background:var(--glass);border:1px solid var(--edge);color:var(--text);width:100%}
   .btn-quiet{color:var(--text3);min-height:46px;font-weight:600;font-size:15px;width:100%}
@@ -329,7 +336,7 @@
             background:
               radial-gradient(120% 70% at 50% -8%, rgba(34,197,94,.17), transparent 58%),
               linear-gradient(180deg, #1D2225, #16191C);
-            box-shadow:0 30px 60px -34px rgba(0,0,0,.95), inset 0 1px 0 rgba(255,255,255,.045)}
+            box-shadow:0 22px 50px -30px rgba(14,40,26,.4)}
   .au-form{position:relative;z-index:1}
 
   .au-brand{display:flex;align-items:center;gap:9px}
@@ -396,7 +403,7 @@
 
   .btn-amber.busy{opacity:.78;position:relative}
   .btn-amber.busy::after{content:"";position:absolute;right:18px;top:50%;margin-top:-8px;
-    width:16px;height:16px;border-radius:50%;border:2.2px solid rgba(255,255,255,.35);
+    width:16px;height:16px;border-radius:50%;border:2.2px solid var(--edge2);
     border-top-color:#fff;animation:auSpin .7s linear infinite}
   @keyframes auSpin{to{transform:rotate(360deg)}}
 
@@ -464,7 +471,7 @@
           background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.45)}
   .idwarn b{display:block;font-size:15.5px;color:var(--coral);margin-bottom:6px}
   .idwarn span{font-size:13.5px;line-height:1.55;color:var(--text2)}
-  .orow{display:flex;align-items:center;gap:11px;padding:12px 13px;border-bottom:1px solid rgba(255,255,255,.08)}
+  .orow{display:flex;align-items:center;gap:11px;padding:12px 13px;border-bottom:1px solid var(--edge)}
   .orow:last-child{border-bottom:0}
   .note{font-size:13.5px;color:var(--text3);text-align:center;margin:10px 0 0;line-height:1.5}
   .setup{
@@ -719,7 +726,7 @@
   .np-empty{padding:28px 18px;text-align:center;color:var(--text3);font-size:14px;margin:0}
   .np-item{
     display:block;width:100%;text-align:left;padding:14px 16px;
-    border-bottom:1px solid rgba(255,255,255,.08);color:var(--text);
+    border-bottom:1px solid var(--edge);color:var(--text);
   }
   .np-item.new{background:rgba(34,197,94,.08);border-left:3px solid var(--mint)}
   .np-item b{display:block;font-size:15px}
@@ -754,7 +761,7 @@
   .oc-state.ready{background:rgba(34,197,94,.16);color:var(--mint)}
   .oc-state.picking{background:var(--amber-dim);color:var(--amber)}
   .oc-when{font-size:13px;color:var(--text3);margin-top:8px}
-  .oc-items{margin-top:11px;border-top:1px solid rgba(255,255,255,.1);padding-top:9px;display:grid;gap:6px}
+  .oc-items{margin-top:11px;border-top:1px solid var(--edge);padding-top:9px;display:grid;gap:6px}
   .oc-line{display:flex;gap:10px;font-size:14.5px}
   .oc-line span{flex:1;min-width:0}
   .oc-line small{color:var(--text3)}
@@ -766,7 +773,7 @@
   .oc-gone{font-size:13px;line-height:1.5;color:#FCA5A5;margin:8px 0 0;padding:10px 12px;
            border-radius:11px;background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.35)}
   .oc-tot{
-    display:flex;gap:10px;margin-top:10px;padding-top:9px;border-top:1px solid rgba(255,255,255,.1);
+    display:flex;gap:10px;margin-top:10px;padding-top:9px;border-top:1px solid var(--edge);
     font-size:15px;
   }
   .oc-tot span{flex:1;color:var(--text3)}
@@ -936,7 +943,7 @@
                      50%{box-shadow:0 0 0 7px rgba(34,197,94,.05)}}
   .trk-lab{flex:1;font-size:13.5px;color:var(--text3);line-height:1.3}
   .trk.done .trk-lab{color:var(--text2)}
-  .trk.now  .trk-lab{color:#F2F5F7;font-weight:700}
+  .trk.now  .trk-lab{color:var(--text);font-weight:700}
   .trk-at{font-size:12px;color:var(--text3);font-style:normal;opacity:.8}
   @media(prefers-reduced-motion:reduce){
     .trk.now .trk-dot,.trk.van.now .trk-dot{animation:none}
@@ -956,6 +963,56 @@
     font-size:13.5px;font-weight:700;
   }
   .soft-b:active{background:var(--glass2)}
+  /* the shop, led with the way a takeaway app leads with a kitchen */
+  .hero{
+    margin:12px 0 10px;border-radius:20px;overflow:hidden;
+    background:var(--card);border:1px solid var(--edge);box-shadow:var(--shadow);
+  }
+  .hero-art{
+    position:relative;height:108px;overflow:hidden;
+    background:linear-gradient(130deg,#0B7D3B 0%,#16A34A 48%,#2FBF63 100%);
+  }
+  /* the awning from the shop's own sign, laid over the banner */
+  .ha-stripe{
+    position:absolute;inset:0;opacity:.1;
+    background:repeating-linear-gradient(105deg,#fff 0 12px,transparent 12px 32px);
+  }
+  .ha-pill{
+    position:absolute;right:12px;top:12px;padding:5px 11px;border-radius:999px;
+    font-size:11.5px;font-weight:800;letter-spacing:.01em;
+    background:#fff;color:#0B7D3B;box-shadow:0 4px 12px -4px rgba(0,0,0,.3);
+  }
+  .ha-pill.off{background:rgba(255,255,255,.92);color:#8A3A10}
+  .ha-pill.ahead{background:#FFF3D6;color:#7E5A00}
+  .ha-1,.ha-2,.ha-3{position:absolute;border-radius:50%;background:#fff;opacity:.09}
+  .ha-1{width:190px;height:190px;right:-54px;top:-72px}
+  .ha-2{width:120px;height:120px;right:52px;bottom:-66px;opacity:.07}
+  .ha-3{width:74px;height:74px;left:-22px;bottom:-30px;opacity:.1}
+  .ha-mark{
+    position:absolute;left:16px;top:50%;transform:translateY(-50%);
+    color:#fff;display:grid;place-items:center;
+  }
+  .ha-mark svg{filter:drop-shadow(0 4px 10px rgba(0,0,0,.22))}
+  .hero-b{padding:13px 15px 15px}
+  .hero-n{
+    margin:0;font-family:"Archivo",system-ui,sans-serif;font-weight:800;font-stretch:112%;
+    font-size:clamp(1.45rem,6.4vw,2rem);line-height:1.05;letter-spacing:-.02em;color:var(--text);
+  }
+  .hero-s{margin:4px 0 0;font-size:13.5px;color:var(--text3)}
+  .hero-f{display:flex;gap:7px;margin-top:13px;flex-wrap:wrap}
+  .hf{
+    flex:1 1 0;min-width:72px;padding:8px 10px;border-radius:12px;
+    background:var(--glass);border:1px solid var(--edge);
+  }
+  .hf b{display:block;font-size:15px;font-weight:800;letter-spacing:-.01em;color:var(--text)}
+  .hf span{display:block;margin-top:1px;font-size:11px;color:var(--text3);
+           text-transform:uppercase;letter-spacing:.04em;font-weight:700}
+  .brow.slim{padding-bottom:2px}
+  .bword{
+    font-family:"Archivo",system-ui,sans-serif;font-weight:800;font-stretch:112%;
+    font-size:14px;letter-spacing:.04em;color:var(--mint);margin-left:-2px;
+  }
+  .bspace{flex:1}
   .lastord{
     margin:10px 0 0;padding:11px 13px;border-radius:13px;
     background:var(--amber-dim);border:1px solid rgba(34,197,94,.28);
@@ -985,7 +1042,7 @@
   .ag-t span{display:block;margin-top:2px;font-size:13px;color:var(--text3)}
   .ag-go{
     flex:0 0 auto;min-height:44px;padding:0 16px;border-radius:12px;border:0;cursor:pointer;
-    background:var(--mint);color:#06240F;font-size:14.5px;font-weight:800;
+    background:var(--mint);color:#FFFFFF;font-size:14.5px;font-weight:800;
   }
   .ag-go:active{transform:scale(.97)}
 
@@ -1011,10 +1068,10 @@
     display:grid;place-items:center;background:var(--glass2);border:1px solid var(--edge);
   }
   .uphoto img{width:100%;height:100%;object-fit:cover;display:block}
-  .unone{font-size:30px;font-weight:800;color:rgba(255,255,255,.16)}
+  .unone{font-size:30px;font-weight:800;color:rgba(14,30,20,.3)}
   .uin{
     position:absolute;top:5px;right:5px;min-width:20px;height:20px;padding:0 5px;
-    border-radius:999px;background:var(--mint);color:#06240F;
+    border-radius:999px;background:var(--mint);color:#FFFFFF;
     font-size:11px;font-weight:800;line-height:20px;text-align:center;
   }
   .uname{
@@ -1044,7 +1101,7 @@
     border-radius:22px 22px 0 0;display:grid;place-items:center;background:var(--glass2);
   }
   .sh-photo img{width:100%;height:100%;object-fit:cover;display:block}
-  .sh-none{font-size:62px;font-weight:800;color:rgba(255,255,255,.16)}
+  .sh-none{font-size:62px;font-weight:800;color:rgba(14,30,20,.28)}
   .sh-x{
     position:absolute;top:12px;right:12px;width:38px;height:38px;border-radius:50%;
     border:0;background:rgba(8,10,12,.66);color:#F2F5F7;display:grid;place-items:center;
@@ -1068,7 +1125,7 @@
     background:var(--glass2);padding:3px;
   }
   .sh-q button{
-    width:44px;height:48px;border:0;background:transparent;color:#F2F5F7;
+    width:44px;height:48px;border:0;background:transparent;color:var(--text);
     display:grid;place-items:center;cursor:pointer;border-radius:11px;
   }
   .sh-q button:active{background:var(--glass)}
@@ -1079,7 +1136,8 @@
   }
   .toast{
     position:fixed;left:16px;right:16px;bottom:calc(100px + var(--safe-b));z-index:50;
-    background:#242424;border:1px solid var(--edge2);border-radius:12px;padding:12px 15px;
+    background:#1C2320;color:#F3F6F4;border:1px solid rgba(255,255,255,.1);
+    border-radius:12px;padding:12px 15px;
     font-size:14.5px;max-width:680px;margin:0 auto;box-shadow:0 16px 40px -14px rgba(0,0,0,.9);
   }
 
@@ -1131,19 +1189,19 @@
 
   .st-txt{flex:1;min-width:0;padding-top:1px}
   .st-txt b{
-    display:block;font-size:15px;font-weight:700;color:#F2F5F7;letter-spacing:-.012em;
+    display:block;font-size:15px;font-weight:700;color:#F3F6F4;letter-spacing:-.012em;
     line-height:1.25;
   }
   .st-txt span{
-    display:block;margin-top:3px;font-size:13px;line-height:1.45;color:var(--text3);
+    display:block;margin-top:3px;font-size:13px;line-height:1.45;color:#A9B5AD;
   }
   .st-txt em{font-style:normal;color:#4ADE80;font-weight:600}
   .bad .st-txt em{color:#FCA5A5}
   .st-x{
     flex:0 0 auto;width:30px;height:30px;margin:-2px -2px 0 0;border:0;border-radius:50%;
-    background:transparent;color:var(--text3);font-size:19px;line-height:1;cursor:pointer;
+    background:transparent;color:#8E9A92;font-size:19px;line-height:1;cursor:pointer;
   }
-  .st-x:hover{background:rgba(255,255,255,.06);color:#F2F5F7}
+  .st-x:hover{background:rgba(255,255,255,.08);color:#F3F6F4}
   .st-bar{
     position:absolute;left:0;bottom:0;height:2px;width:100%;transform-origin:left;
     background:linear-gradient(90deg,#15803D,#4ADE80);
@@ -1605,7 +1663,7 @@ function watchImg(node,id){
   const show=(data)=>{
     if(!data) return;
     const im=el("img"); im.alt=""; im.src=data;
-    node.innerHTML=""; node.appendChild(im); node.classList.add("has");
+    node.innerHTML=""; node.appendChild(im); node.classList.add("has","shot");
   };
   if(imgMem.has(id)) return show(imgMem.get(id));
   if(!imgObs){
@@ -1615,7 +1673,7 @@ function watchImg(node,id){
       fetchImg(t.dataset.img).then(d=>{
         if(!d) return;
         const im=el("img"); im.alt=""; im.src=d;
-        t.innerHTML=""; t.appendChild(im); t.classList.add("has");
+        t.innerHTML=""; t.appendChild(im); t.classList.add("has","shot");
       });
     }), {rootMargin:"300px"});
   }
@@ -1834,7 +1892,7 @@ const orderNow = ()=> takingOrders();
 const mayCollect = ()=> collectOn() || (canPre() && preCollect());
 const mayDeliver = ()=> deliverOn() || (canPre() && preDeliver());
 
-const BUILD="3 Dec 22:15";
+const BUILD="3 Dec 22:55";
 const BANDS_DEFAULT=[{mi:1.5,fee:1.49},{mi:2,fee:1.79},{mi:3,fee:1.99}];
 const DELIV={on:false, fee:1.49, bag:0.20, collect:0.50, min:0, area:"", mins:"",
              bands:BANDS_DEFAULT.slice()};
@@ -2579,11 +2637,7 @@ function openProduct(i){
 
   const ph=el("div","sh-photo");
   if(i.img) watchImg(ph, i.id);
-  else{
-    let n=0; for(const ch of (i.name||"")) n=(n*31+ch.charCodeAt(0))>>>0;
-    ph.style.background=`linear-gradient(145deg,hsl(${n%360} 26% 22%),hsl(${(n%360+38)%360} 22% 13%))`;
-    ph.appendChild(el("span","sh-none",esc(i.name.slice(0,1).toUpperCase())));
-  }
+  else shelfPaint(ph, i);
   if(isOut(i)) ph.appendChild(el("span","tout","Sold out"));
   card.appendChild(ph);
 
@@ -2695,11 +2749,7 @@ function usualRow(){
     const card=el("button","ucard");
     const ph=el("div","uphoto");
     if(i.img) watchImg(ph,i.id);
-    else{
-      let n=0; for(const ch of (i.name||"")) n=(n*31+ch.charCodeAt(0))>>>0;
-      ph.style.background=`linear-gradient(145deg,hsl(${n%360} 26% 22%),hsl(${(n%360+38)%360} 22% 13%))`;
-      ph.appendChild(el("span","unone",esc(i.name.slice(0,1).toUpperCase())));
-    }
+    else shelfPaint(ph, i);
     const inB=S.basket.get(i.id);
     if(inB) ph.appendChild(el("span","uin",String(inB.qty)));
     card.appendChild(ph);
@@ -2713,6 +2763,41 @@ function usualRow(){
   return w;
 }
 
+/* Hardly anything in this shop has a photograph, and a grey square with
+   a letter in it looks like a photograph that failed to load. So the
+   shelf is colour-coded instead: a hue per aisle, a shade per product,
+   the way a well-kept shop labels its own shelves. It is a decision
+   rather than a gap, and it still works the day the photos arrive. */
+const AISLE=[
+  {wash:"#FFF0E0", tint:"#FFE2C4", ink:"#A64B14"},   /* amber  */
+  {wash:"#E8F1FF", tint:"#D3E4FF", ink:"#17478F"},   /* blue   */
+  {wash:"#FDE8EF", tint:"#FAD2E0", ink:"#9E1F4C"},   /* rose   */
+  {wash:"#E7F5EB", tint:"#CDEAD6", ink:"#0D6435"},   /* green  */
+  {wash:"#F2ECFF", tint:"#E3D8FF", ink:"#543699"},   /* violet */
+  {wash:"#FFF6D8", tint:"#FDEAAE", ink:"#7E5A00"},   /* yellow */
+  {wash:"#E4F5F5", tint:"#C9EAEA", ink:"#0C6666"},   /* teal   */
+  {wash:"#F1EFE7", tint:"#E3DECE", ink:"#625840"},   /* stone  */
+];
+function aisleOf(item){
+  let n=0;
+  S.products.forEach((c,ix)=>(c.items||[]).forEach(p=>{
+    if(p===item || p.id===item.id) n=ix;
+  }));
+  return AISLE[n % AISLE.length];
+}
+/* two products on the same shelf should not be the same square */
+function shelfPaint(ph, item){
+  const a=aisleOf(item);
+  let h=0; for(const ch of (item.name||"")) h=(h*31+ch.charCodeAt(0))>>>0;
+  const deep=(h%2)===0;
+  ph.style.background = deep
+    ? `linear-gradient(160deg, ${a.tint}, ${a.wash})`
+    : `linear-gradient(160deg, ${a.wash}, ${a.tint})`;
+  const g=el("span","tnone",esc((item.name||"?").slice(0,1).toUpperCase()));
+  g.style.color=a.ink;
+  ph.appendChild(g);
+}
+
 function viewShop(){
   const f=document.createDocumentFragment();
   /* One band at the top: who they are, what the shop is, whether it's open.
@@ -2720,30 +2805,43 @@ function viewShop(){
      shelves start inside the first screen instead of a screen and a half down. */
   const top=el("div","top");
 
-  const brow=el("div","brow");
-  const bmark=el("div","bmark"); bmark.innerHTML=logoSVG(30);
-  const bwho=el("div","bwho");
-  bwho.appendChild(el("div","bname",SHOP_NAME.toUpperCase()));
-  bwho.appendChild(el("div","btag","Shop from home, collect from store"));
-  brow.append(bmark,bwho,cornerBar());
+  const brow=el("div","brow slim");
+  const bmark=el("div","bmark"); bmark.innerHTML=logoSVG(26);
+  brow.append(bmark, el("div","bword",esc(SHOP_NAME.toUpperCase())),
+              el("div","bspace"), cornerBar());
   top.appendChild(brow);
 
   const dOn=deliverOn();
   const cOn=collectOn();
-  top.appendChild(takingOrders()
-    ? (()=>{
-        const c=closesAt();
-        const bits=[];
-        if(cOn) bits.push(`Collect ${money(DELIV.collect)}`);
-        if(dOn) bits.push(`${cOn?"delivery":"Delivery"} from `+
-                          `${money(fromFee()+(Number(DELIV.bag)||0))}`+
-                          `${DELIV.mins?", "+esc(DELIV.mins):""}`);
-        if(c) bits.push(`open till ${nice(c)}`);
-        return el("div","statline on",
-          `<span class="d"></span><b>${cOn&&dOn?"Open":(cOn?"Collection only":"Delivery only")}</b>`+
-          `<i>${bits.join(" \u00b7 ")}</i>`);
-      })()
-    : (()=>{ const n=nextOpening(), p=preFor();
+
+  /* the shop's own credentials, the way a takeaway app leads with them */
+  const hero=el("div","hero");
+  const open=takingOrders(), ahead=canPre();
+  hero.appendChild(el("div","hero-art",
+    `<span class="ha-stripe"></span>`+
+    `<span class="ha-1"></span><span class="ha-2"></span>`+
+    `<span class="ha-mark">${logoSVG(40)}</span>`+
+    `<span class="ha-pill ${open?"on":(ahead?"ahead":"off")}">`+
+      `${open ? (cOn&&dOn?"Open now":(cOn?"Collection only":"Delivery only"))
+             : (ahead ? "Order for "+esc((preFor()||{}).label||"opening") : "Closed")}</span>`));
+  const hb=el("div","hero-b");
+  hb.appendChild(el("h1","hero-n",esc(SHOP_NAME)));
+  hb.appendChild(el("p","hero-s","Your corner shop, brought round"));
+  const facts=el("div","hero-f");
+  const fact=(big,small)=>{ const d=el("div","hf");
+    d.innerHTML=`<b>${big}</b><span>${esc(small)}</span>`; return d; };
+  if(dOn || (canPre()&&preDeliver()))
+    facts.appendChild(fact(esc(DELIV.mins||"20-30 min"),"delivery"));
+  if(dOn || (canPre()&&preDeliver()))
+    facts.appendChild(fact(money(fromFee()+(Number(DELIV.bag)||0)),"from"));
+  if(DELIV.min>0) facts.appendChild(fact(money(DELIV.min),"minimum"));
+  if(cOn || (canPre()&&preCollect()))
+    facts.appendChild(fact(DELIV.collect?money(DELIV.collect):"Free","collection"));
+  if(facts.children.length) hb.appendChild(facts);
+  hero.appendChild(hb);
+  top.appendChild(hero);
+
+  if(!takingOrders()) top.appendChild((()=>{ const n=nextOpening(), p=preFor();
         const shut = withinHours();   /* inside hours, so it's the switches, not the clock */
         return el("div","statline off"+(p?" pre":""),
           `<span class="d"></span><b>${shut?"Not taking orders":"Closed"}</b>`+
@@ -2841,11 +2939,7 @@ function viewShop(){
 
         const ph=el("div","tphoto");
         if(i.img) watchImg(ph, i.id);
-        else {
-          let n=0; for(const ch of (i.name||"")) n=(n*31+ch.charCodeAt(0))>>>0;
-          ph.style.background=`linear-gradient(145deg,hsl(${n%360} 26% 22%),hsl(${(n%360+38)%360} 22% 13%))`;
-          ph.appendChild(el("span","tnone",esc(i.name.slice(0,1).toUpperCase())));
-        }
+        else shelfPaint(ph, i);
         if(hasOffer(i)) ph.appendChild(el("span","tflag",offerLabel(i)));
         if(isAge18(i))  ph.appendChild(el("span","tage","18+"));
         if(isOut(i))    ph.appendChild(el("span","tout","Sold out"));
