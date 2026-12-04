@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#141414">
-<title>Smart Express — order for collection</title>
+<title>Click It — order from your local shops</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
@@ -1006,6 +1006,31 @@
     font-size:13.5px;font-weight:700;
   }
   .soft-b:active{background:var(--glass2)}
+  /* every shop on Click It, before you are in one */
+  .sl-h{
+    margin:14px 0 0;font-family:"Archivo",system-ui,sans-serif;font-weight:800;
+    font-stretch:112%;font-size:clamp(1.5rem,7vw,2.1rem);line-height:1.08;
+    letter-spacing:-.02em;color:var(--text);
+  }
+  .sl-s{margin:6px 0 0;font-size:14px;color:var(--text3)}
+  .sl-list{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+  .scard{
+    display:flex;align-items:center;gap:13px;width:100%;text-align:left;cursor:pointer;
+    padding:12px;border-radius:16px;background:var(--card);
+    border:1px solid var(--edge);box-shadow:var(--shadow);color:inherit;
+  }
+  .scard:active{transform:scale(.99)}
+  .sc-art{
+    flex:0 0 auto;width:56px;height:56px;border-radius:14px;display:grid;place-items:center;
+  }
+  .sc-art em{font-style:normal;font-family:"Archivo",system-ui,sans-serif;
+             font-weight:800;font-stretch:112%;font-size:26px}
+  .sc-b{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+  .sc-n{font-size:16px;font-weight:700;letter-spacing:-.012em;color:var(--text)}
+  .sc-a{font-size:12.5px;color:var(--text3);line-height:1.35;
+        overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .sc-go{flex:0 0 auto;color:var(--text3);display:grid;place-items:center}
+
   /* the shop, led with the way a takeaway app leads with a kitchen */
   .hero{
     margin:12px 0 10px;border-radius:20px;overflow:hidden;
@@ -1035,6 +1060,11 @@
     position:absolute;left:16px;top:50%;transform:translateY(-50%);
     color:#fff;display:grid;place-items:center;
   }
+  .ha-mark.sq{
+    width:46px;height:46px;border-radius:13px;background:rgba(255,255,255,.2);
+    font-family:"Archivo",system-ui,sans-serif;font-weight:800;font-stretch:112%;
+    font-size:23px;backdrop-filter:blur(3px);
+  }
   .ha-mark svg{filter:drop-shadow(0 4px 10px rgba(0,0,0,.22))}
   .hero-b{padding:13px 15px 15px}
   .hero-n{
@@ -1051,6 +1081,20 @@
   .hf span{display:block;margin-top:1px;font-size:11px;color:var(--text3);
            text-transform:uppercase;letter-spacing:.04em;font-weight:700}
   .brow.slim{padding-bottom:2px}
+  /* which app, which shop, and the way back to the others */
+  .bswap{
+    display:flex;flex-direction:column;align-items:flex-start;gap:0;
+    background:transparent;border:0;padding:2px 4px 2px 0;cursor:pointer;min-width:0;
+  }
+  .bswap span{
+    font-family:"Archivo",system-ui,sans-serif;font-weight:800;font-stretch:112%;
+    font-size:12px;letter-spacing:.07em;color:var(--mint);line-height:1.1;
+  }
+  .bswap em{
+    font-style:normal;font-size:12px;color:var(--text3);line-height:1.25;
+    max-width:40vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  .bswap em::after{content:" \25be";opacity:.7}
   .bword{
     font-family:"Archivo",system-ui,sans-serif;font-weight:800;font-stretch:112%;
     font-size:14px;letter-spacing:.04em;color:var(--mint);margin-left:-2px;
@@ -1081,6 +1125,10 @@
   .lastord b{display:block;font-size:14px;color:var(--amber)}
   .lastord span{display:block;margin-top:3px;font-size:13px;line-height:1.45;color:var(--text3)}
   .statline.off.pre i{color:var(--amber)}
+  .oc-shop{
+    font-size:11.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;
+    color:var(--mint);margin:2px 0 1px;
+  }
   .oc-lost{
     margin:12px 0 0;padding:11px 12px;border-radius:12px;font-size:13px;line-height:1.5;
     color:#FCA5A5;background:rgba(248,113,113,.09);border:1px solid rgba(248,113,113,.26);
@@ -1324,18 +1372,21 @@
       </g>
       <rect class="sp-bar" x="11" y="15" width="78" height="7.5" rx="3.75"/>
 
-      <!-- the sign, which flicks on -->
+      <!-- the sign, which flicks on, with the tap that opened it -->
       <g class="sp-sign">
-        <rect class="sp-box" x="23" y="55" width="54" height="32" rx="7"
+        <rect class="sp-box" x="21" y="55" width="58" height="32" rx="7"
               fill="none" stroke-width="6.5"
-              stroke-dasharray="250" stroke-dashoffset="250"/>
-        <text class="sp-se" x="50" y="79.5" text-anchor="middle"
-              font-family="Instrument Sans, system-ui, sans-serif"
-              font-size="23" font-weight="700">SE</text>
+              stroke-dasharray="260" stroke-dashoffset="260"/>
+        <g class="sp-se" transform="translate(-3.5 0)">
+          <path d="M42 63 L42 80 L46.4 75.6 L49.2 82 L52.6 80.5 L49.9 74.3 L56 73.8 Z"
+                fill="currentColor"/>
+          <path class="sp-ray" d="M60 64 L64 60 M60 71 H65.5 M58.5 58.5 L61 55"
+                stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+        </g>
       </g>
     </svg>
     <div class="sp-name" id="spName"></div>
-    <div class="sp-sub">Shop from home, collect from store</div>
+    <div class="sp-sub">Your local shops, open on your phone</div>
   </div>
 </div>
 </div>
@@ -1412,16 +1463,52 @@ function ic(name,size,cls){
 /* >>> SET THIS: the shop mobile number orders are texted to.
        Keep the country code, no spaces.  UK mobile 07700 900123
        is written +447700900123                                  */
-const SHOP_SMS   = "+447301078597";   /* the shop mobile: order texts and Message the shop */
 const SMS_PLACEHOLDER = "+447700900123";
-const SHOP_NAME    = "Smart Express";
+const APP_NAME = "Click It";
 
-/* >>> WHERE THE SHOP IS. Fill these in and the Find us section appears
-       with working Directions, Call and Message buttons.               */
-const SHOP_ADDRESS = "74 Wood Ln, Dagenham RM8 2NT";    /* e.g. "74 Wood Lane, Dagenham RM8 2NT"    */
-const SHOP_PHONE   = "+447301078597";    /* for the Call button, e.g. "+442085551234" */
-const SHOP_MAPS    = "";    /* optional: paste your Google Maps link and
-                               it is used instead of searching the address */
+/* Click It holds many shops. STORE is the one the customer is standing
+   in: its name, where it is, and the branch of the database its orders,
+   shelves and messages live under. Smart Express came first and its
+   data sits at the root, so it is marked legacy and keeps its paths;
+   every shop added since lives under stores/<id>/. */
+const STORE = { id:"", name:"", address:"", phone:"", sms:"", maps:"",
+                legacy:false, live:true };
+const EXAMPLE = { id:"smart-express", name:"Smart Express",
+                  address:"74 Wood Ln, Dagenham RM8 2NT",
+                  phone:"+447301078597", sms:"+447301078597", maps:"",
+                  legacy:true, live:true };
+const inStore = ()=> !!STORE.id;
+const baseFor = (o)=>{
+  const st=(o&&o.store)||null;
+  if(!st || !st.id || st.legacy) return ROOT();
+  return `${ROOT()}/stores/${encodeURIComponent(st.id)}`;
+};
+const stampStore = ()=> ({id:STORE.id, name:STORE.name, legacy:!!STORE.legacy});
+
+/* Every shop on Click It. Read without signing in, because choosing
+   where to shop comes before having an account. */
+async function loadStores(){
+  if(!cloudOn()) return [EXAMPLE];
+  try{
+    const r=await fetch(`${ROOT()}/stores?key=${CLOUD.apiKey}&pageSize=120`);
+    if(!r.ok) return [EXAMPLE];
+    const j=await r.json();
+    const list=(j.documents||[]).map(d=>{
+      const f=fsDoc(d), id=d.name.split("/").pop();
+      return {id, name:f.name||id, address:f.address||"", phone:f.phone||"",
+              sms:f.sms||f.phone||"", maps:f.maps||"", legacy:f.legacy===true,
+              live:f.live!==false, blurb:f.blurb||"", ownerUid:f.ownerUid||""};
+    }).filter(x=>x.live);
+    /* the first shop on here predates the register, so it is always offered */
+    if(!list.some(x=>x.id===EXAMPLE.id)) list.unshift(EXAMPLE);
+    return list;
+  }catch(e){ return [EXAMPLE]; }
+}
+function setStore(st){
+  Object.assign(STORE, {id:"",name:"",address:"",phone:"",sms:"",maps:"",
+                        legacy:false,live:true}, st||{});
+  try{ localStorage.setItem("clickit.store", STORE.id||""); }catch(e){}
+}
 
 /* >>> ONLINE ORDERING. Fill these two in and orders go straight to
        the shop's app instead of needing a text. Leave them empty
@@ -1453,8 +1540,12 @@ const CATALOGUE = [
 
 /* ---------- talking to the shop's database ---------- */
 const cloudOn = ()=> !!(CLOUD.projectId && CLOUD.apiKey);
-const connected = ()=> cloudOn() || (SHOP_SMS && SHOP_SMS !== SMS_PLACEHOLDER);
-const FS = ()=> `https://firestore.googleapis.com/v1/projects/${CLOUD.projectId}/databases/(default)/documents`;
+const connected = ()=> cloudOn() || (STORE.sms && STORE.sms !== SMS_PLACEHOLDER);
+const ROOT = ()=> `https://firestore.googleapis.com/v1/projects/${CLOUD.projectId}`+
+                  `/databases/(default)/documents`;
+const FS = ()=> (STORE.id && !STORE.legacy)
+  ? `${ROOT()}/stores/${encodeURIComponent(STORE.id)}`
+  : ROOT();
 function toFs(v){
   if(v===null||v===undefined) return {nullValue:null};
   if(typeof v==="string")  return {stringValue:v};
@@ -1537,7 +1628,7 @@ function linkWarn(){
   return el("div","idwarn",
     `<b>Live updates aren't coming through</b>`+
     `<span>Your order is with the shop \u2014 this page just can't show its progress `+
-    `or their replies at the moment. Ring ${esc(SHOP_PHONE||"the shop")} for an update.`+
+    `or their replies at the moment. Ring ${esc(STORE.phone||"the shop")} for an update.`+
     `<br><small style="opacity:.6">Shop: republish your Firestore rules.</small></span>`);
 }
 
@@ -1546,7 +1637,8 @@ async function chatPull(codes){
   let fresh=null;
   for(const code of codes.slice(0,6)){
     try{
-      const r=await fetch(`${FS()}/chats/${encodeURIComponent(code)}?key=${CLOUD.apiKey}`,
+      const o=(S.orders||[]).find(x=>x.code===code);
+      const r=await fetch(`${baseFor(o)}/chats/${encodeURIComponent(code)}?key=${CLOUD.apiKey}`,
                           {headers:(await token())?{Authorization:"Bearer "+(await token())}:{}});
       if(r.status===401||r.status===403){ linkTrouble("chat"); continue; }
       if(!r.ok) continue;
@@ -1558,9 +1650,9 @@ async function chatPull(codes){
   }
   if(fresh){
     const last=[...(CHATS[fresh].fromShop||[])].pop();
-    addNote({code:fresh, title:`Message from ${SHOP_NAME}`, body:(last?.text||"").slice(0,140)});
+    addNote({code:fresh, title:`Message from ${STORE.name}`, body:(last?.text||"").slice(0,140)});
     try{ if("Notification" in window && Notification.permission==="granted")
-      new Notification(`Message from ${SHOP_NAME}`, {body:last?.text||""}); }catch(e){}
+      new Notification(`Message from ${STORE.name}`, {body:last?.text||""}); }catch(e){}
     return true;
   }
   return false;
@@ -1575,7 +1667,8 @@ async function chatSend(code,text){
   if(!cloudOn()) return;
   try{
     const o=S.orders.find(x=>x.code===code)||{};
-    const r=await fetch(`${FS()}/chats/${encodeURIComponent(code)}?key=${CLOUD.apiKey}`+
+    const forOrder=(S.orders||[]).find(x=>x.code===code);
+    const r=await fetch(`${baseFor(forOrder)}/chats/${encodeURIComponent(code)}?key=${CLOUD.apiKey}`+
       `&updateMask.fieldPaths=fromCustomer&updateMask.fieldPaths=uid`+
       `&updateMask.fieldPaths=code&updateMask.fieldPaths=name`,{
       method:"PATCH", headers:{"Content-Type":"application/json",
@@ -1593,7 +1686,7 @@ async function checkMine(){
   let changed=false, nowReady=null;
   for(const o of live){
     try{
-      const r=await fetch(`${FS()}/status/${encodeURIComponent(o.code)}?key=${CLOUD.apiKey}`);
+      const r=await fetch(`${baseFor(o)}/status/${encodeURIComponent(o.code)}?key=${CLOUD.apiKey}`);
       if(r.status===401||r.status===403){ linkTrouble("read"); continue; }
       if(r.status===404){
         linkOK();
@@ -1830,7 +1923,7 @@ function milesBetween(la1,lo1,la2,lo2){
 /* Where the shop is, looked up once from its own postcode. */
 async function shopPoint(){
   if(PC.shopLat!=null) return PC;
-  const m=/([A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2})\s*$/i.exec(SHOP_ADDRESS||"");
+  const m=/([A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2})\s*$/i.exec(STORE.address||"");
   if(!m) return PC;
   try{
     const r=await fetch("https://api.postcodes.io/postcodes/"+encodeURIComponent(tidyPC(m[1])));
@@ -1956,7 +2049,7 @@ const orderNow = ()=> takingOrders();
 const mayCollect = ()=> collectOn() || (canPre() && preCollect());
 const mayDeliver = ()=> deliverOn() || (canPre() && preDeliver());
 
-const BUILD="4 Dec 07:10";
+const BUILD="4 Dec 09:05";
 const BANDS_DEFAULT=[{mi:1.5,fee:1.49},{mi:2,fee:1.79},{mi:3,fee:1.99}];
 const DELIV={on:false, fee:1.49, bag:0.20, collect:0.50, min:0, area:"", mins:"",
              bands:BANDS_DEFAULT.slice()};
@@ -2123,7 +2216,7 @@ function cornerBar(){
     }
     if(haveAddress()||callNumber()){
       const fw=el("div","cmfind");
-      if(haveAddress()) fw.appendChild(el("div","cmaddr",esc(SHOP_ADDRESS)));
+      if(haveAddress()) fw.appendChild(el("div","cmaddr",esc(STORE.address)));
       const fr=el("div","cmrow");
       if(haveAddress()){
         const d=el("a","cmlink","Directions");
@@ -2158,6 +2251,18 @@ function cornerBar(){
    Drawn with currentColor so it takes whatever colour it sits in. */
 let logoN=0;
 function logoSVG(size){
+  const id="ci"+(++logoN);
+  /* A pointer with the little rays a tap makes. It is what the app is
+     called and what you do with it, and it still reads at 22 pixels. */
+  return `<svg viewBox="0 0 100 100" width="${size}" height="${size}" fill="none" aria-hidden="true">
+    <rect x="4" y="4" width="92" height="92" rx="24" fill="currentColor" opacity=".14"/>
+    <path d="M36 24 L36 72 L47.6 60.6 L55 77.5 L64 73.5 L56.8 57 L73 55.5 Z"
+          fill="currentColor"/>
+    <path d="M74 30 L80 24 M74 41 H82 M70 22 L73 15" stroke="currentColor"
+          stroke-width="6" stroke-linecap="round"/>
+  </svg>`;
+}
+function shopfrontSVG(size){
   const id="se"+(++logoN);
   const big = size >= 36;
   if(big) return `<svg viewBox="0 0 100 100" width="${size}" height="${size}" fill="none" aria-hidden="true">
@@ -2191,11 +2296,11 @@ function logoSVG(size){
   </svg>`;
 }
 
-const haveAddress = ()=> !!SHOP_ADDRESS.trim();
-const mapsLink = ()=> SHOP_MAPS.trim()
-  || `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(SHOP_NAME+", "+SHOP_ADDRESS)}`;
-const callNumber = ()=> (SHOP_PHONE||"").replace(/[^\d+]/g,"");
-const textNumber = ()=> (SHOP_SMS && SHOP_SMS!==SMS_PLACEHOLDER ? SHOP_SMS : callNumber()).replace(/[^\d+]/g,"");
+const haveAddress = ()=> !!STORE.address.trim();
+const mapsLink = ()=> STORE.maps.trim()
+  || `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(STORE.name+", "+STORE.address)}`;
+const callNumber = ()=> (STORE.phone||"").replace(/[^\d+]/g,"");
+const textNumber = ()=> (STORE.sms && STORE.sms!==SMS_PLACEHOLDER ? STORE.sms : callNumber()).replace(/[^\d+]/g,"");
 
 const $  = (s,r=document)=>r.querySelector(s);
 const el = (t,c,h)=>{const n=document.createElement(t); if(c)n.className=c; if(h!=null)n.innerHTML=h; return n;};
@@ -2327,7 +2432,7 @@ function accountSignOut(){
 async function pullAccount(){
   const t=await token(); if(!t) return;
   try{
-    const r=await fetch(`${FS()}/customers/${S.auth.uid}`,{headers:{Authorization:"Bearer "+t}});
+    const r=await fetch(`${ROOT()}/customers/${S.auth.uid}`,{headers:{Authorization:"Bearer "+t}});
     if(!r.ok) return;
     const doc=fsDoc(await r.json())||{};
     /* copies written before orders were kept per account could hold
@@ -2362,7 +2467,7 @@ function pushAccount(){
   pushT=setTimeout(async ()=>{
     const t=await token(); if(!t) return;
     try{
-      await fetch(`${FS()}/customers/${S.auth.uid}?key=${CLOUD.apiKey}`,{
+      await fetch(`${ROOT()}/customers/${S.auth.uid}?key=${CLOUD.apiKey}`,{
         method:"PATCH", headers:{"Content-Type":"application/json",Authorization:"Bearer "+t},
         body:JSON.stringify({fields:fsFields({
           v:2,
@@ -2493,7 +2598,7 @@ async function cancelMyOrder(o){
   if(cloudOn() && o.docId){
     try{
       const t=await token();
-      const r=await fetch(`${FS()}/orders/${encodeURIComponent(o.docId)}?key=${CLOUD.apiKey}`+
+      const r=await fetch(`${baseFor(o)}/orders/${encodeURIComponent(o.docId)}?key=${CLOUD.apiKey}`+
                           `&updateMask.fieldPaths=status&updateMask.fieldPaths=cancelledAt`,{
         method:"PATCH",
         headers:Object.assign({"Content-Type":"application/json"}, t?{Authorization:"Bearer "+t}:{}),
@@ -2506,7 +2611,7 @@ async function cancelMyOrder(o){
   updateMyOrder(o.code,{state:"cancelled", cancelledAt:Date.now()});
   addNote({code:o.code, title:`Order ${o.code} cancelled`,
            body: told ? "The shop has been told."
-                      : "Ring the shop on "+SHOP_PHONE+" to make sure they have seen it."});
+                      : "Ring the shop on "+STORE.phone+" to make sure they have seen it."});
   render();
   toast(told ? "Order cancelled \u2014 the shop has been told"
              : "Cancelled here \u2014 please ring the shop to confirm");
@@ -2518,7 +2623,7 @@ const S={screen:"shop", q:"", cat:"all", basket:new Map(),
          mode:"collect", address:"", postcode:"", dnote:"", modeChosen:false,
          products:CATALOGUE, sending:false, sentOnline:false, orders:[], ordersTab:"current", menu:null, sent:null,
          notes:[], notesOpen:false, auth:null, authBusy:false, authMode:"in",
-         subs:loadSubs(), theme:loadTheme()};
+         subs:loadSubs(), theme:loadTheme(), stores:null};
 S.auth=getAuth();
 S.mode=loadMode(); S.modeChosen=false;
 loadBasket();
@@ -2645,7 +2750,7 @@ function orderText(){
 }
 function sendByText(){
   const body=encodeURIComponent(orderText());
-  location.href = `sms:${SHOP_SMS}?&body=${body}`;
+  location.href = `sms:${STORE.sms}?&body=${body}`;
 }
 async function copyOrder(){
   const txt=orderText();
@@ -2661,6 +2766,7 @@ async function copyOrder(){
 /* ---------- render ---------- */
 function render(){
   const app=$("#app"); app.innerHTML="";
+  if(S.screen==="stores")    app.appendChild(viewStores());
   if(S.screen==="shop")      app.appendChild(viewShop());
   if(S.screen==="verify")    app.appendChild(viewVerify());
   if(S.screen==="account")   app.appendChild(viewAccount());
@@ -2673,7 +2779,7 @@ function render(){
   drawTabs();
   const bar=$("#bar");
   const show = S.screen!=="sent" && S.screen!=="orders" && S.screen!=="account"
-            && S.screen!=="verify" && S.screen!=="chat"
+            && S.screen!=="verify" && S.screen!=="chat" && S.screen!=="stores"
             && S.screen!=="addresses" && count()>0;
   bar.hidden=!show;
   bar.classList.toggle("above", show && tabsUp());
@@ -2691,16 +2797,18 @@ function render(){
    only offer a way out of them halfway through. */
 const TAB_OFF=["checkout","verify","sent","chat"];
 const tabsUp = ()=> !TAB_OFF.includes(S.screen);
-const TABS=[["shop","Shop","store"],["orders","Orders","receipt"],["account","Account","user"]];
+const TABS=[["shop","Shops","store"],["orders","Orders","receipt"],["account","Account","user"]];
 function drawTabs(){
   const nav=$("#tabbar"); if(!nav) return;
   nav.classList.toggle("on", tabsUp());
   document.body.classList.toggle("hastabs", tabsUp());
   if(!tabsUp()) return;
-  const here = S.screen==="addresses" ? "account" : S.screen;
+  const here = S.screen==="addresses" ? "account"
+             : S.screen==="stores" ? "shop" : S.screen;
   const live = S.orders.filter(ACTIVE).length;
   [...nav.children].forEach((btn,i)=>{
-    const [key,label,icon]=TABS[i];
+    const [key,label0,icon]=TABS[i];
+    const label = key==="shop" ? (inStore()?"Shop":"Shops") : label0;
     btn.classList.toggle("here", here===key);
     btn.setAttribute("aria-current", here===key ? "page" : "false");
     const box=btn.querySelector(".tb-i");
@@ -2708,7 +2816,9 @@ function drawTabs(){
       (key==="orders" && live ? `<i class="tb-dot">${live}</i>` : "");
     btn.onclick=()=>{
       if(key==="account" && !signedIn()){ S.authMode="in"; S.authNext=""; }
-      S.screen=key; S.menu=null; scrollTo({top:0}); render();
+      S.screen = (key==="shop" && !inStore()) ? "stores" : key;
+      if(S.screen==="stores" && !S.stores) findStores();
+      S.menu=null; scrollTo({top:0}); render();
     };
   });
 }
@@ -2933,6 +3043,51 @@ function shelfPaint(ph, item){
   ph.appendChild(g);
 }
 
+/* Where Click It starts: every shop on it. A customer picks one and
+   everything after that \u2014 shelves, basket, orders, messages \u2014
+   belongs to that shop alone. */
+function viewStores(){
+  const f=document.createDocumentFragment();
+  const top=el("div","top");
+  const brow=el("div","brow slim");
+  const bmark=el("div","bmark"); bmark.innerHTML=logoSVG(26);
+  brow.append(bmark, el("div","bword",esc(APP_NAME.toUpperCase())),
+              el("div","bspace"), themeBtn(), cornerBar());
+  top.appendChild(brow);
+  top.appendChild(el("h1","sl-h","Where are you shopping?"));
+  top.appendChild(el("p","sl-s","Pick a shop to see what's on its shelves."));
+  f.appendChild(top);
+
+  if(!S.stores){
+    f.appendChild(el("p","ro","Finding shops\u2026"));
+    return f;
+  }
+  if(!S.stores.length){
+    f.appendChild(el("p","ro","No shops yet."));
+    return f;
+  }
+
+  const list=el("div","sl-list");
+  S.stores.forEach((st,ix)=>{
+    const a=aislePack()[ix % AISLE.length];
+    const card=el("button","scard");
+    const art=el("span","sc-art");
+    art.style.background=`linear-gradient(140deg, ${a.tint}, ${a.wash})`;
+    art.innerHTML=`<em style="color:${a.ink}">${esc((st.name||"?").slice(0,1).toUpperCase())}</em>`;
+    card.appendChild(art);
+    const body=el("span","sc-b");
+    body.appendChild(el("span","sc-n",esc(st.name)));
+    if(st.address) body.appendChild(el("span","sc-a",esc(st.address)));
+    if(st.blurb)   body.appendChild(el("span","sc-a",esc(st.blurb)));
+    card.appendChild(body);
+    card.appendChild(el("span","sc-go",ic("arrow",18)));
+    card.onclick=()=>enterStore(st);
+    list.appendChild(card);
+  });
+  f.appendChild(list);
+  return f;
+}
+
 function viewShop(){
   const f=document.createDocumentFragment();
   /* One band at the top: who they are, what the shop is, whether it's open.
@@ -2942,8 +3097,12 @@ function viewShop(){
 
   const brow=el("div","brow slim");
   const bmark=el("div","bmark"); bmark.innerHTML=logoSVG(26);
-  brow.append(bmark, el("div","bword",esc(SHOP_NAME.toUpperCase())),
-              el("div","bspace"), themeBtn(), cornerBar());
+  const back=el("button","bswap");
+  back.innerHTML=`<span>${esc(APP_NAME.toUpperCase())}</span>`+
+                 `<em>${esc(STORE.name)}</em>`;
+  back.setAttribute("aria-label","Choose a different shop");
+  back.onclick=leaveStore;
+  brow.append(bmark, back, el("div","bspace"), themeBtn(), cornerBar());
   top.appendChild(brow);
 
   const dOn=deliverOn();
@@ -2955,13 +3114,14 @@ function viewShop(){
   hero.appendChild(el("div","hero-art",
     `<span class="ha-stripe"></span>`+
     `<span class="ha-1"></span><span class="ha-2"></span>`+
-    `<span class="ha-mark">${logoSVG(40)}</span>`+
+    `<span class="ha-mark sq">${esc((STORE.name||"?").slice(0,1).toUpperCase())}</span>`+
     `<span class="ha-pill ${open?"on":(ahead?"ahead":"off")}">`+
       `${open ? (cOn&&dOn?"Open now":(cOn?"Collection only":"Delivery only"))
              : (ahead ? "Order for "+esc((preFor()||{}).label||"opening") : "Closed")}</span>`));
   const hb=el("div","hero-b");
-  hb.appendChild(el("h1","hero-n",esc(SHOP_NAME)));
-  hb.appendChild(el("p","hero-s","Your corner shop, brought round"));
+  hb.appendChild(el("h1","hero-n",esc(STORE.name)));
+  hb.appendChild(el("p","hero-s", STORE.address ? esc(STORE.address)
+                                                 : "Order ahead, pick up or get it brought round"));
   const facts=el("div","hero-f");
   const fact=(big,small)=>{ const d=el("div","hf");
     d.innerHTML=`<b>${big}</b><span>${esc(small)}</span>`; return d; };
@@ -2981,9 +3141,9 @@ function viewShop(){
         return el("div","statline off"+(p?" pre":""),
           `<span class="d"></span><b>${shut?"Not taking orders":"Closed"}</b>`+
           `<i>${shut ? "collection and delivery are both off right now \u00b7 ring "+
-                       esc(SHOP_PHONE||"the shop")
+                       esc(STORE.phone||"the shop")
                      : (p ? `order now for ${esc(p.label)}`
-                          : (n?`opens ${esc(n.label)} \u00b7 ring ${esc(SHOP_PHONE||"the shop")}`
+                          : (n?`opens ${esc(n.label)} \u00b7 ring ${esc(STORE.phone||"the shop")}`
                               :"have a look around"))}</i>`); })());
   f.appendChild(top);
 
@@ -3000,7 +3160,7 @@ function viewShop(){
     const shut=el("div","shut");
     shut.innerHTML=`<b>Sorry \u2014 we can't take orders right now</b>`+
       `<span>Collection and delivery are both off today. `+
-      `Please pop into the shop instead \u2014 ${esc(SHOP_ADDRESS)}.</span>`;
+      `Please pop into the shop instead \u2014 ${esc(STORE.address)}.</span>`;
     const row=el("div","shut-b");
     if(haveAddress()){
       const d=el("a","shut-go",ic("pin",16)+" Directions");
@@ -3201,7 +3361,7 @@ function viewAccount(){
     /* the card already says which way in they're taking, so the bar
        carries the shop instead of saying it twice */
     const brand=el("div","au-brand");
-    brand.innerHTML=`<span class="au-bm">${logoSVG(22)}</span><b>${esc(SHOP_NAME)}</b>`;
+    brand.innerHTML=`<span class="au-bm">${logoSVG(22)}</span><b>${esc(STORE.name)}</b>`;
     head.append(b, brand);
   }
   f.appendChild(head);
@@ -3641,7 +3801,7 @@ function viewChat(){
   msgs.forEach(m=>{
     const b=el("div","ch-m "+(m.from==="customer"?"mine":"theirs"));
     b.innerHTML=`<div class="ch-t">${esc(m.text||"")}</div>`+
-      `<div class="ch-when">${m.from==="customer"?"":esc(SHOP_NAME)+" \u00b7 "}`+
+      `<div class="ch-when">${m.from==="customer"?"":esc(STORE.name)+" \u00b7 "}`+
       `${new Date(m.at||Date.now()).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})}</div>`;
     list.appendChild(b);
   });
@@ -3660,7 +3820,7 @@ function viewChat(){
   row.append(inp,send); f.appendChild(row);
 
   f.appendChild(el("p","note","Replies show up here and as a notification. "+
-    `If it's urgent, ring the shop on ${esc(SHOP_PHONE||"")}.`));
+    `If it's urgent, ring the shop on ${esc(STORE.phone||"")}.`));
   return f;
 }
 
@@ -3743,6 +3903,9 @@ function orderCard(o){
     `<span class="oc-code">${esc(o.code)}</span>`+
     `${dv?'<span class="oc-state deliv">\u2192 delivery</span>':""}`+
     `<span class="oc-state ${esc(o.state||"new")}">${esc(stateWord(o.state,o))}</span>`));
+  const shopName=(o.store&&o.store.name)||"";
+  const manyShops=new Set((S.orders||[]).map(x=>(x.store&&x.store.id)||"")).size>1;
+  if(shopName && manyShops) c.appendChild(el("div","oc-shop",esc(shopName)));
   c.appendChild(el("div","oc-when", when + (o.when?` \u00b7 asked for ${esc(o.when)}`:"")));
 
   /* The live tracker, on orders that are still running. History keeps the
@@ -3792,7 +3955,7 @@ function orderCard(o){
   if(o.lost && ACTIVE(o)) c.appendChild(el("p","oc-lost",
     `<b>The shop hasn't got this one.</b> It never reached them \u2014 `+
     `${o.sent==="text" ? "the text may not have gone through. " : ""}`+
-    `Ring ${esc(SHOP_PHONE)} or put it through again.`));
+    `Ring ${esc(STORE.phone)} or put it through again.`));
   if(ACTIVE(o) && cloudOn()){
     const un=chatUnread(o.code);
     const mb=el("button","oc-chat"+(un?" hot":""),
@@ -3844,7 +4007,7 @@ function orderCard(o){
     }else{
       if(ACTIVE(o) && !o.lost &&
          !confirm(`Remove order ${o.code} from your list?\n\nThis does not cancel it. `+
-                  `The shop still has it \u2014 ring ${SHOP_PHONE} if you need it stopped.`)) return;
+                  `The shop still has it \u2014 ring ${STORE.phone} if you need it stopped.`)) return;
       forgetMyOrder(o.code); render();
       toast(`Order ${o.code} removed from your list`);
     }
@@ -3904,7 +4067,7 @@ function findUsTop(){
   if(!haveAddress() && !callNumber()) return null;
   const w=el("div","topcontact");
   if(haveAddress()){
-    const a=el("a","tc-addr",esc(SHOP_ADDRESS));
+    const a=el("a","tc-addr",esc(STORE.address));
     a.href=mapsLink(); a.target="_blank"; a.rel="noopener";
     w.appendChild(a);
   }
@@ -3937,7 +4100,7 @@ function findUs(compact){
   }
   if(!compact) wrap.appendChild(el("div","sect","<h2>FIND US</h2>"));
   if(haveAddress()){
-    wrap.appendChild(el("p","addr",esc(SHOP_ADDRESS)));
+    wrap.appendChild(el("p","addr",esc(STORE.address)));
   }
   const row=el("div","fbtns");
   if(haveAddress()){
@@ -4211,7 +4374,7 @@ function viewCheckout(){
                      fee: extras(), feeNote: feeNote(),
                      subs:S.subs||"leave", miles: wantsDeliv()?(knownMiles()||null):null,
                      preorder: !takingOrders(), forLabel: (preFor()||{}).label || "",
-                     times:{new:Date.now()}});
+                     store: stampStore(), times:{new:Date.now()}});
         const waitFor=(preFor()||{}).label||"";
         addNote({code:S.code,
                  title: waitFor ? `Order ${S.code} is in for ${waitFor}`
@@ -4248,7 +4411,7 @@ function viewCheckout(){
                  postcode: wantsDeliv()?String(S.postcode||"").trim():"",
                  fee: extras(), feeNote: feeNote(),
                  subs:S.subs||"leave", miles: wantsDeliv()?(knownMiles()||null):null,
-                 times:{new:Date.now()}});
+                 store: stampStore(), times:{new:Date.now()}});
     sendByText();
     S.sentOnline=false;
     setTimeout(()=>finishOrder(), 600);
@@ -4259,7 +4422,7 @@ function viewCheckout(){
       both
         ? `<b>Sorry \u2014 no collection or delivery today</b>`+
           `<span>Both are switched off at the moment, so there's no way to send this order. `+
-          `You're very welcome to come into the shop \u2014 we're at ${esc(SHOP_ADDRESS)}. `+
+          `You're very welcome to come into the shop \u2014 we're at ${esc(STORE.address)}. `+
           `Your basket stays here, and this page opens by itself the moment either comes back on.</span>`
         : (preFor()
           ? `<b>Closed now \u2014 order for ${esc(preFor().label)}</b>`+
@@ -4411,12 +4574,12 @@ function viewSent(){
   const sp=$("#splash");
   if(!sp) return;
   let seen=false;
-  try{ seen=sessionStorage.getItem("smartexpress.splash")==="1"; }catch(e){}
+  try{ seen=sessionStorage.getItem("clickit.splash")==="1"; }catch(e){}
   if(seen || matchMedia("(prefers-reduced-motion: reduce)").matches){ sp.remove(); return; }
-  try{ sessionStorage.setItem("smartexpress.splash","1"); }catch(e){}
+  try{ sessionStorage.setItem("clickit.splash","1"); }catch(e){}
 
   const name=$("#spName");
-  [...SHOP_NAME.toUpperCase()].forEach((c,i)=>{
+  [...APP_NAME.toUpperCase()].forEach((c,i)=>{
     const s=el("span","ch", c===" " ? "&nbsp;" : esc(c));
     s.style.animationDelay=(1.52+i*0.024)+"s";   /* once the sign is lit */
     name.appendChild(s);
@@ -4434,14 +4597,49 @@ function viewSent(){
 })();
 
 applyTheme();   /* before the first paint, so nothing flashes white at night */
-render();
+
+const refresh=()=> { if(!inStore()) return Promise.resolve();
+  cloudLoadOpen().then(()=>render()).catch(()=>{});
+  return cloudLoadProducts().then(list=>{
+    if(list){ S.products=list; dropSoldOut(); render(); }
+  }).catch(()=>{}); };
+
+/* Walk into a shop: its shelves, its prices, its opening hours. The
+   basket belongs to whichever shop it was filled in, so changing shops
+   with one in hand asks first. */
+function enterStore(st){
+  if(STORE.id && st.id!==STORE.id && S.basket.size &&
+     !confirm(`Your basket is from ${STORE.name}.\n\nSwitching to `+
+              `${st.name} empties it. Carry on?`)) return;
+  if(st.id!==STORE.id){ S.basket=new Map(); saveBasket(); }
+  setStore(st);
+  S.products=[]; S.cat="all"; S.q=""; S.screen="shop"; S.menu=null;
+  scrollTo({top:0}); render();
+  refresh();
+}
+function leaveStore(){
+  setStore({});
+  S.screen="stores"; S.menu=null; scrollTo({top:0}); render();
+  findStores();
+}
+async function findStores(){
+  S.stores=null; render();
+  S.stores=await loadStores();
+  render();
+}
+
+(async ()=>{
+  let want=""; try{ want=localStorage.getItem("clickit.store")||""; }catch(e){}
+  if(!cloudOn()){ setStore(EXAMPLE); S.screen="shop"; render(); return; }
+  S.stores=await loadStores();
+  const found = want ? S.stores.find(x=>x.id===want) : null;
+  if(found){ setStore(found); S.screen="shop"; }
+  else      { S.screen="stores"; }
+  render();
+  if(inStore()) refresh();
+})();
 
 if(cloudOn()){
-  const refresh=()=> { cloudLoadOpen().then(()=>render()).catch(()=>{});
-    return cloudLoadProducts().then(list=>{
-      if(list){ S.products=list; dropSoldOut(); render(); }
-    }).catch(()=>{}); };
-  refresh();
   watchMine();
   if(signedIn()){
     pullAccount();

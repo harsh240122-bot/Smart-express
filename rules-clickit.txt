@@ -1,0 +1,211 @@
+CLICK IT — FIRESTORE RULES
+==========================
+Firebase Console -> Firestore Database -> Rules ->
+paste all of this over what is there -> Publish.
+
+Until this is published: nobody can open a shop, staff
+cannot sign in, customers get no progress updates and no
+messages back, and a customer cancelling an order can only
+tell you by message.
+
+What it does
+------------
+Every shop keeps its own orders, shelves, messages and
+staff under stores/<shop id>/. A shop's owner is written
+on the shop itself, so no shop can reach another's
+anything. The first shop, Smart Express, was built before
+there was a register and its data still sits at the top
+level; the last section keeps that working and nothing
+else can reach it.
+
+-----------------------------------------------------------
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---- who you are ----
+    function signedIn(){ return request.auth != null; }
+    function me(){ return request.auth.uid; }
+
+    // the first shop's owner, from before shops were documents
+    function founder(){
+      return signedIn() && request.auth.token.email == 'harsh240122@gmail.com';
+    }
+
+    // ---- the register of shops ----
+    // Anyone may read it: choosing where to shop comes before
+    // having an account. Only the person named on a shop may
+    // change it, and a new shop must name its creator.
+    match /stores/{shop} {
+      allow read: if true;
+      allow create: if signedIn()
+        && request.resource.data.ownerUid == me()
+        && request.resource.data.legacy == false;
+      allow update: if signedIn()
+        && resource.data.ownerUid == me()
+        && request.resource.data.ownerUid == me();
+      allow delete: if signedIn() && resource.data.ownerUid == me();
+
+      // ---- everything inside one shop ----
+      function shopDoc(){
+        return get(/databases/$(database)/documents/stores/$(shop)).data;
+      }
+      function owns(){ return signedIn() && shopDoc().ownerUid == me(); }
+      function staffDoc(){
+        return get(/databases/$(database)/documents/stores/$(shop)/staff/$(me())).data;
+      }
+      function isStaff(){
+        return signedIn()
+          && exists(/databases/$(database)/documents/stores/$(shop)/staff/$(me()));
+      }
+      function hasRole(r){ return isStaff() && staffDoc().role == r; }
+      function worksHere(){ return owns() || isStaff(); }
+
+      // What the shop sells. Customers read it; the owner and a
+      // manager change it.
+      match /catalog/{doc} {
+        allow read: if true;
+        allow write: if owns() || hasRole('manager');
+      }
+      match /images/{doc} {
+        allow read: if true;
+        allow write: if owns() || hasRole('manager');
+      }
+
+      // Orders. Anybody may place one. Only the shop reads them,
+      // except the customer who placed it, who may also call it
+      // off and change nothing else.
+      match /orders/{id} {
+        allow create: if true;
+        allow read: if worksHere()
+          || (signedIn() && resource.data.uid == me());
+        allow update: if worksHere();
+        allow update: if signedIn()
+          && resource.data.uid == me()
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['status','cancelledAt'])
+          && request.resource.data.status == 'cancelled';
+        allow delete: if owns();
+      }
+
+      // Open or closed, and how each order is getting on. Read by
+      // anyone, because a customer's phone watches it without
+      // signing in. status/_shop is the shop's own settings and is
+      // the owner's alone; every other document is one order.
+      match /status/{id} {
+        allow read: if true;
+        allow write: if owns() || (worksHere() && id != '_shop');
+      }
+
+      // Messages about one order, keyed on the order code. Whoever
+      // has the code may read the thread. Neither side can touch
+      // the other's messages.
+      match /chats/{code} {
+        allow read: if true;
+        allow create: if worksHere()
+          || request.resource.data.keys()
+               .hasOnly(['code','uid','cuid','name','fromCustomer']);
+        allow update: if worksHere()
+          || request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['code','uid','cuid','name','fromCustomer']);
+        allow delete: if owns();
+      }
+
+      // Stock runs: the shop's own working notes.
+      match /runs/{doc} {
+        allow read: if worksHere();
+        allow write: if owns() || hasRole('manager');
+      }
+
+      // Who works here. Staff read their own record and nobody
+      // else's. The owner hands out and takes away access. A
+      // member of staff may only mark their first password done.
+      match /staff/{uid} {
+        allow read: if owns() || (signedIn() && uid == me());
+        allow create, delete: if owns();
+        allow update: if owns()
+          || (signedIn() && uid == me()
+              && request.resource.data.diff(resource.data).affectedKeys()
+                   .hasOnly(['mustChange'])
+              && request.resource.data.mustChange == false);
+      }
+    }
+
+    // ---- a customer's own account ----
+    // Their name, phone and saved addresses follow them between
+    // shops, so this sits outside any one of them.
+    match /customers/{uid} {
+      allow read, write: if signedIn() && uid == me();
+    }
+
+    // ---- the first shop, from before the register ----
+    // Smart Express's data is still at the top level. These rules
+    // keep it working exactly as it did. New shops never land here.
+    function seOwner(){
+      return founder()
+        || (signedIn()
+            && exists(/databases/$(database)/documents/staff/$(me())));
+    }
+    function seRole(r){
+      return signedIn()
+        && exists(/databases/$(database)/documents/staff/$(me()))
+        && get(/databases/$(database)/documents/staff/$(me())).data.role == r;
+    }
+    match /catalog/{doc} {
+      allow read: if true;
+      allow write: if founder() || seRole('manager');
+    }
+    match /images/{doc} {
+      allow read: if true;
+      allow write: if founder() || seRole('manager');
+    }
+    match /orders/{id} {
+      allow create: if true;
+      allow read: if seOwner() || (signedIn() && resource.data.uid == me());
+      allow update: if seOwner();
+      allow update: if signedIn()
+        && resource.data.uid == me()
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['status','cancelledAt'])
+        && request.resource.data.status == 'cancelled';
+      allow delete: if founder();
+    }
+    match /status/{id} {
+      allow read: if true;
+      allow write: if founder() || (seOwner() && id != '_shop');
+    }
+    match /chats/{code} {
+      allow read: if true;
+      allow create: if seOwner()
+        || request.resource.data.keys()
+             .hasOnly(['code','uid','cuid','name','fromCustomer']);
+      allow update: if seOwner()
+        || request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['code','uid','cuid','name','fromCustomer']);
+      allow delete: if founder();
+    }
+    match /runs/{doc} {
+      allow read: if seOwner();
+      allow write: if founder() || seRole('manager');
+    }
+    match /staff/{uid} {
+      allow read: if founder() || (signedIn() && uid == me());
+      allow create, delete: if founder();
+      allow update: if founder()
+        || (signedIn() && uid == me()
+            && request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['mustChange'])
+            && request.resource.data.mustChange == false);
+    }
+  }
+}
+-----------------------------------------------------------
+
+ONE MORE THING IN FIREBASE
+--------------------------
+Authentication -> Settings -> Authorised domains:
+add whatever address the app is served from, or nobody
+can sign in. Leave "Enable create (sign-up)" ON under
+Authentication -> Settings -> User actions. Turning it
+off stops customers registering AND stops you creating
+staff logins.

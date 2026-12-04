@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#141414">
-<title>Smart Express — shop app</title>
+<title>Click It — shop app</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
@@ -329,6 +329,17 @@
   }
   .aheadbar b{display:block;font-size:14px;color:var(--amber)}
   .aheadbar span{display:block;margin-top:3px;font-size:13px;line-height:1.45;color:var(--text3)}
+  .pickrow{
+    display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;
+    padding:14px 15px;border:0;border-bottom:1px solid var(--edge);
+    background:transparent;color:inherit;text-align:left;cursor:pointer;min-height:56px;
+  }
+  .pickrow:last-child{border-bottom:0}
+  .pickrow:active{background:var(--glass2)}
+  .pickrow b{font-size:15.5px;font-weight:700}
+  .pickrow span{font-size:12.5px;color:var(--text3)}
+  .btn.ghost{background:transparent;border:1px solid var(--edge2);color:var(--text2);
+             width:100%;margin-top:12px}
   .subsrow{
     display:flex;align-items:center;gap:9px;flex-wrap:wrap;
     margin:10px 0 0;padding:9px 11px;border-radius:11px;
@@ -1084,16 +1095,32 @@ function markAllRead(){ S.notes=S.notes.map(n=>({...n,read:true})); saveNotes(S.
 
 const CRED_KEY = "smartexpress.shoplogin";
 /* printed at the top of every receipt - change these and they change everywhere */
-const SHOP_NAME    = "Smart Express";
-const SHOP_ADDRESS = "74 Wood Ln, Dagenham RM8 2NT";
-const SHOP_PHONE   = "07301078597";
+const APP_NAME = "Click It";
+
+/* Click It holds many shops; this app runs one of them. STORE is
+   whichever shop the person signing in owns or works in, and every
+   path below hangs off it. Smart Express came first and its data sits
+   at the root, so it is marked legacy and keeps its paths. */
+const STORE = { id:"", name:"", address:"", phone:"", ownerUid:"",
+                legacy:false, live:true };
+const EXAMPLE_ID = "smart-express";
+const inStore = ()=> !!STORE.id;
+function setStore(st){
+  Object.assign(STORE,{id:"",name:"",address:"",phone:"",ownerUid:"",
+                       legacy:false,live:true}, st||{});
+  try{ localStorage.setItem("clickit.shop", STORE.id||""); }catch(e){}
+}
 const SHOP_VAT     = "";      /* a VAT number goes here if you're registered */
 function getCreds(){ try{ return JSON.parse(localStorage.getItem(CRED_KEY)||"null"); }catch(e){ return null; } }
 function setCreds(c){ try{ c ? localStorage.setItem(CRED_KEY,JSON.stringify(c)) : localStorage.removeItem(CRED_KEY); }catch(e){} }
 
 const cloudOn  = ()=> !!(CLOUD.projectId && CLOUD.apiKey);
 const signedIn = ()=> !!(getCreds()?.email && getCreds()?.password);
-const FS = ()=> `https://firestore.googleapis.com/v1/projects/${CLOUD.projectId}/databases/(default)/documents`;
+const ROOT = ()=> `https://firestore.googleapis.com/v1/projects/${CLOUD.projectId}`+
+                  `/databases/(default)/documents`;
+const FS = ()=> (STORE.id && !STORE.legacy)
+  ? `${ROOT()}/stores/${encodeURIComponent(STORE.id)}`
+  : ROOT();
 function toFs(v){
   if(v===null||v===undefined) return {nullValue:null};
   if(typeof v==="string")  return {stringValue:v};
@@ -1125,15 +1152,28 @@ let cloudTok=null, cloudExp=0;
    pinning it to a domain nobody emails. Staff never see that part.
    What each of them can reach is decided here and nowhere else, so a
    tab and the screen behind it can never disagree. */
-const OWNER_EMAIL="harsh240122@gmail.com";
-const STAFF_DOMAIN="staff.smartexpress.app";
-const userToEmail=(u)=>{
-  const s=String(u||"").trim();
-  return s.includes("@") ? s.toLowerCase() : s.toLowerCase()+"@"+STAFF_DOMAIN;
+const FOUNDER_EMAIL="harsh240122@gmail.com";   /* the first shop's owner */
+const OLD_STAFF_DOMAIN="staff.smartexpress.app";
+const staffDomain=(sid)=> `staff.${sid||STORE.id||"clickit"}.clickit.app`;
+const storeOfEmail=(e)=>{
+  const s=String(e||"").toLowerCase();
+  if(s.endsWith("@"+OLD_STAFF_DOMAIN)) return EXAMPLE_ID;
+  const m=s.match(/@staff\.([a-z0-9-]+)\.clickit\.app$/);
+  return m ? m[1] : "";
+};
+const isStaffEmail=(e)=> !!storeOfEmail(e);
+const userToEmail=(u,sid)=>{
+  const s=String(u||"").trim().toLowerCase();
+  if(!s.includes("@")) return s+"@"+staffDomain(sid);
+  const at=s.lastIndexOf("@"), name=s.slice(0,at), host=s.slice(at+1);
+  /* sam@parkside-news \u2014 a shop id, not a mail server */
+  if(host && !host.includes(".")) return name+"@"+staffDomain(host);
+  return s;
 };
 const emailToUser=(e)=>{
   const s=String(e||"").toLowerCase();
-  return s.endsWith("@"+STAFF_DOMAIN) ? s.slice(0,-(STAFF_DOMAIN.length+1)) : s;
+  const at=s.lastIndexOf("@");
+  return (at>0 && isStaffEmail(s)) ? s.slice(0,at) : s;
 };
 const okUsername=(u)=>/^[a-z0-9][a-z0-9._-]{2,19}$/.test(String(u||"").trim().toLowerCase());
 
@@ -1181,38 +1221,41 @@ async function loadMe(){
   if(!c){ ME.loaded=false; return; }
   const em=String(c.email||"").toLowerCase();
   ME.username=emailToUser(em); ME.blocked="";
-  if(em===OWNER_EMAIL){
-    ME.role="owner"; ME.name="Owner"; ME.mustChange=false; ME.loaded=true;
-    return;
-  }
   try{
     const t=await cloudAuth();
     const who=await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${CLOUD.apiKey}`,{
       method:"POST",headers:{"Content-Type":"application/json"},
       body:JSON.stringify({idToken:t})}).then(r=>r.json());
     ME.uid=who?.users?.[0]?.localId||"";
+    /* the shop says who owns it; the founder keeps the first one */
+    if(STORE.ownerUid ? (STORE.ownerUid===ME.uid)
+                      : (STORE.legacy && em===FOUNDER_EMAIL)){
+      ME.role="owner"; ME.name="Owner"; ME.mustChange=false;
+      ME.revoked=false; ME.blocked=""; ME.loaded=true;
+      return;
+    }
     const r=await fetch(`${FS()}/staff/${ME.uid}`,{headers:{Authorization:"Bearer "+t}});
     if(r.ok){
       const d=fsDoc(await r.json())||{};
-      if(!d.username){ ME.revoked=true; ME.loaded=true; return; }
+      if(!d.username){ ME.role="worker"; ME.revoked=true; ME.loaded=true; return; }
       ME.revoked=false;
       ME.role = ROLES[d.role] ? d.role : "worker";
       ME.name = d.name||ME.username;
       ME.mustChange = !!d.mustChange;
     }else if(r.status===404){
       /* the owner took their record away, so there is nothing to be */
-      ME.revoked=true; ME.loaded=true; return;
+      ME.role="worker"; ME.revoked=true; ME.loaded=true; return;
     }else if(r.status===401 || r.status===403){
       /* The rules are refusing the read. That is the shop's setup, not
          this person's account \u2014 telling them they have been removed
          sends them off to ask for a login they already have. */
-      ME.blocked="rules"; ME.loaded=true; return;
+      ME.role="worker"; ME.blocked="rules"; ME.loaded=true; return;
     }else{
       throw new Error("couldn't check");          /* a blip, not a removal */
     }
   }catch(e){
     if(ME.role && ME.loaded) { ME.loaded=true; return; }   /* keep what we had */
-    ME.blocked="offline"; ME.loaded=true; return;   /* a blip is not a removal */
+    ME.role="worker"; ME.blocked="offline"; ME.loaded=true; return;
   }
   ME.loaded=true;
 }
@@ -1240,7 +1283,7 @@ async function recheckMe(){
     render();
   }
 }
-const isOwnerEmail=()=>String(getCreds()?.email||"").toLowerCase()===OWNER_EMAIL;
+const isOwnerEmail=()=> ME.role==="owner";
 
 /* ---------- the owner's list of staff ---------- */
 async function staffList(){
@@ -2087,11 +2130,158 @@ function startCloud(){
   addEventListener("visibilitychange",()=>{
     if(!document.hidden && signedIn()){ recheckMe().catch(()=>{}); tick(); } });
 }
+/* the signed-in account's own id, which the shop documents are keyed on */
+async function whoAmI(){
+  try{
+    const t=await cloudAuth();
+    const r=await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${CLOUD.apiKey}`,{
+      method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({idToken:t})});
+    const j=await r.json();
+    return j?.users?.[0]?.localId||"";
+  }catch(e){ return ""; }
+}
+
+/* Every shop on Click It, so we can work out which belong to whoever
+   just signed in. */
+async function allStores(){
+  try{
+    const r=await fetch(`${ROOT()}/stores?key=${CLOUD.apiKey}&pageSize=120`);
+    if(!r.ok) return [];
+    const j=await r.json();
+    return (j.documents||[]).map(d=>{
+      const f=fsDoc(d);
+      return {id:(d.name||"").split("/").pop(), name:f.name||"", address:f.address||"",
+              phone:f.phone||"", ownerUid:f.ownerUid||"", legacy:f.legacy===true,
+              live:f.live!==false};
+    });
+  }catch(e){ return []; }
+}
+async function myStores(email, uid){
+  const sid=storeOfEmail(email);
+  const all=await allStores();
+  if(sid){
+    /* a staff login names its own shop */
+    const one=all.find(x=>x.id===sid);
+    return one ? [one] : [{id:sid, name:sid, legacy:sid===EXAMPLE_ID}];
+  }
+  const mine=all.filter(x=>x.ownerUid && x.ownerUid===uid);
+  /* the first shop predates the register and its owner is known by email */
+  if(String(email||"").toLowerCase()===FOUNDER_EMAIL && !mine.some(x=>x.id===EXAMPLE_ID))
+    mine.unshift(all.find(x=>x.id===EXAMPLE_ID) ||
+                 {id:EXAMPLE_ID, name:"Smart Express", legacy:true, live:true});
+  return mine;
+}
+
+/* A shop id has to live in a URL, an email domain and a database path,
+   so it is cut down to the characters all three agree on. */
+const shopSlug=(name)=> String(name||"").toLowerCase().trim()
+  .replace(/['\u2019]/g,"").replace(/[^a-z0-9]+/g,"-")
+  .replace(/^-+|-+$/g,"").slice(0,40);
+
+async function createStore({name,address,phone}){
+  const uid=await whoAmI();
+  if(!uid) throw new Error("Signed out \u2014 sign in and try again.");
+  let id=shopSlug(name);
+  if(!id) throw new Error("Give the shop a name.");
+  const taken=await allStores();
+  if(taken.some(x=>x.id===id)){
+    let n=2; while(taken.some(x=>x.id===id+"-"+n)) n++;
+    id=id+"-"+n;
+  }
+  const t=await cloudAuth();
+  const body={fields:fsFields({ name:String(name).trim(), address:String(address||"").trim(),
+    phone:String(phone||"").trim(), ownerUid:uid, live:true, legacy:false,
+    createdAt:new Date().toISOString() })};
+  const r=await fetch(`${ROOT()}/stores?documentId=${encodeURIComponent(id)}&key=${CLOUD.apiKey}`,{
+    method:"POST", headers:{"Content-Type":"application/json",Authorization:"Bearer "+t},
+    body:JSON.stringify(body)});
+  if(!r.ok){
+    const j=await r.json().catch(()=>({}));
+    const m=(j.error&&j.error.message)||String(r.status);
+    if(r.status===403) throw new Error(
+      "The database is refusing it. The rules for "+APP_NAME+" need publishing in "+
+      "Firebase \u2192 Firestore Database \u2192 Rules.");
+    throw new Error("Couldn't open the shop ("+m+")");
+  }
+  return {id, name:String(name).trim(), address:String(address||"").trim(),
+          phone:String(phone||"").trim(), ownerUid:uid, legacy:false, live:true};
+}
+
+function viewNewShop(){
+  const f=document.createDocumentFragment();
+  const d=S.newShop||(S.newShop={name:"",address:"",phone:"",busy:false,err:""});
+  f.appendChild(el("p","lede",
+    `You haven't got a shop on ${esc(APP_NAME)} yet. Give it a name and it `+
+    `appears for customers straight away \u2014 you can add your shelves after.`));
+  const card=el("div","card pad");
+  let go=null;
+  const mk=(label,key,ph,type)=>{
+    const w=el("div","field");
+    w.appendChild(el("label",null,label));
+    const i=el("input"); i.type=type||"text"; i.placeholder=ph||""; i.value=d[key]||"";
+    i.oninput=()=>{ d[key]=i.value; if(go) go.disabled=!d.name.trim()||d.busy; };
+    w.appendChild(i); card.appendChild(w);
+  };
+  mk("SHOP NAME","name","e.g. Parkside News");
+  mk("ADDRESS","address","Street, town, postcode");
+  mk("PHONE","phone","Customers ring this","tel");
+  if(d.err) card.appendChild(el("p","f-err",esc(d.err)));
+  go=el("button","btn btn-amber mkshop", d.busy?"Opening\u2026":"Open my shop");
+  go.disabled=!d.name.trim()||d.busy;
+  go.onclick=async ()=>{
+    d.busy=true; d.err=""; render();
+    try{
+      const st=await createStore(d);
+      setStore(st); S.newShop=null; S.screen=null;
+      await loadMe(); startCloud();
+      render(); toast(`${st.name} is open on ${APP_NAME}`);
+    }catch(e){ d.busy=false; d.err=e.message||"Couldn't open the shop"; render(); }
+  };
+  card.appendChild(go);
+  f.appendChild(card);
+  const out=el("button","btn ghost","Sign in as somebody else");
+  out.onclick=()=>{ setCreds(null); cloudTok=null; cloudExp=0;
+                    S.newShop=null; S.screen=null; ME.loaded=false; render(); };
+  f.appendChild(out);
+  return f;
+}
+
+function viewPickShop(){
+  const f=document.createDocumentFragment();
+  f.appendChild(el("p","lede","Which one are you working in?"));
+  const list=el("div","card");
+  (S.pickStores||[]).forEach(st=>{
+    const b=el("button","pickrow");
+    b.innerHTML=`<b>${esc(st.name||st.id)}</b>`+
+                `${st.address?`<span>${esc(st.address)}</span>`:""}`;
+    b.onclick=async ()=>{
+      setStore(st); S.pickStores=null; S.screen=null;
+      await loadMe(); startCloud(); render();
+    };
+    list.appendChild(b);
+  });
+  f.appendChild(list);
+  return f;
+}
+
 async function shopSignIn(who,password){
   setCreds({email:userToEmail(who),password});
   cloudTok=null; cloudExp=0;
   try{
     await cloudAuth();
+    const em=String(getCreds()?.email||"").toLowerCase();
+    const uid=await whoAmI();
+    const mine=await myStores(em, uid);
+    if(!mine.length){
+      /* nobody's shop yet \u2014 offer to start one */
+      S.cloud=null; S.newShop={name:"",address:"",phone:"",busy:false,err:""};
+      S.screen={name:"newshop"}; render(); return;
+    }
+    let want=""; try{ want=localStorage.getItem("clickit.shop")||""; }catch(e){}
+    const pick = mine.find(x=>x.id===want) || (mine.length===1 ? mine[0] : null);
+    if(!pick){ S.pickStores=mine; S.screen={name:"pickshop"}; render(); return; }
+    setStore(pick);
     await loadMe();
     if(ME.revoked){
       setCreds(null); cloudTok=null; cloudExp=0;
@@ -3313,16 +3503,20 @@ function chrome(){
   else if(sc?.name==="photos"){ title="Add photos"; sub="Matched by file name"; }
   else if(sc?.name==="staff"){ title="Staff and access"; sub="Who can use this app"; }
   else if(sc?.name==="newpass"){ title=sc.self?"Your password":"Set your password"; sub=""; }
+  else if(sc?.name==="newshop"){ title="Open your shop"; sub="On "+APP_NAME; }
+  else if(sc?.name==="pickshop"){ title="Which shop?"; sub="You run more than one"; }
   else if(S.tab==="stock"){ title="Stock run"; sub=pretty(S.today); }
   else if(S.tab==="products"){ title="Products"; sub=`${S.catalog.reduce((n,c)=>n+(c.items||[]).length,0)} stored`; }
   else if(S.tab==="history"){ title="History"; sub="Past runs and orders"; }
   else if(S.tab==="sales"){ title="Sales"; sub=PERIODS[S.period||"day"].sub(); }
-  if(locked()){ title="Smart Express"; sub="Sign in to get started"; }
+  if(locked()){ title=APP_NAME; sub="Sign in to your shop"; }
+  if(inStore() && !locked() && !sc && S.tab==="orders") sub=STORE.name+" \u00b7 "+sub;
   $("#hTitle").textContent=title; $("#hSub").textContent=sub;
 
   const hrow=$("#hrow");
   let back=hrow.querySelector(".back");
-  const noBack = sc && sc.name==="newpass" && !sc.self;
+  const noBack = sc && ((sc.name==="newpass" && !sc.self)
+                        || sc.name==="newshop" || sc.name==="pickshop");
   if(sc && !back && !noBack){ back=el("button","back","‹"); back.setAttribute("aria-label","Back");
     back.onclick=()=>{ S.screen=null; S.formOpen=false; S.draft=null; render(); };
     hrow.insertBefore(back,hrow.firstChild); }
@@ -3337,7 +3531,7 @@ function chrome(){
 }
 
 
-const BUILD="3 Dec 21:55";
+const BUILD="4 Dec 09:05";
 function locked(){ return cloudOn() && (!signedIn() || ME.revoked); }
 
 function render(){
@@ -3374,6 +3568,8 @@ function render(){
   else if(sc?.name==="photos")   v.appendChild(viewPhotos());
   else if(sc?.name==="staff")    v.appendChild(viewStaff());
   else if(sc?.name==="newpass")  v.appendChild(viewNewPass());
+  else if(sc?.name==="newshop")  v.appendChild(viewNewShop());
+  else if(sc?.name==="pickshop") v.appendChild(viewPickShop());
   else if(S.tab==="orders")      v.appendChild(viewOrders());
   else if(S.tab==="stock")       v.appendChild(viewStock());
   else if(S.tab==="products")    v.appendChild(viewProducts());
@@ -3393,9 +3589,9 @@ function textCustomer(o,kind){
   if(!num) return toast("No phone number on this order.");
   const tot=billOf(o.items||[]).sum;
   const msg = kind==="ready"
-    ? `Hi ${o.customer||"there"}, your Smart Express order ${o.code} is ready to collect.`+
+    ? `Hi ${o.customer||"there"}, your ${STORE.name||"shop"} order ${o.code} is ready to collect.`+
       (tot?` ${money(tot)} to pay at the counter.`:"")
-    : `Hi ${o.customer||"there"}, about your Smart Express order ${o.code}: `;
+    : `Hi ${o.customer||"there"}, about your ${STORE.name||"shop"} order ${o.code}: `;
   location.href = `sms:${num}?&body=${encodeURIComponent(msg)}`;
 }
 const statusWord=(s,o)=>{
@@ -3639,10 +3835,11 @@ function viewSignIn(){
 
   const brand=el("div","au-brand big");
   brand.innerHTML=`<span class="au-bm">${logoSVG(30)}</span>`+
-    `<span><b>${esc(SHOP_NAME)}</b><i>Shop app</i></span>`;
+    `<span><b>${esc(STORE.name||APP_NAME)}</b>`+
+    `<i>${STORE.name?"Shop app":"Run your shop"}</i></span>`;
   inner.appendChild(brand);
 
-  const h2=el("h2","au-h","Sign in to the shop");
+  const h2=el("h2","au-h", STORE.name?"Sign in to the shop":"Sign in to your shop");
   const note=el("p","au-note","Your own username and password. The owner hands them out \u2014 "+
     "the first time you sign in you'll pick a password of your own.");
   inner.append(h2,note);
@@ -3791,9 +3988,9 @@ function buildReceipt(o){
   box.id="receipt";
   box.innerHTML=
     `<div class="rr-head">`+
-      `<div class="rr-shop">${esc(SHOP_NAME)}</div>`+
-      `<div class="rr-sub">${esc(SHOP_ADDRESS)}</div>`+
-      `<div class="rr-sub">${esc(SHOP_PHONE)}</div>`+
+      `<div class="rr-shop">${esc(STORE.name)}</div>`+
+      `<div class="rr-sub">${esc(STORE.address)}</div>`+
+      `<div class="rr-sub">${esc(STORE.phone)}</div>`+
       `${SHOP_VAT?`<div class="rr-sub">VAT ${esc(SHOP_VAT)}</div>`:""}`+
     `</div>`+
     `<div class="rr-rule"></div>`+
