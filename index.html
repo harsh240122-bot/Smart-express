@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#141414">
-<title>Parade — order from your local shops</title>
+<title>Smart Express — order for collection</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
@@ -25,8 +25,6 @@
     --edge2:#C6D1CA;
     /* deep enough to read as text on white, bright enough to fill */
     --amber:#0B7D3B;
-    --onAmber:#FFFFFF;
-    --amberWash:rgba(11,125,59,.09);
     --amber2:#0A6A33;
     --amber-dim:rgba(11,125,59,.10);
     --accent:#16A34A;
@@ -110,8 +108,6 @@
     --edge:#2C3435;
     --edge2:#434E4E;
     --amber:#22C55E;
-    --onAmber:#06240F;
-    --amberWash:rgba(34,197,94,.14);
     --amber2:#15803D;
     --amber-dim:rgba(34,197,94,.16);
     --accent:#4ADE80;
@@ -546,38 +542,53 @@
       linear-gradient(180deg,#0B0D0F 0%,#101316 52%,#08090B 100%);
   }
   .sp-stage{position:relative;display:grid;justify-items:center;gap:0;padding:0 24px}
-  .sp-mark{
-    /* the splash is always a dark field, so the mark takes the night
-       green outright rather than whatever the theme happens to be */
-    width:min(112px,29vw);height:auto;display:block;color:#2FD35C;
-    transform:scale(.72);opacity:0;
-    animation:spMark .52s cubic-bezier(.22,1.3,.36,1) .10s forwards;
+  .sp-front{
+    width:min(178px,46vw);height:auto;display:block;overflow:visible;
+    color:var(--amber);
   }
-  @keyframes spMark{to{transform:none;opacity:1}}
-  /* the awnings drop in one after another, left to right */
-  .sp-aw{transform:translateY(-13px);opacity:0;
-         animation:spAw .40s cubic-bezier(.25,1.2,.4,1) forwards}
-  .sp-aw.a1{animation-delay:.30s}
-  .sp-aw.a2{animation-delay:.38s}
-  .sp-aw.a3{animation-delay:.46s}
-  @keyframes spAw{to{transform:none;opacity:inherit}}
-  .sp-aw.a2{animation-name:spAw2}
-  @keyframes spAw2{to{transform:none;opacity:.52}}
-  .sp-body{opacity:0;animation:spBody .34s ease .54s forwards}
-  @keyframes spBody{to{opacity:.3}}
-  .sp-door{transform:translateY(10px);opacity:0;
-           animation:spDoor .34s cubic-bezier(.25,1.2,.4,1) .62s forwards}
-  @keyframes spDoor{to{transform:none;opacity:1}}
 
-  /* the lettering is wiped on; the swoosh sweeps under it a beat later */
-  .sp-word{
-    width:min(268px,68vw);height:auto;display:block;margin-top:18px;overflow:visible;
+  /* the bar arrives first, with weight */
+  .sp-bar{
+    fill:#E9EDF0;
+    transform:translateY(-30px);opacity:0;
+    animation:spBar .5s cubic-bezier(.3,.85,.3,1) .1s forwards;
   }
-  .sp-wipe{animation:spWipe .62s cubic-bezier(.4,0,.15,1) .74s forwards}
-  @keyframes spWipe{to{width:1010px}}
-  .sp-sweep{animation:spSweep .50s cubic-bezier(.3,0,.2,1) 1.10s forwards}
-  @keyframes spSweep{to{width:1010px}}
+  @keyframes spBar{to{transform:none;opacity:1}}
 
+  /* then the cloth unrolls out from under it */
+  .sp-cloth{fill:var(--amber)}
+  #spRollR{animation:spRoll .54s cubic-bezier(.35,.75,.3,1) .40s forwards}
+  @keyframes spRoll{from{height:0}to{height:28px}}
+
+  /* the sign draws itself, then lights */
+  .sp-box{stroke:#F2F5F7;animation:spDraw .46s cubic-bezier(.4,.5,.2,1) .68s forwards}
+  @keyframes spDraw{to{stroke-dashoffset:0}}
+  .sp-se{fill:#F2F5F7;opacity:0;animation:spSeIn .26s ease 1.00s forwards}
+  @keyframes spSeIn{to{opacity:1}}
+  /* two stutters, then it holds — the way a tube sign strikes */
+  .sp-sign{animation:spStrike .9s steps(1,end) 1.12s forwards}
+  @keyframes spStrike{
+    0%   {filter:none;opacity:.55}
+    8%   {filter:drop-shadow(0 0 8px rgba(34,197,94,.95));opacity:1}
+    16%  {filter:none;opacity:.5}
+    27%  {filter:drop-shadow(0 0 11px rgba(34,197,94,1));opacity:1}
+    34%  {filter:none;opacity:.6}
+    46%,100%{filter:drop-shadow(0 0 14px rgba(34,197,94,.8))
+             drop-shadow(0 0 30px rgba(34,197,94,.35));opacity:1}
+  }
+  .sp-pool{opacity:0;animation:spPool .6s ease 1.45s forwards}
+  @keyframes spPool{to{opacity:1}}
+
+  /* the name, once the light is on it */
+  .sp-name{display:flex;gap:.03em;justify-content:center;flex-wrap:wrap;margin-top:4px}
+  .sp-name .ch{
+    display:inline-block;color:#fff;letter-spacing:-.008em;
+    font-family:"Archivo",system-ui,sans-serif;font-weight:800;font-stretch:112%;
+    font-size:clamp(1.45rem,6.8vw,2.15rem);line-height:1;
+    opacity:0;transform:translateY(10px);
+    animation:spCh .5s cubic-bezier(.22,.9,.3,1) forwards;
+  }
+  @keyframes spCh{to{opacity:1;transform:none}}
   .sp-sub{
     margin-top:10px;font-size:12.5px;font-weight:700;letter-spacing:.005em;
     color:var(--mint);opacity:0;animation:spSub .5s ease 1.80s forwards;
@@ -995,113 +1006,6 @@
     font-size:13.5px;font-weight:700;
   }
   .soft-b:active{background:var(--glass2)}
-  /* every shop on Parade, before you are in one */
-  .sl-h{
-    margin:14px 0 0;font-family:"Archivo",system-ui,sans-serif;font-weight:800;
-    font-stretch:112%;font-size:clamp(1.5rem,7vw,2.1rem);line-height:1.08;
-    letter-spacing:-.02em;color:var(--text);
-  }
-  .sl-s{margin:6px 0 0;font-size:14px;color:var(--text3)}
-  /* ---------- finding a shop ---------- */
-  .pcrow{display:flex;align-items:center;gap:8px;margin-top:14px;
-         border:1.5px solid var(--edge2);border-radius:14px;
-         background:var(--card);padding:0 6px 0 12px;
-         transition:border-color .16s}
-  .pcrow:focus-within{border-color:var(--amber)}
-  .pc-pin{color:var(--text3);display:flex;flex:0 0 auto}
-  .pc-in{flex:1;min-width:0;border:0;background:transparent;outline:none;
-         font-size:16px;font-weight:600;color:var(--text);
-         padding:14px 0;text-transform:uppercase}
-  .pc-in::placeholder{color:var(--text3);font-weight:500;text-transform:none}
-  .pc-go{flex:0 0 auto;border:0;border-radius:10px;background:var(--amber);
-         color:var(--onAmber);font-size:13.5px;font-weight:700;
-         padding:0 14px;min-height:38px;cursor:pointer}
-  .pc-go:disabled{opacity:.5}
-  .pc-err{font-size:12.5px;color:var(--coral);margin:7px 0 0}
-  .pc-at{font-size:12.5px;color:var(--text3);margin:9px 0 0;
-         display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-  .pc-at strong{color:var(--text2)}
-  .pc-clr{border:0;background:transparent;color:var(--amber);
-          font-size:12.5px;font-weight:700;cursor:pointer;padding:2px 4px;
-          text-decoration:underline;text-underline-offset:2px}
-
-  .sl-seg{display:flex;gap:6px;margin-top:16px;padding:4px;
-          background:var(--glass);border-radius:13px}
-  .sgb{flex:1;min-height:40px;border:0;border-radius:10px;background:transparent;
-       color:var(--text3);font-size:14px;font-weight:700;cursor:pointer;
-       display:flex;align-items:center;justify-content:center;gap:7px;
-       transition:background .16s,color .16s}
-  .sgb .ic{flex:0 0 auto}
-  .sgb.on{background:var(--amber);color:var(--onAmber);
-          box-shadow:0 4px 12px -6px rgba(34,197,94,.7)}
-
-  .sl-kinds{display:flex;gap:7px;margin-top:13px;overflow-x:auto;
-            padding-bottom:3px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-  .sl-kinds::-webkit-scrollbar{display:none}
-  .kch{flex:0 0 auto;min-height:36px;padding:0 14px;border-radius:99px;
-       border:1px solid var(--edge2);background:var(--card);
-       color:var(--text2);font-size:13.5px;font-weight:600;
-       white-space:nowrap;cursor:pointer}
-  .kch.on{background:var(--amber);border-color:var(--amber);color:var(--onAmber)}
-
-  .sl-tools{display:flex;gap:7px;margin-top:10px;overflow-x:auto;
-            padding-bottom:3px;scrollbar-width:none}
-  .sl-tools::-webkit-scrollbar{display:none}
-  .tgb{flex:0 0 auto;min-height:34px;padding:0 12px;border-radius:99px;
-       border:1px solid var(--edge2);background:transparent;
-       color:var(--text3);font-size:12.5px;font-weight:600;
-       white-space:nowrap;cursor:pointer;
-       display:inline-flex;align-items:center;gap:5px}
-  .tgb.on{border-color:var(--amber);color:var(--amber);
-          background:var(--amberWash)}
-  .sortb{margin-left:auto}
-
-  .sl-srch{display:flex;align-items:center;gap:9px;margin-top:12px;
-           border:1px solid var(--edge2);border-radius:12px;
-           background:var(--card);padding:0 12px;color:var(--text3)}
-  .sl-srch input{flex:1;min-width:0;border:0;background:transparent;outline:none;
-                 font-size:15px;color:var(--text);padding:11px 0}
-  .sl-srch input::placeholder{color:var(--text3)}
-  .sl-count{font-size:12.5px;font-weight:600;color:var(--text3);margin:15px 0 0}
-  .sl-none{text-align:center;padding:26px 0}
-  .sc-far{position:absolute;left:10px;bottom:9px;
-          padding:3px 8px;border-radius:99px;font-style:normal;
-          font-size:11px;font-weight:700;letter-spacing:.01em;
-          background:rgba(0,0,0,.52);color:#fff;backdrop-filter:blur(3px)}
-  .sl-list{display:flex;flex-direction:column;gap:12px;margin-top:16px}
-  .scard{
-    display:block;width:100%;text-align:left;cursor:pointer;padding:0;overflow:hidden;
-    border-radius:18px;background:var(--card);border:1px solid var(--edge);
-    box-shadow:var(--shadow);color:inherit;
-  }
-  .scard:active{transform:scale(.995)}
-  .scard.sc-shut .sc-art{filter:saturate(.45)}
-  .scard.sc-shut .sc-n{color:var(--text2)}
-  .sc-art{
-    position:relative;display:grid;place-items:center;height:92px;width:100%;
-  }
-  .sc-art em{font-style:normal;font-family:"Archivo",system-ui,sans-serif;
-             font-weight:800;font-stretch:112%;font-size:42px;opacity:.55}
-  .sc-pill{
-    position:absolute;right:10px;top:10px;padding:4px 10px;border-radius:999px;
-    font-style:normal;font-size:11.5px;font-weight:800;
-    background:rgba(16,22,18,.82);color:#FCA5A5;
-  }
-  .sc-pill.on{background:#fff;color:#0B7D3B}
-  .sc-b{display:flex;flex-direction:column;gap:3px;padding:12px 14px 14px}
-  .sc-top{display:flex;align-items:center;gap:8px;min-width:0}
-  .sc-n{font-size:17px;font-weight:800;letter-spacing:-.016em;color:var(--text);
-        overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .sc-a{font-size:12.5px;color:var(--text3);line-height:1.35;
-        overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .sc-f{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
-  .sc-t{
-    display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:999px;
-    font-size:12px;font-weight:600;color:var(--text2);
-    background:var(--glass);border:1px solid var(--edge);
-  }
-  .sc-t .ic{opacity:.75}
-
   /* the shop, led with the way a takeaway app leads with a kitchen */
   .hero{
     margin:12px 0 10px;border-radius:20px;overflow:hidden;
@@ -1131,11 +1035,6 @@
     position:absolute;left:16px;top:50%;transform:translateY(-50%);
     color:#fff;display:grid;place-items:center;
   }
-  .ha-mark.sq{
-    width:46px;height:46px;border-radius:13px;background:rgba(255,255,255,.2);
-    font-family:"Archivo",system-ui,sans-serif;font-weight:800;font-stretch:112%;
-    font-size:23px;backdrop-filter:blur(3px);
-  }
   .ha-mark svg{filter:drop-shadow(0 4px 10px rgba(0,0,0,.22))}
   .hero-b{padding:13px 15px 15px}
   .hero-n{
@@ -1152,20 +1051,6 @@
   .hf span{display:block;margin-top:1px;font-size:11px;color:var(--text3);
            text-transform:uppercase;letter-spacing:.04em;font-weight:700}
   .brow.slim{padding-bottom:2px}
-  /* which app, which shop, and the way back to the others */
-  .bswap{
-    display:flex;flex-direction:column;align-items:flex-start;gap:0;
-    background:transparent;border:0;padding:2px 4px 2px 0;cursor:pointer;min-width:0;
-  }
-  .bswap span{
-    font-family:"Archivo",system-ui,sans-serif;font-weight:800;font-stretch:112%;
-    font-size:12px;letter-spacing:.07em;color:var(--mint);line-height:1.1;
-  }
-  .bswap em{
-    font-style:normal;font-size:12px;color:var(--text3);line-height:1.25;
-    max-width:40vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-  }
-  .bswap em::after{content:" \25be";opacity:.7}
   .bword{
     font-family:"Archivo",system-ui,sans-serif;font-weight:800;font-stretch:112%;
     font-size:14px;letter-spacing:.04em;color:var(--mint);margin-left:-2px;
@@ -1196,10 +1081,6 @@
   .lastord b{display:block;font-size:14px;color:var(--amber)}
   .lastord span{display:block;margin-top:3px;font-size:13px;line-height:1.45;color:var(--text3)}
   .statline.off.pre i{color:var(--amber)}
-  .oc-shop{
-    font-size:11.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;
-    color:var(--mint);margin:2px 0 1px;
-  }
   .oc-lost{
     margin:12px 0 0;padding:11px 12px;border-radius:12px;font-size:13px;line-height:1.5;
     color:#FCA5A5;background:rgba(248,113,113,.09);border:1px solid rgba(248,113,113,.26);
@@ -1401,9 +1282,6 @@
 
 
   @media(prefers-reduced-motion:reduce){*{animation-duration:.001ms!important;transition-duration:.001ms!important}}
-  .bword{display:flex;align-items:center;line-height:0}
-  .bswap span{display:flex;align-items:center;line-height:0}
-  .pword{display:block}
   /* a dropped price: the old one stays, struck through and quiet */
   .wasp{color:var(--text3);font-weight:600;text-decoration:line-through;
         text-decoration-thickness:1.5px;margin-right:3px;opacity:.8}
@@ -1416,10 +1294,8 @@
            padding:0 6px 0 12px;transition:border-color .16s}
   .vou-row:focus-within{border-color:var(--amber)}
   .vou-in{flex:1;min-width:0;border:0;background:transparent;outline:none;
-          font-size:15px;font-weight:600;color:var(--text);padding:12px 0;
-          letter-spacing:.05em}
-  .vou-in::placeholder{color:var(--text3);font-weight:500;letter-spacing:0;
-                       text-transform:none}
+          font-size:15px;font-weight:600;color:var(--text);padding:12px 0;letter-spacing:.05em}
+  .vou-in::placeholder{color:var(--text3);font-weight:500;letter-spacing:0;text-transform:none}
   .vou-go{flex:0 0 auto;border:0;border-radius:9px;background:var(--glass2);
           color:var(--text2);font-size:13px;font-weight:700;padding:0 14px;
           min-height:34px;cursor:pointer}
@@ -1427,7 +1303,8 @@
   .vou-err{font-size:12.5px;color:var(--coral);margin:7px 0 0}
   .vou-on{display:flex;align-items:center;gap:8px;flex-wrap:wrap;
           border:1px solid var(--amber);border-radius:12px;
-          background:var(--amberWash);padding:11px 12px;color:var(--amber)}
+          background:color-mix(in srgb,var(--amber) 10%,transparent);
+          padding:11px 12px;color:var(--amber)}
   .vou-on b{font-family:ui-monospace,Menlo,monospace;letter-spacing:.06em;font-size:13.5px}
   .vou-on span{font-size:12.5px;color:var(--text2);font-weight:600}
   .vou-x{margin-left:auto;border:0;background:transparent;color:var(--text3);
@@ -1451,37 +1328,46 @@
 <div class="splash" id="splash" aria-hidden="true">
   <div class="sp-night"></div>
   <div class="sp-stage">
-
-    <!-- the three shopfronts, pressed on like a stamp -->
-    <svg class="sp-mark" viewBox="0 0 100 100" fill="none" aria-hidden="true">
-      <rect class="sp-tile" x="2" y="2" width="96" height="96" rx="25"
-            fill="currentColor" opacity=".14"/>
-      <g fill="currentColor">
-        <path class="sp-aw a1" d="M12 26 H38 L35.5 45 q-5.75 6 -11.5 0 q-5.75 6 -11.5 0 Z"/>
-        <path class="sp-aw a2" d="M37 26 H63 L60.5 45 q-5.75 6 -11.5 0 q-5.75 6 -11.5 0 Z" opacity=".52"/>
-        <path class="sp-aw a3" d="M62 26 H88 L85.5 45 q-5.75 6 -11.5 0 q-5.75 6 -11.5 0 Z"/>
-      </g>
-      <path class="sp-body" d="M14 51 H86 V88 H14 Z" fill="currentColor" opacity=".3"/>
-      <path class="sp-door" d="M42 64 H58 V88 H42 Z" fill="currentColor"/>
-    </svg>
-
-    <!-- his lettering, wiped on from the left, the swoosh chasing it -->
-    <svg class="sp-word" viewBox="0 0 1000 260" fill="none" aria-hidden="true">
+    <svg class="sp-front" viewBox="0 0 100 118" aria-hidden="true">
       <defs>
-        <clipPath id="spWipe"><rect class="sp-wipe" x="0" y="-20" width="0" height="300"/></clipPath>
-        <clipPath id="spSweep"><rect class="sp-sweep" x="0" y="0" width="0" height="260"/></clipPath>
+        <clipPath id="spRoll"><rect id="spRollR" x="0" y="23" width="100" height="0"/></clipPath>
+        <mask id="spStripes">
+          <rect width="100" height="118" fill="#fff"/>
+          <path d="M69 20 L65 48 M53 20 L49 48 M37 20 L33 48" stroke="#000" stroke-width="7"/>
+        </mask>
+        <radialGradient id="spGlow" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stop-color="#22C55E" stop-opacity=".30"/>
+          <stop offset="55%" stop-color="#22C55E" stop-opacity=".10"/>
+          <stop offset="100%" stop-color="#22C55E" stop-opacity="0"/>
+        </radialGradient>
       </defs>
-      <g clip-path="url(#spWipe)">
-        <path d="M817 0Q797 0 795 1Q793 2 792 4Q790 6 784 36L779 67L774 63Q769 59 761 56Q753 53 748 52Q742 51 732 52Q721 53 712 56Q704 58 697 62Q690 66 681 74Q673 82 669 87Q665 93 662 98Q660 103 656 113Q653 123 652 133Q650 142 651 148Q651 153 653 161Q655 168 658 173Q660 179 668 187Q675 195 678 197Q682 199 692 203Q702 207 712 208Q722 209 731 207Q739 205 745 202Q750 199 756 195L763 190L762 196Q762 201 763 203Q765 204 783 204Q802 204 804 202Q807 200 819 134Q832 68 832 61Q833 54 837 32Q842 11 842 8Q842 5 839 3Q837 0 817 0Z M104 7Q56 7 54 7Q52 8 49 12Q46 15 23 121Q0 226 0 229Q0 232 2 233Q3 235 5 235Q8 235 27 230Q46 225 49 223Q52 222 55 220Q57 217 58 214Q59 211 62 195Q65 178 68 167L71 155L102 155Q133 155 141 153Q150 152 156 149Q163 147 168 144Q173 141 178 138Q184 135 190 128Q197 121 200 116Q204 111 207 105Q210 99 212 93Q214 86 215 74Q216 62 214 54Q212 45 207 37Q202 29 200 26Q197 24 192 20Q186 16 179 13Q173 10 162 8Q152 7 104 7Z M85 79L91 50L112 50Q133 50 139 51Q144 51 148 53Q151 54 155 58Q158 61 160 66Q162 71 162 77Q162 82 160 87Q158 92 153 97Q149 101 146 103Q144 104 138 107Q131 109 105 109L79 110L79 109Q79 107 85 79Z M934 52Q924 51 917 52Q910 53 900 56Q891 58 885 61Q879 64 874 67Q868 71 862 76Q855 82 850 88Q845 94 841 103Q836 111 835 115Q833 120 832 128Q830 136 830 142Q830 149 831 155Q832 160 835 168Q838 175 842 179Q845 184 851 189Q858 195 869 200Q880 205 892 207Q905 209 913 209Q921 209 928 207Q935 206 941 204Q948 202 953 200Q959 197 966 192Q974 187 977 183Q981 180 981 178Q980 175 966 167Q952 158 950 159Q948 159 941 163Q934 168 930 169Q926 170 917 170Q908 171 904 170Q899 168 895 167Q891 165 888 161Q885 158 883 155Q881 151 880 148L880 145L935 145Q991 145 992 144Q994 143 996 141Q997 138 999 131Q1000 124 1000 116Q1000 109 998 101Q997 93 992 85Q987 77 982 72Q978 67 970 63Q962 58 953 56Q944 53 934 52Z M296 52Q284 52 270 55Q256 57 247 61Q239 64 234 66Q229 69 227 71Q226 72 226 76Q226 79 228 85Q230 91 232 95Q234 99 235 100Q237 101 239 101Q241 101 247 99Q253 96 261 94Q270 91 279 91Q289 91 293 91Q296 92 300 94Q303 95 306 98Q308 101 309 104Q310 106 309 111Q309 115 307 115Q306 116 296 114Q286 113 276 113Q265 113 258 114Q251 114 240 118Q229 121 224 123Q220 125 215 128Q211 131 207 136Q202 141 199 147Q196 153 195 159Q193 165 193 169Q193 173 194 178Q195 183 198 187Q200 191 204 195Q208 199 212 202Q216 204 220 205Q224 207 231 208Q237 209 249 209Q260 209 268 206Q277 204 281 202Q286 199 291 195Q296 192 297 192L297 192L297 197Q296 202 298 203Q300 205 318 204Q336 204 339 202Q341 200 350 154Q360 108 360 102Q360 96 359 90Q357 85 354 79Q350 72 347 69Q344 66 339 63Q334 60 327 57Q321 55 315 54Q309 53 296 52Z M493 53Q487 52 480 53Q474 54 467 56Q460 58 455 61Q449 64 443 70L437 75L437 74Q437 72 438 67Q440 62 440 61Q440 59 439 58Q438 57 418 57Q397 57 394 58Q391 60 375 127Q360 194 360 197Q360 200 361 201Q362 202 384 202Q405 202 407 201Q410 199 417 169Q424 140 426 132Q429 124 432 119Q435 114 440 110Q444 105 451 101Q457 98 463 96Q469 94 478 95Q488 95 489 94Q491 93 498 77Q506 61 506 59Q506 58 503 56Q500 54 493 53Z M579 52Q567 52 555 55Q542 57 535 60Q527 63 522 66Q517 68 516 70Q514 72 514 74Q514 77 517 86Q521 94 523 97Q526 101 527 101Q528 101 535 98Q541 94 551 92Q560 90 568 90Q577 90 580 91Q584 91 587 93Q590 94 592 97Q595 100 596 103Q596 106 596 109Q596 113 595 114Q594 114 593 114Q591 114 584 113Q578 112 567 112Q556 111 545 113Q534 114 529 115Q523 117 516 120Q509 123 505 126Q501 128 497 132Q493 136 491 140Q488 143 486 149Q484 154 483 158Q482 162 483 169Q483 177 485 181Q487 186 489 189Q491 191 496 195Q500 199 505 202Q510 204 517 206Q525 208 533 208Q540 208 545 207Q551 206 557 204Q564 202 570 199Q576 195 579 193Q583 190 583 190L584 190L584 195Q583 200 584 201Q585 202 586 203Q588 203 605 203Q623 202 625 200Q628 197 636 154Q645 110 645 101Q645 92 644 88Q643 83 640 78Q636 72 633 69Q629 65 624 62Q619 59 613 57Q608 55 599 54Q591 52 579 52Z M914 90Q920 89 926 89Q931 89 935 90Q938 91 941 93Q944 95 948 100Q952 104 953 107Q954 109 954 112L955 115L919 115L884 115L886 111Q889 106 893 102Q897 98 902 94Q907 91 914 90Z M733 93Q739 92 742 92Q744 91 750 93Q756 94 761 99Q766 103 768 109Q771 114 771 122Q771 130 769 134Q768 138 766 142Q764 146 758 152Q752 158 745 162Q738 165 730 165Q722 165 717 163Q712 161 708 156Q704 152 702 146Q700 141 701 134Q701 127 704 120Q707 112 713 106Q718 100 722 97Q727 94 733 93Z M554 141Q559 140 566 140Q574 140 581 141L589 142L588 147Q588 151 586 155Q584 159 580 163Q575 167 569 170Q562 172 554 173Q546 173 542 172Q537 170 535 166Q532 163 532 160Q532 157 533 153Q535 150 539 147Q544 144 547 143Q550 141 554 141Z M262 144Q267 143 278 142Q289 142 295 143Q301 144 302 144Q303 145 300 152Q298 160 294 164Q290 168 283 171Q275 175 268 175Q260 176 254 175Q249 173 247 171Q244 168 243 164Q242 160 244 157Q245 154 248 151Q251 148 254 146Q258 145 262 144Z" fill="#F2F5F7" fill-rule="evenodd"/>
+
+      <!-- light the sign throws on the pavement -->
+      <ellipse class="sp-pool" cx="50" cy="104" rx="46" ry="11" fill="url(#spGlow)"/>
+
+      <!-- the awning, unrolled from its bar -->
+      <g clip-path="url(#spRoll)" mask="url(#spStripes)">
+        <path class="sp-cloth"
+              d="M14 23 H86 L81 42 q-8 7 -16 0 q-8 7 -16 0 q-8 7 -16 0 q-8 7 -16 0 Z"/>
       </g>
-      <g clip-path="url(#spSweep)">
-        <path d="M455 211Q418 211 382 214Q347 216 315 221Q282 226 256 232Q231 239 214 244Q198 249 195 251Q191 253 191 253L191 254L212 251Q233 248 269 244Q306 241 339 239Q372 238 399 238Q427 238 475 241Q524 243 603 251Q682 259 697 259Q711 260 742 260Q773 260 797 258Q821 256 838 252Q856 248 869 243Q881 239 893 232L906 225L891 228Q876 231 860 233Q845 235 833 236Q821 236 804 236Q786 236 748 234Q710 231 666 226Q622 221 585 217Q547 214 519 212Q491 211 455 211Z" fill="#3BD44A" fill-rule="evenodd"/>
+      <rect class="sp-bar" x="11" y="15" width="78" height="7.5" rx="3.75"/>
+
+      <!-- the sign, which flicks on -->
+      <g class="sp-sign">
+        <rect class="sp-box" x="23" y="55" width="54" height="32" rx="7"
+              fill="none" stroke-width="6.5"
+              stroke-dasharray="250" stroke-dashoffset="250"/>
+        <text class="sp-se" x="50" y="79.5" text-anchor="middle"
+              font-family="Instrument Sans, system-ui, sans-serif"
+              font-size="23" font-weight="700">SE</text>
       </g>
     </svg>
-
-    <div class="sp-sub">Your local shops, open on your phone</div>
+    <div class="sp-name" id="spName"></div>
+    <div class="sp-sub">Shop from home, collect from store</div>
   </div>
 </div>
+</div>
+
 <div class="wrap" id="app"></div>
 <nav class="tabbar" id="tabbar" aria-label="Main">
   <button class="tb" data-go="shop">
@@ -1536,8 +1422,7 @@ const ICON={
   clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   pin:'<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/>',
   plus:'<path d="M12 5v14"/><path d="M5 12h14"/>',
-  minus:'<path d="M5 12h14"/>',
-  chev:'<path d="m6 9 6 6 6-6"/>'
+  minus:'<path d="M5 12h14"/>'
 };
 function ic(name,size,cls){
   const d=ICON[name]; if(!d) return "";
@@ -1555,211 +1440,16 @@ function ic(name,size,cls){
 /* >>> SET THIS: the shop mobile number orders are texted to.
        Keep the country code, no spaces.  UK mobile 07700 900123
        is written +447700900123                                  */
+const SHOP_SMS   = "+447301078597";   /* the shop mobile: order texts and Message the shop */
 const SMS_PLACEHOLDER = "+447700900123";
-const APP_NAME = "Parade";
+const SHOP_NAME    = "Smart Express";
 
-/* Parade holds many shops. STORE is the one the customer is standing
-   in: its name, where it is, and the branch of the database its orders,
-   shelves and messages live under. Smart Express came first and its
-   data sits at the root, so it is marked legacy and keeps its paths;
-   every shop added since lives under stores/<id>/. */
-const STORE = { id:"", name:"", address:"", phone:"", sms:"", maps:"",
-                legacy:false, live:true };
-const EXAMPLE = { id:"smart-express", name:"Smart Express",
-                  address:"74 Wood Ln, Dagenham RM8 2NT",
-                  phone:"+447301078597", sms:"+447301078597", maps:"",
-                  legacy:true, live:true, status:"live",
-                  postcode:"RM8 2NT", town:"Barking and Dagenham",
-                  lat:51.5617, lng:0.1392, kinds:["grocery","offlic","news"],
-                  radius:3 };
-const inStore = ()=> !!STORE.id;
-const baseFor = (o)=>{
-  const st=(o&&o.store)||null;
-  if(!st || !st.id || st.legacy) return ROOT();
-  return `${ROOT()}/stores/${encodeURIComponent(st.id)}`;
-};
-const stampStore = ()=> ({id:STORE.id, name:STORE.name, legacy:!!STORE.legacy});
-
-/* What one shop looks like from outside: open or shut, how it hands
-   things over, what it costs. Read straight from that shop's own
-   settings so the list never disagrees with the shop itself. */
-/* ---- Where the customer is ---------------------------------------------
-   Just Eat asks one question before anything else: what's your postcode.
-   Everything after it \u2014 which shops, in what order, at what price \u2014 hangs
-   off the answer, so it is worth asking properly and remembering. */
-const PC_KEY="parade.pc";
-function loadPC(){
-  try{ const j=JSON.parse(localStorage.getItem(PC_KEY)||"null");
-       if(j && j.pc && j.lat!=null) return j; }catch(e){}
-  return null;
-}
-function savePC(p){
-  try{ p ? localStorage.setItem(PC_KEY,JSON.stringify(p))
-         : localStorage.removeItem(PC_KEY); }catch(e){}
-}
-
-/* Shops that never recorded a postcode get one worked out from their
-   address, once, in a single request for the whole list. */
-async function fillPoints(list){
-  const need=list.filter(x=>x.lat==null || !x.lat);
-  const pcs=[];
-  need.forEach(x=>{
-    const m=/([A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2})\s*$/i.exec(x.postcode||x.address||"");
-    x._pc = m ? tidyPC(m[1]) : null;
-    if(x._pc) pcs.push(x._pc);
-  });
-  if(!pcs.length) return list;
-  try{
-    const r=await fetch("https://api.postcodes.io/postcodes",{
-      method:"POST", headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({postcodes:[...new Set(pcs)]})});
-    if(!r.ok) return list;
-    const j=await r.json();
-    const at={};
-    (j.result||[]).forEach(row=>{
-      if(row && row.result) at[tidyPC(row.query)]=
-        {lat:row.result.latitude, lng:row.result.longitude};
-    });
-    need.forEach(x=>{ const p=x._pc && at[x._pc];
-                      if(p){ x.lat=p.lat; x.lng=p.lng; } });
-  }catch(e){}
-  return list;
-}
-
-/* How far each shop is, and whether it reaches them at all. */
-function measure(list, pc){
-  list.forEach(st=>{
-    st.miles = (pc && st.lat!=null && st.lat)
-      ? milesBetween(pc.lat, pc.lng, st.lat, st.lng) : null;
-    /* a shop that never set a radius is not hidden from anyone */
-    st.reaches = !pc || !st.radius || st.miles==null || st.miles<=st.radius+0.15;
-  });
-  return list;
-}
-
-/* ---- Narrowing the list ------------------------------------------------ */
-const SORTS=[["near","Nearest"],["fast","Fastest"],["fee","Lowest delivery"],["min","Lowest minimum"]];
-function sortStores(list, how){
-  const by={
-    near:(a,b)=> (a.miles==null?9e9:a.miles)-(b.miles==null?9e9:b.miles),
-    fast:(a,b)=> (etaMins(a)||9e9)-(etaMins(b)||9e9),
-    fee :(a,b)=> (a.from==null?9e9:a.from)-(b.from==null?9e9:b.from),
-    min :(a,b)=> (a.min||0)-(b.min||0),
-  }[how] || null;
-  const out=list.slice();
-  /* open shops always sit above closed ones, whatever the sort */
-  out.sort((a,b)=>{
-    const ao=faceOpen(a)===false, bo=faceOpen(b)===false;
-    if(ao!==bo) return ao?1:-1;
-    return by ? by(a,b) : 0;
-  });
-  return out;
-}
-const etaMins=(st)=>{ const m=/(\d+)\s*-\s*(\d+)/.exec(st.mins||"");
-                      if(m) return Number(m[2]);
-                      const n=/(\d+)/.exec(st.mins||""); return n?Number(n[1]):null; };
-
-function filterStores(list, F){
-  return list.filter(st=>{
-    if(st.reaches===false) return false;   /* unmeasured is never hidden */
-    if(F.mode==="deliver" && !st.deliver) return false;
-    if(F.mode==="collect" && !st.collect) return false;
-    if(F.kind && !(st.kinds||[]).includes(F.kind)) return false;
-    if(F.open && faceOpen(st)===false) return false;
-    if(F.free && !(st.deliver && !st.from)) return false;
-    if(F.q){
-      const hay=[st.name, st.address, ...(st.kinds||[]).map(kindName)]
-                 .join(" ").toLowerCase();
-      if(!hay.includes(F.q.toLowerCase())) return false;
-    }
-    return true;
-  });
-}
-
-const KINDS=[
-  ["grocery",  "Groceries"],
-  ["offlic",   "Off licence"],
-  ["bakery",   "Bakery"],
-  ["dessert",  "Desserts"],
-  ["pharmacy", "Pharmacy"],
-  ["news",     "Newsagent"],
-  ["household","Household"],
-  ["world",    "World food"],
-  ["halal",    "Halal"],
-  ["pet",      "Pet"],
-  ["vape",     "Vape"],
-  ["flowers",  "Flowers"],
-];
-const kindName=(k)=>{ const f=KINDS.find(x=>x[0]===k); return f?f[1]:k; };
-const milesWord=(m)=> m==null ? "" : (m<0.1 ? "here" : m.toFixed(m<10?1:0)+" mi");
-
-async function storeFace(st){
-  const base = st.legacy ? ROOT() : `${ROOT()}/stores/${encodeURIComponent(st.id)}`;
-  const out={...st, open:null, collect:true, deliver:false, mins:"", from:null,
-             min:0, hours:null, shutUntil:0};
-  try{
-    const r=await fetch(`${base}/status/_shop?key=${CLOUD.apiKey}`);
-    if(!r.ok) return out;
-    const d=fsDoc(await r.json());
-    out.collect = d.open!==false;
-    out.deliver = d.deliveryOn===true;
-    out.mins    = d.deliveryMins||"";
-    out.min     = Number(d.deliveryMin)||0;
-    out.shutUntil = Number(d.shutUntil)||0;
-    const bag=Number(d.bagFee)||0;
-    let from=Number(d.deliveryFee)||0;
-    try{ const bs=JSON.parse(d.bandsJson||"null");
-         if(Array.isArray(bs)&&bs.length) from=Number(bs[0].fee)||from; }catch(e){}
-    out.from = out.deliver ? from+bag : null;
-    try{ const w=JSON.parse(d.hoursJson||"null");
-         if(Array.isArray(w)&&w.length===7) out.hours=w; }catch(e){}
-  }catch(e){}
-  return out;
-}
-/* is this shop taking orders right this minute */
-function faceOpen(f){
-  if(f.shutUntil && Date.now()<f.shutUntil) return false;
-  if(!f.collect && !f.deliver) return false;
-  if(!f.hours) return true;
-  const d=new Date(), day=f.hours[(d.getDay()+6)%7];
-  if(!day || !day.on) return false;
-  const now=d.getHours()*60+d.getMinutes();
-  const p=(t)=>{ const m=/^(\d{1,2}):(\d{2})$/.exec(String(t||"")); 
-                 return m? Number(m[1])*60+Number(m[2]) : null; };
-  const a=p(day.from), b=p(day.to);
-  if(a==null||b==null) return true;
-  return b>a ? (now>=a && now<b) : (now>=a || now<b);
-}
-
-/* Every shop on Parade. Read without signing in, because choosing
-   where to shop comes before having an account. */
-async function loadStores(){
-  if(!cloudOn()) return [EXAMPLE];
-  try{
-    const r=await fetch(`${ROOT()}/stores?key=${CLOUD.apiKey}&pageSize=120`);
-    if(!r.ok) return [EXAMPLE];
-    const j=await r.json();
-    const list=(j.documents||[]).map(d=>{
-      const f=fsDoc(d), id=d.name.split("/").pop();
-      let kinds=[]; try{ kinds=JSON.parse(f.kindsJson||"[]")||[]; }catch(e){}
-      return {id, name:f.name||id, address:f.address||"", phone:f.phone||"",
-              sms:f.sms||f.phone||"", maps:f.maps||"", legacy:f.legacy===true,
-              live:f.live!==false, blurb:f.blurb||"", ownerUid:f.ownerUid||"",
-              postcode:f.postcode||"", town:f.town||"",
-              lat:Number(f.lat)||null, lng:Number(f.lng)||null,
-              kinds, radius:Number(f.radius)||0,
-              status:f.status||"live"};
-    }).filter(x=>x.live && x.status!=="review");
-    /* the first shop on here predates the register, so it is always offered */
-    if(!list.some(x=>x.id===EXAMPLE.id)) list.unshift(EXAMPLE);
-    return list;
-  }catch(e){ return [EXAMPLE]; }
-}
-function setStore(st){
-  Object.assign(STORE, {id:"",name:"",address:"",phone:"",sms:"",maps:"",
-                        legacy:false,live:true}, st||{});
-  try{ localStorage.setItem("clickit.store", STORE.id||""); }catch(e){}
-}
+/* >>> WHERE THE SHOP IS. Fill these in and the Find us section appears
+       with working Directions, Call and Message buttons.               */
+const SHOP_ADDRESS = "74 Wood Ln, Dagenham RM8 2NT";    /* e.g. "74 Wood Lane, Dagenham RM8 2NT"    */
+const SHOP_PHONE   = "+447301078597";    /* for the Call button, e.g. "+442085551234" */
+const SHOP_MAPS    = "";    /* optional: paste your Google Maps link and
+                               it is used instead of searching the address */
 
 /* >>> ONLINE ORDERING. Fill these two in and orders go straight to
        the shop's app instead of needing a text. Leave them empty
@@ -1791,12 +1481,8 @@ const CATALOGUE = [
 
 /* ---------- talking to the shop's database ---------- */
 const cloudOn = ()=> !!(CLOUD.projectId && CLOUD.apiKey);
-const connected = ()=> cloudOn() || (STORE.sms && STORE.sms !== SMS_PLACEHOLDER);
-const ROOT = ()=> `https://firestore.googleapis.com/v1/projects/${CLOUD.projectId}`+
-                  `/databases/(default)/documents`;
-const FS = ()=> (STORE.id && !STORE.legacy)
-  ? `${ROOT()}/stores/${encodeURIComponent(STORE.id)}`
-  : ROOT();
+const connected = ()=> cloudOn() || (SHOP_SMS && SHOP_SMS !== SMS_PLACEHOLDER);
+const FS = ()=> `https://firestore.googleapis.com/v1/projects/${CLOUD.projectId}/databases/(default)/documents`;
 function toFs(v){
   if(v===null||v===undefined) return {nullValue:null};
   if(typeof v==="string")  return {stringValue:v};
@@ -1879,7 +1565,7 @@ function linkWarn(){
   return el("div","idwarn",
     `<b>Live updates aren't coming through</b>`+
     `<span>Your order is with the shop \u2014 this page just can't show its progress `+
-    `or their replies at the moment. Ring ${esc(STORE.phone||"the shop")} for an update.`+
+    `or their replies at the moment. Ring ${esc(SHOP_PHONE||"the shop")} for an update.`+
     `<br><small style="opacity:.6">Shop: republish your Firestore rules.</small></span>`);
 }
 
@@ -1888,8 +1574,7 @@ async function chatPull(codes){
   let fresh=null;
   for(const code of codes.slice(0,6)){
     try{
-      const o=(S.orders||[]).find(x=>x.code===code);
-      const r=await fetch(`${baseFor(o)}/chats/${encodeURIComponent(code)}?key=${CLOUD.apiKey}`,
+      const r=await fetch(`${FS()}/chats/${encodeURIComponent(code)}?key=${CLOUD.apiKey}`,
                           {headers:(await token())?{Authorization:"Bearer "+(await token())}:{}});
       if(r.status===401||r.status===403){ linkTrouble("chat"); continue; }
       if(!r.ok) continue;
@@ -1901,9 +1586,9 @@ async function chatPull(codes){
   }
   if(fresh){
     const last=[...(CHATS[fresh].fromShop||[])].pop();
-    addNote({code:fresh, title:`Message from ${STORE.name}`, body:(last?.text||"").slice(0,140)});
+    addNote({code:fresh, title:`Message from ${SHOP_NAME}`, body:(last?.text||"").slice(0,140)});
     try{ if("Notification" in window && Notification.permission==="granted")
-      new Notification(`Message from ${STORE.name}`, {body:last?.text||""}); }catch(e){}
+      new Notification(`Message from ${SHOP_NAME}`, {body:last?.text||""}); }catch(e){}
     return true;
   }
   return false;
@@ -1918,8 +1603,7 @@ async function chatSend(code,text){
   if(!cloudOn()) return;
   try{
     const o=S.orders.find(x=>x.code===code)||{};
-    const forOrder=(S.orders||[]).find(x=>x.code===code);
-    const r=await fetch(`${baseFor(forOrder)}/chats/${encodeURIComponent(code)}?key=${CLOUD.apiKey}`+
+    const r=await fetch(`${FS()}/chats/${encodeURIComponent(code)}?key=${CLOUD.apiKey}`+
       `&updateMask.fieldPaths=fromCustomer&updateMask.fieldPaths=uid`+
       `&updateMask.fieldPaths=code&updateMask.fieldPaths=name`,{
       method:"PATCH", headers:{"Content-Type":"application/json",
@@ -1937,7 +1621,7 @@ async function checkMine(){
   let changed=false, nowReady=null;
   for(const o of live){
     try{
-      const r=await fetch(`${baseFor(o)}/status/${encodeURIComponent(o.code)}?key=${CLOUD.apiKey}`);
+      const r=await fetch(`${FS()}/status/${encodeURIComponent(o.code)}?key=${CLOUD.apiKey}`);
       if(r.status===401||r.status===403){ linkTrouble("read"); continue; }
       if(r.status===404){
         linkOK();
@@ -2174,7 +1858,7 @@ function milesBetween(la1,lo1,la2,lo2){
 /* Where the shop is, looked up once from its own postcode. */
 async function shopPoint(){
   if(PC.shopLat!=null) return PC;
-  const m=/([A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2})\s*$/i.exec(STORE.address||"");
+  const m=/([A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2})\s*$/i.exec(SHOP_ADDRESS||"");
   if(!m) return PC;
   try{
     const r=await fetch("https://api.postcodes.io/postcodes/"+encodeURIComponent(tidyPC(m[1])));
@@ -2182,22 +1866,6 @@ async function shopPoint(){
     if(j&&j.result){ PC.shopLat=j.result.latitude; PC.shopLng=j.result.longitude; }
   }catch(e){}
   return PC;
-}
-
-/* Where the customer is \u2014 no shop involved, so it works before one is
-   picked. pcCheck below still measures against the shop they are in. */
-async function pcLookup(raw){
-  const pc=tidyPC(raw);
-  if(!pcShaped(pc)) return {ok:false, why:"That postcode doesn't look right."};
-  try{
-    const r=await fetch("https://api.postcodes.io/postcodes/"+encodeURIComponent(pc));
-    if(r.status===404) return {ok:false, why:"We can't find that postcode."};
-    if(!r.ok) return {ok:false, why:"Couldn't check that just now \u2014 try again."};
-    const j=await r.json(), d=j&&j.result;
-    if(!d) return {ok:false, why:"We can't find that postcode."};
-    return {ok:true, pc:prettyPC(d.postcode||pc), town:d.admin_district||"",
-            lat:d.latitude, lng:d.longitude};
-  }catch(e){ return {ok:false, why:"No connection \u2014 try again in a moment."}; }
 }
 
 /* Is this a real postcode, and where is it? */
@@ -2316,7 +1984,7 @@ const orderNow = ()=> takingOrders();
 const mayCollect = ()=> collectOn() || (canPre() && preCollect());
 const mayDeliver = ()=> deliverOn() || (canPre() && preDeliver());
 
-const BUILD="4 Dec 12:35";
+const BUILD="4 Dec 13:05";
 const BANDS_DEFAULT=[{mi:1.5,fee:1.49},{mi:2,fee:1.79},{mi:3,fee:1.99}];
 const DELIV={on:false, fee:1.49, bag:0.20, collect:0.50, min:0, area:"", mins:"",
              bands:BANDS_DEFAULT.slice()};
@@ -2351,7 +2019,7 @@ const extras      = ()=> deliveryFee() + bagFee() + collectFee();
    shop still has to pay the driver. Checked against the shop's own record
    when it is typed, and again on the way out, so a code that expires
    between the two cannot slip through. */
-const VOU_KEY="parade.vou";
+const VOU_KEY="smartexpress.voucher";
 function vouReason(v, goods){
   if(!v) return "We don't know that code.";
   if(v.on===false) return "That code isn't running at the moment.";
@@ -2374,8 +2042,7 @@ async function lookupVoucher(raw){
   if(!code) return {ok:false, why:"Type the code in first."};
   if(!cloudOn()) return {ok:false, why:"No connection \u2014 try again in a moment."};
   try{
-    const r=await fetch(`${baseFor({store:stampStore()})}/vouchers/`+
-                        `${encodeURIComponent(code)}?key=${CLOUD.apiKey}`);
+    const r=await fetch(`${FS()}/vouchers/${encodeURIComponent(code)}?key=${CLOUD.apiKey}`);
     if(r.status===404) return {ok:false, why:"We don't know that code."};
     if(!r.ok) return {ok:false, why:"Couldn't check that just now."};
     const f=fsDoc(await r.json());
@@ -2527,7 +2194,7 @@ function cornerBar(){
     }
     if(haveAddress()||callNumber()){
       const fw=el("div","cmfind");
-      if(haveAddress()) fw.appendChild(el("div","cmaddr",esc(STORE.address)));
+      if(haveAddress()) fw.appendChild(el("div","cmaddr",esc(SHOP_ADDRESS)));
       const fr=el("div","cmrow");
       if(haveAddress()){
         const d=el("a","cmlink","Directions");
@@ -2561,41 +2228,45 @@ function cornerBar(){
 /* Smart Express mark: a shop bag with a double chevron cut out of it.
    Drawn with currentColor so it takes whatever colour it sits in. */
 let logoN=0;
-/* ---- The Parade wordmark ------------------------------------------------
-   Harsh's own lettering, traced to paths so it stays sharp at any size and
-   can take the page's ink colour. The swoosh keeps its green in both
-   themes \u2014 it is the one fixed thing in the mark. */
-const WORD_W=1000, WORD_H=260;
-function wordSVG(h, cls){
-  const w = Math.round(h*WORD_W/WORD_H);
-  return `<svg class="pword${cls?" "+cls:""}" viewBox="0 0 1000 260" `+
-    `width="${w}" height="${h}" fill="none" role="img" aria-label="Parade">`+
-    `<path d="M817 0Q797 0 795 1Q793 2 792 4Q790 6 784 36L779 67L774 63Q769 59 761 56Q753 53 748 52Q742 51 732 52Q721 53 712 56Q704 58 697 62Q690 66 681 74Q673 82 669 87Q665 93 662 98Q660 103 656 113Q653 123 652 133Q650 142 651 148Q651 153 653 161Q655 168 658 173Q660 179 668 187Q675 195 678 197Q682 199 692 203Q702 207 712 208Q722 209 731 207Q739 205 745 202Q750 199 756 195L763 190L762 196Q762 201 763 203Q765 204 783 204Q802 204 804 202Q807 200 819 134Q832 68 832 61Q833 54 837 32Q842 11 842 8Q842 5 839 3Q837 0 817 0Z M104 7Q56 7 54 7Q52 8 49 12Q46 15 23 121Q0 226 0 229Q0 232 2 233Q3 235 5 235Q8 235 27 230Q46 225 49 223Q52 222 55 220Q57 217 58 214Q59 211 62 195Q65 178 68 167L71 155L102 155Q133 155 141 153Q150 152 156 149Q163 147 168 144Q173 141 178 138Q184 135 190 128Q197 121 200 116Q204 111 207 105Q210 99 212 93Q214 86 215 74Q216 62 214 54Q212 45 207 37Q202 29 200 26Q197 24 192 20Q186 16 179 13Q173 10 162 8Q152 7 104 7Z M85 79L91 50L112 50Q133 50 139 51Q144 51 148 53Q151 54 155 58Q158 61 160 66Q162 71 162 77Q162 82 160 87Q158 92 153 97Q149 101 146 103Q144 104 138 107Q131 109 105 109L79 110L79 109Q79 107 85 79Z M934 52Q924 51 917 52Q910 53 900 56Q891 58 885 61Q879 64 874 67Q868 71 862 76Q855 82 850 88Q845 94 841 103Q836 111 835 115Q833 120 832 128Q830 136 830 142Q830 149 831 155Q832 160 835 168Q838 175 842 179Q845 184 851 189Q858 195 869 200Q880 205 892 207Q905 209 913 209Q921 209 928 207Q935 206 941 204Q948 202 953 200Q959 197 966 192Q974 187 977 183Q981 180 981 178Q980 175 966 167Q952 158 950 159Q948 159 941 163Q934 168 930 169Q926 170 917 170Q908 171 904 170Q899 168 895 167Q891 165 888 161Q885 158 883 155Q881 151 880 148L880 145L935 145Q991 145 992 144Q994 143 996 141Q997 138 999 131Q1000 124 1000 116Q1000 109 998 101Q997 93 992 85Q987 77 982 72Q978 67 970 63Q962 58 953 56Q944 53 934 52Z M296 52Q284 52 270 55Q256 57 247 61Q239 64 234 66Q229 69 227 71Q226 72 226 76Q226 79 228 85Q230 91 232 95Q234 99 235 100Q237 101 239 101Q241 101 247 99Q253 96 261 94Q270 91 279 91Q289 91 293 91Q296 92 300 94Q303 95 306 98Q308 101 309 104Q310 106 309 111Q309 115 307 115Q306 116 296 114Q286 113 276 113Q265 113 258 114Q251 114 240 118Q229 121 224 123Q220 125 215 128Q211 131 207 136Q202 141 199 147Q196 153 195 159Q193 165 193 169Q193 173 194 178Q195 183 198 187Q200 191 204 195Q208 199 212 202Q216 204 220 205Q224 207 231 208Q237 209 249 209Q260 209 268 206Q277 204 281 202Q286 199 291 195Q296 192 297 192L297 192L297 197Q296 202 298 203Q300 205 318 204Q336 204 339 202Q341 200 350 154Q360 108 360 102Q360 96 359 90Q357 85 354 79Q350 72 347 69Q344 66 339 63Q334 60 327 57Q321 55 315 54Q309 53 296 52Z M493 53Q487 52 480 53Q474 54 467 56Q460 58 455 61Q449 64 443 70L437 75L437 74Q437 72 438 67Q440 62 440 61Q440 59 439 58Q438 57 418 57Q397 57 394 58Q391 60 375 127Q360 194 360 197Q360 200 361 201Q362 202 384 202Q405 202 407 201Q410 199 417 169Q424 140 426 132Q429 124 432 119Q435 114 440 110Q444 105 451 101Q457 98 463 96Q469 94 478 95Q488 95 489 94Q491 93 498 77Q506 61 506 59Q506 58 503 56Q500 54 493 53Z M579 52Q567 52 555 55Q542 57 535 60Q527 63 522 66Q517 68 516 70Q514 72 514 74Q514 77 517 86Q521 94 523 97Q526 101 527 101Q528 101 535 98Q541 94 551 92Q560 90 568 90Q577 90 580 91Q584 91 587 93Q590 94 592 97Q595 100 596 103Q596 106 596 109Q596 113 595 114Q594 114 593 114Q591 114 584 113Q578 112 567 112Q556 111 545 113Q534 114 529 115Q523 117 516 120Q509 123 505 126Q501 128 497 132Q493 136 491 140Q488 143 486 149Q484 154 483 158Q482 162 483 169Q483 177 485 181Q487 186 489 189Q491 191 496 195Q500 199 505 202Q510 204 517 206Q525 208 533 208Q540 208 545 207Q551 206 557 204Q564 202 570 199Q576 195 579 193Q583 190 583 190L584 190L584 195Q583 200 584 201Q585 202 586 203Q588 203 605 203Q623 202 625 200Q628 197 636 154Q645 110 645 101Q645 92 644 88Q643 83 640 78Q636 72 633 69Q629 65 624 62Q619 59 613 57Q608 55 599 54Q591 52 579 52Z M914 90Q920 89 926 89Q931 89 935 90Q938 91 941 93Q944 95 948 100Q952 104 953 107Q954 109 954 112L955 115L919 115L884 115L886 111Q889 106 893 102Q897 98 902 94Q907 91 914 90Z M733 93Q739 92 742 92Q744 91 750 93Q756 94 761 99Q766 103 768 109Q771 114 771 122Q771 130 769 134Q768 138 766 142Q764 146 758 152Q752 158 745 162Q738 165 730 165Q722 165 717 163Q712 161 708 156Q704 152 702 146Q700 141 701 134Q701 127 704 120Q707 112 713 106Q718 100 722 97Q727 94 733 93Z M554 141Q559 140 566 140Q574 140 581 141L589 142L588 147Q588 151 586 155Q584 159 580 163Q575 167 569 170Q562 172 554 173Q546 173 542 172Q537 170 535 166Q532 163 532 160Q532 157 533 153Q535 150 539 147Q544 144 547 143Q550 141 554 141Z M262 144Q267 143 278 142Q289 142 295 143Q301 144 302 144Q303 145 300 152Q298 160 294 164Q290 168 283 171Q275 175 268 175Q260 176 254 175Q249 173 247 171Q244 168 243 164Q242 160 244 157Q245 154 248 151Q251 148 254 146Q258 145 262 144Z" fill="currentColor" fill-rule="evenodd"/>`+
-    `<path d="M455 211Q418 211 382 214Q347 216 315 221Q282 226 256 232Q231 239 214 244Q198 249 195 251Q191 253 191 253L191 254L212 251Q233 248 269 244Q306 241 339 239Q372 238 399 238Q427 238 475 241Q524 243 603 251Q682 259 697 259Q711 260 742 260Q773 260 797 258Q821 256 838 252Q856 248 869 243Q881 239 893 232L906 225L891 228Q876 231 860 233Q845 235 833 236Q821 236 804 236Q786 236 748 234Q710 231 666 226Q622 221 585 217Q547 214 519 212Q491 211 455 211Z" fill="var(--swoosh,#3BD44A)" fill-rule="evenodd"/>`+
-  `</svg>`;
-}
-
 function logoSVG(size){
-  /* Parade: three shopfronts under their awnings. The row is the point \u2014
-     a parade is never one shop \u2014 and three scalloped caps still read as
-     three at icon size, where a single awning would say nothing. */
-  return `<svg viewBox="0 0 100 100" width="${size}" height="${size}" fill="none" aria-hidden="true">
-    <rect x="2" y="2" width="96" height="96" rx="25" fill="currentColor" opacity=".14"/>
-    <g fill="currentColor">
-      <path d="M12 26 H38 L35.5 45 q-5.75 6 -11.5 0 q-5.75 6 -11.5 0 Z"/>
-      <path d="M37 26 H63 L60.5 45 q-5.75 6 -11.5 0 q-5.75 6 -11.5 0 Z" opacity=".52"/>
-      <path d="M62 26 H88 L85.5 45 q-5.75 6 -11.5 0 q-5.75 6 -11.5 0 Z"/>
+  const id="se"+(++logoN);
+  const big = size >= 36;
+  if(big) return `<svg viewBox="0 0 100 100" width="${size}" height="${size}" fill="none" aria-hidden="true">
+    <defs>
+      <mask id="st${id}"><rect width="100" height="100" fill="#fff"/>
+        <path d="M69 20 L65 48 M53 20 L49 48 M37 20 L33 48" stroke="#000" stroke-width="7"/></mask>
+      <mask id="se${id}"><rect width="100" height="100" fill="#fff"/>
+        <text x="50" y="80" text-anchor="middle" font-family="Instrument Sans, system-ui, sans-serif"
+              font-size="23" font-weight="700" fill="#000">SE</text></mask>
+    </defs>
+    <rect x="11" y="15" width="78" height="7.5" rx="3.75" fill="currentColor"/>
+    <g mask="url(#st${id})">
+      <path d="M14 23 H86 L81 42 q-8 7 -16 0 q-8 7 -16 0 q-8 7 -16 0 q-8 7 -16 0 Z" fill="currentColor"/>
     </g>
-    <path d="M14 51 H86 V88 H14 Z" fill="currentColor" opacity=".3"/>
-    <path d="M42 64 H58 V88 H42 Z" fill="currentColor"/>
+    <g mask="url(#se${id})">
+      <rect x="23" y="55" width="54" height="32" rx="7" stroke="currentColor" stroke-width="6.5" fill="none"/>
+    </g>
+    <text x="50" y="80" text-anchor="middle" font-family="Instrument Sans, system-ui, sans-serif"
+          font-size="23" font-weight="700" fill="currentColor">SE</text>
+  </svg>`;
+  /* small sizes: the window frame would close up, so the SE stands on its own */
+  return `<svg viewBox="0 0 100 100" width="${size}" height="${size}" fill="none" aria-hidden="true">
+    <defs><mask id="st${id}"><rect width="100" height="100" fill="#fff"/>
+      <path d="M70 16 L66 50 M50 16 L46 50 M30 16 L26 50" stroke="#000" stroke-width="8"/></mask></defs>
+    <rect x="7" y="12" width="86" height="9" rx="4.5" fill="currentColor"/>
+    <g mask="url(#st${id})">
+      <path d="M10 21 H90 L84 45 q-9 8 -18.5 0 q-9 8 -18.5 0 q-9 8 -18.5 0 Z" fill="currentColor"/>
+    </g>
+    <text x="50" y="92" text-anchor="middle" font-family="Instrument Sans, system-ui, sans-serif"
+          font-size="38" font-weight="700" fill="currentColor">SE</text>
   </svg>`;
 }
 
-const haveAddress = ()=> !!STORE.address.trim();
-const mapsLink = ()=> STORE.maps.trim()
-  || `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(STORE.name+", "+STORE.address)}`;
-const callNumber = ()=> (STORE.phone||"").replace(/[^\d+]/g,"");
-const textNumber = ()=> (STORE.sms && STORE.sms!==SMS_PLACEHOLDER ? STORE.sms : callNumber()).replace(/[^\d+]/g,"");
+const haveAddress = ()=> !!SHOP_ADDRESS.trim();
+const mapsLink = ()=> SHOP_MAPS.trim()
+  || `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(SHOP_NAME+", "+SHOP_ADDRESS)}`;
+const callNumber = ()=> (SHOP_PHONE||"").replace(/[^\d+]/g,"");
+const textNumber = ()=> (SHOP_SMS && SHOP_SMS!==SMS_PLACEHOLDER ? SHOP_SMS : callNumber()).replace(/[^\d+]/g,"");
 
 const $  = (s,r=document)=>r.querySelector(s);
 const el = (t,c,h)=>{const n=document.createElement(t); if(c)n.className=c; if(h!=null)n.innerHTML=h; return n;};
@@ -2727,7 +2398,7 @@ function accountSignOut(){
 async function pullAccount(){
   const t=await token(); if(!t) return;
   try{
-    const r=await fetch(`${ROOT()}/customers/${S.auth.uid}`,{headers:{Authorization:"Bearer "+t}});
+    const r=await fetch(`${FS()}/customers/${S.auth.uid}`,{headers:{Authorization:"Bearer "+t}});
     if(!r.ok) return;
     const doc=fsDoc(await r.json())||{};
     /* copies written before orders were kept per account could hold
@@ -2762,7 +2433,7 @@ function pushAccount(){
   pushT=setTimeout(async ()=>{
     const t=await token(); if(!t) return;
     try{
-      await fetch(`${ROOT()}/customers/${S.auth.uid}?key=${CLOUD.apiKey}`,{
+      await fetch(`${FS()}/customers/${S.auth.uid}?key=${CLOUD.apiKey}`,{
         method:"PATCH", headers:{"Content-Type":"application/json",Authorization:"Bearer "+t},
         body:JSON.stringify({fields:fsFields({
           v:2,
@@ -2774,7 +2445,8 @@ function pushAccount(){
             when:o.when||"",total:o.total||0,at:o.at||Date.now(),state:o.state||"new",
             pin:o.pin||"",
             mode:o.mode||"collect", address:o.address||"", postcode:o.postcode||"", fee:Number(o.fee)||0,
-            items:(o.items||[]).map(i=>({id:i.id,name:i.name,unit:i.unit||"",qty:i.qty,price:i.price,
+            items:(o.items||[]).map(i=>({id:i.id,name:i.name,unit:i.unit||"",qty:i.qty,
+              price:i.price, wasPrice:i.wasPrice??null,
               offerQty:Number(i.offerQty)||null, offerPrice:Number(i.offerPrice)||null,
               age18:!!i.age18}))}))
         })})});
@@ -2893,7 +2565,7 @@ async function cancelMyOrder(o){
   if(cloudOn() && o.docId){
     try{
       const t=await token();
-      const r=await fetch(`${baseFor(o)}/orders/${encodeURIComponent(o.docId)}?key=${CLOUD.apiKey}`+
+      const r=await fetch(`${FS()}/orders/${encodeURIComponent(o.docId)}?key=${CLOUD.apiKey}`+
                           `&updateMask.fieldPaths=status&updateMask.fieldPaths=cancelledAt`,{
         method:"PATCH",
         headers:Object.assign({"Content-Type":"application/json"}, t?{Authorization:"Bearer "+t}:{}),
@@ -2906,7 +2578,7 @@ async function cancelMyOrder(o){
   updateMyOrder(o.code,{state:"cancelled", cancelledAt:Date.now()});
   addNote({code:o.code, title:`Order ${o.code} cancelled`,
            body: told ? "The shop has been told."
-                      : "Ring the shop on "+STORE.phone+" to make sure they have seen it."});
+                      : "Ring the shop on "+SHOP_PHONE+" to make sure they have seen it."});
   render();
   toast(told ? "Order cancelled \u2014 the shop has been told"
              : "Cancelled here \u2014 please ring the shop to confirm");
@@ -2918,7 +2590,7 @@ const S={screen:"shop", q:"", cat:"all", basket:new Map(),
          mode:"collect", address:"", postcode:"", dnote:"", modeChosen:false,
          products:CATALOGUE, sending:false, sentOnline:false, orders:[], ordersTab:"current", menu:null, sent:null,
          notes:[], notesOpen:false, auth:null, authBusy:false, authMode:"in",
-         subs:loadSubs(), theme:loadTheme(), stores:null};
+         subs:loadSubs(), theme:loadTheme()};
 S.auth=getAuth();
 S.mode=loadMode(); S.modeChosen=false;
 loadBasket();
@@ -2956,11 +2628,10 @@ const unitPrice=(i)=> dropLive(i) ? Number(i.dropPrice)
 const dropPct=(i)=> dropLive(i)
   ? Math.round((1 - Number(i.dropPrice)/Number(i.price))*100) : 0;
 /* the price, with the old one struck through when it has been dropped */
-function priceHTML(i, cls){
-  const c=cls?` class="${cls}"`:"";
+function priceHTML(i){
   return dropLive(i)
-    ? `<b${c}><s class="wasp">${money(i.price)}</s> ${money(unitPrice(i))}</b>`
-    : `<b${c}>${money(unitPrice(i))}</b>`;
+    ? `<b><s class="wasp">${money(i.price)}</s> ${money(unitPrice(i))}</b>`
+    : `<b>${money(unitPrice(i))}</b>`;
 }
 
 function lineTotal(i){
@@ -3047,7 +2718,7 @@ function statusToast({title, body, code, kind}){
 
 /* the message the shop receives */
 function orderText(){
-  const L=[(STORE.name||APP_NAME).toUpperCase()+" ORDER "+S.code,
+  const L=["SMART EXPRESS ORDER "+S.code,
            "Name: "+S.name,
            S.phone?("Phone: "+S.phone):"",
            wantsDeliv()?("DELIVERY TO: "+[S.address,S.postcode].filter(Boolean).join(", ")):"",
@@ -3070,7 +2741,7 @@ function orderText(){
 }
 function sendByText(){
   const body=encodeURIComponent(orderText());
-  location.href = `sms:${STORE.sms}?&body=${body}`;
+  location.href = `sms:${SHOP_SMS}?&body=${body}`;
 }
 async function copyOrder(){
   const txt=orderText();
@@ -3086,7 +2757,6 @@ async function copyOrder(){
 /* ---------- render ---------- */
 function render(){
   const app=$("#app"); app.innerHTML="";
-  if(S.screen==="stores")    app.appendChild(viewStores());
   if(S.screen==="shop")      app.appendChild(viewShop());
   if(S.screen==="verify")    app.appendChild(viewVerify());
   if(S.screen==="account")   app.appendChild(viewAccount());
@@ -3099,7 +2769,7 @@ function render(){
   drawTabs();
   const bar=$("#bar");
   const show = S.screen!=="sent" && S.screen!=="orders" && S.screen!=="account"
-            && S.screen!=="verify" && S.screen!=="chat" && S.screen!=="stores"
+            && S.screen!=="verify" && S.screen!=="chat"
             && S.screen!=="addresses" && count()>0;
   bar.hidden=!show;
   bar.classList.toggle("above", show && tabsUp());
@@ -3117,18 +2787,16 @@ function render(){
    only offer a way out of them halfway through. */
 const TAB_OFF=["checkout","verify","sent","chat"];
 const tabsUp = ()=> !TAB_OFF.includes(S.screen);
-const TABS=[["shop","Shops","store"],["orders","Orders","receipt"],["account","Account","user"]];
+const TABS=[["shop","Shop","store"],["orders","Orders","receipt"],["account","Account","user"]];
 function drawTabs(){
   const nav=$("#tabbar"); if(!nav) return;
   nav.classList.toggle("on", tabsUp());
   document.body.classList.toggle("hastabs", tabsUp());
   if(!tabsUp()) return;
-  const here = S.screen==="addresses" ? "account"
-             : S.screen==="stores" ? "shop" : S.screen;
+  const here = S.screen==="addresses" ? "account" : S.screen;
   const live = S.orders.filter(ACTIVE).length;
   [...nav.children].forEach((btn,i)=>{
-    const [key,label0,icon]=TABS[i];
-    const label = key==="shop" ? (inStore()?"Shop":"Shops") : label0;
+    const [key,label,icon]=TABS[i];
     btn.classList.toggle("here", here===key);
     btn.setAttribute("aria-current", here===key ? "page" : "false");
     const box=btn.querySelector(".tb-i");
@@ -3136,9 +2804,7 @@ function drawTabs(){
       (key==="orders" && live ? `<i class="tb-dot">${live}</i>` : "");
     btn.onclick=()=>{
       if(key==="account" && !signedIn()){ S.authMode="in"; S.authNext=""; }
-      S.screen = (key==="shop" && !inStore()) ? "stores" : key;
-      if(S.screen==="stores" && !S.stores) findStores();
-      S.menu=null; scrollTo({top:0}); render();
+      S.screen=key; S.menu=null; scrollTo({top:0}); render();
     };
   });
 }
@@ -3363,191 +3029,6 @@ function shelfPaint(ph, item){
   ph.appendChild(g);
 }
 
-/* Where Parade starts: every shop on it. A customer picks one and
-   everything after that \u2014 shelves, basket, orders, messages \u2014
-   belongs to that shop alone. */
-function viewStores(){
-  const f=document.createDocumentFragment();
-  const F=S.filt||(S.filt={mode:"deliver",kind:"",open:false,free:false,
-                           sort:"near",q:""});
-  const pc=S.pc;
-
-  const top=el("div","top");
-  const brow=el("div","brow slim");
-  const bmark=el("div","bmark"); bmark.innerHTML=logoSVG(26);
-  const bw=el("div","bword"); bw.innerHTML=wordSVG(19);
-  brow.append(bmark, bw, el("div","bspace"), themeBtn(), cornerBar());
-  top.appendChild(brow);
-
-  /* The one question that decides everything below it. */
-  top.appendChild(el("h1","sl-h", pc ? "Shops near you" : "Where are we delivering?"));
-  if(!pc) top.appendChild(el("p","sl-s",
-    "Pop your postcode in and we'll show the shops that reach you."));
-
-  const pcrow=el("form","pcrow");
-  const pin=el("span","pc-pin"); pin.innerHTML=ic("pin",17); pcrow.appendChild(pin);
-  const pci=el("input","pc-in");
-  pci.type="text"; pci.placeholder="e.g. RM8 2NT";
-  pci.value = S.pcDraft!=null ? S.pcDraft : (pc ? pc.pc : "");
-  pci.setAttribute("autocomplete","postal-code");
-  pci.setAttribute("aria-label","Your postcode");
-  pci.oninput=()=>{ S.pcDraft=pci.value; S.pcErr=""; };
-  pci.onfocus=()=>{ if(S.pcDraft==null) S.pcDraft=pci.value; };
-  pcrow.appendChild(pci);
-  const pcgo=el("button","pc-go", S.pcBusy ? "…" : (pc?"Change":"Find shops"));
-  pcgo.type="submit"; pcgo.disabled=S.pcBusy;
-  pcrow.appendChild(pcgo);
-  pcrow.onsubmit=async (e)=>{
-    e.preventDefault();
-    const raw=(S.pcDraft||"").trim();
-    if(!raw) return;
-    S.pcBusy=true; S.pcErr=""; render();
-    const r=await pcLookup(raw);
-    S.pcBusy=false;
-    if(!r.ok){ S.pcErr=r.why; render(); return; }
-    S.pc={pc:r.pc, town:r.town, lat:r.lat, lng:r.lng};
-    savePC(S.pc); S.pcDraft=null;
-    if(S.stores) measure(S.stores, S.pc);
-    render();
-  };
-  top.appendChild(pcrow);
-  if(S.pcErr) top.appendChild(el("p","pc-err",esc(S.pcErr)));
-  if(pc){
-    const line=el("p","pc-at");
-    line.appendChild(el("span",null, pc.town
-      ? `Shops that deliver to ${pc.town}`
-      : "Shops that deliver to you"));
-    const clr=el("button","pc-clr","Show all");
-    clr.onclick=()=>{ S.pc=null; S.pcDraft=null; savePC(null);
-                      if(S.stores) measure(S.stores,null); render(); };
-    line.appendChild(clr);
-    top.appendChild(line);
-  }
-  f.appendChild(top);
-
-  if(!S.stores){ f.appendChild(el("p","ro","Finding shops…")); return f; }
-
-  /* delivery or collection, before anything else is filtered */
-  const seg=el("div","sl-seg");
-  [["deliver","Delivery","van"],["collect","Collection","bag"]].forEach(([v,nm,icn])=>{
-    const b=el("button","sgb"+(F.mode===v?" on":""));
-    b.innerHTML=`${ic(icn,17)}<span>${esc(nm)}</span>`;
-    b.setAttribute("aria-pressed",F.mode===v?"true":"false");
-    b.onclick=()=>{ F.mode=v; render(); };
-    seg.appendChild(b);
-  });
-  f.appendChild(seg);
-
-  /* what kind of shop */
-  const used=new Set();
-  S.stores.forEach(st=>(st.kinds||[]).forEach(k=>used.add(k)));
-  if(used.size){
-    const chips=el("div","sl-kinds");
-    const all=el("button","kch"+(F.kind?"":" on"),"All");
-    all.onclick=()=>{ F.kind=""; render(); };
-    chips.appendChild(all);
-    KINDS.filter(([k])=>used.has(k)).forEach(([k,nm])=>{
-      const b=el("button","kch"+(F.kind===k?" on":""),esc(nm));
-      b.onclick=()=>{ F.kind = F.kind===k ? "" : k; render(); };
-      chips.appendChild(b);
-    });
-    f.appendChild(chips);
-  }
-
-  /* the narrow switches, and how the list is ordered */
-  const tools=el("div","sl-tools");
-  const tog=(on,label,fn)=>{
-    const b=el("button","tgb"+(on?" on":""),esc(label));
-    b.setAttribute("aria-pressed",on?"true":"false");
-    b.onclick=fn; tools.appendChild(b);
-  };
-  tog(F.open,"Open now",()=>{ F.open=!F.open; render(); });
-  if(F.mode==="deliver") tog(F.free,"Free delivery",()=>{ F.free=!F.free; render(); });
-  const sortb=el("button","tgb sortb");
-  sortb.innerHTML=`${esc((SORTS.find(x=>x[0]===F.sort)||SORTS[0])[1])} ${ic("chev",13)}`;
-  sortb.onclick=()=>{ const ks=SORTS.map(x=>x[0]);
-                      F.sort=ks[(ks.indexOf(F.sort)+1)%ks.length]; render(); };
-  tools.appendChild(sortb);
-  f.appendChild(tools);
-
-  /* search, across names and shop types */
-  const sr=el("div","sl-srch");
-  sr.innerHTML=ic("search",16);
-  const si=el("input"); si.type="search"; si.placeholder="Search shops";
-  si.value=F.q; si.setAttribute("aria-label","Search shops");
-  si.oninput=()=>{ F.q=si.value; paintList(); };
-  sr.appendChild(si);
-  f.appendChild(sr);
-
-  const count=el("p","sl-count");
-  const list=el("div","sl-list");
-  f.appendChild(count); f.appendChild(list);
-
-  function paintList(){
-    const shown=sortStores(filterStores(S.stores,F), F.sort);
-    count.textContent = shown.length
-      ? `${shown.length} shop${shown.length>1?"s":""}`+(pc?` near ${pc.pc}`:"")
-      : "";
-    list.textContent="";
-    if(!shown.length){
-      const none=el("div","sl-none");
-      none.appendChild(el("p","ro", pc
-        ? "No shops reach that postcode yet."
-        : "Nothing matches those filters."));
-      if(F.kind||F.open||F.free||F.q){
-        const r=el("button","btn ghost sm","Clear filters");
-        r.onclick=()=>{ F.kind="";F.open=false;F.free=false;F.q="";render(); };
-        none.appendChild(r);
-      }
-      list.appendChild(none);
-      return;
-    }
-    shown.forEach((st,ix)=>storeCard(list, st, ix));
-  }
-  paintList();
-  return f;
-}
-
-/* One shop, as a card: the picture strip, then the handful of facts the
-   choice actually turns on. */
-function storeCard(list, st, ix){
-  const a=aislePack()[ix % AISLE.length];
-  const known=("open" in st);
-  const open=known ? faceOpen(st) : null;
-  const card=el("button","scard"+(open===false?" sc-shut":""));
-
-  const art=el("span","sc-art");
-  art.style.background=`linear-gradient(135deg, ${a.tint}, ${a.wash})`;
-  art.innerHTML=`<em style="color:${a.ink}">${esc((st.name||"?").slice(0,1).toUpperCase())}</em>`;
-  if(open!==null) art.appendChild(el("i","sc-pill"+(open?" on":""), open?"Open":"Closed"));
-  if(st.miles!=null) art.appendChild(el("i","sc-far",milesWord(st.miles)));
-  card.appendChild(art);
-
-  const body=el("span","sc-b");
-  const row=el("span","sc-top");
-  row.appendChild(el("span","sc-n",esc(st.name)));
-  body.appendChild(row);
-  if(st.kinds&&st.kinds.length)
-    body.appendChild(el("span","sc-a",esc(st.kinds.map(kindName).join(" · "))));
-  else if(st.address) body.appendChild(el("span","sc-a",esc(st.address)));
-
-  if(known){
-    const facts=el("span","sc-f");
-    if(st.deliver){
-      facts.appendChild(el("span","sc-t",`${ic("van",13)}${st.mins?esc(st.mins):"Delivery"}`));
-      facts.appendChild(el("span","sc-t",
-        st.from ? `${money(st.from)} delivery` : "Free delivery"));
-      if(st.min>0) facts.appendChild(el("span","sc-t",`${money(st.min)} min`));
-    }
-    if(st.collect) facts.appendChild(el("span","sc-t",`${ic("bag",13)}Collection`));
-    if(!st.deliver && !st.collect) facts.appendChild(el("span","sc-t","Not taking orders"));
-    body.appendChild(facts);
-  }
-  card.appendChild(body);
-  card.onclick=()=>enterStore(st);
-  list.appendChild(card);
-}
-
 function viewShop(){
   const f=document.createDocumentFragment();
   /* One band at the top: who they are, what the shop is, whether it's open.
@@ -3557,12 +3038,8 @@ function viewShop(){
 
   const brow=el("div","brow slim");
   const bmark=el("div","bmark"); bmark.innerHTML=logoSVG(26);
-  const back=el("button","bswap");
-  back.innerHTML=`<span>${wordSVG(15)}</span>`+
-                 `<em>${esc(STORE.name)}</em>`;
-  back.setAttribute("aria-label","Choose a different shop");
-  back.onclick=leaveStore;
-  brow.append(bmark, back, el("div","bspace"), themeBtn(), cornerBar());
+  brow.append(bmark, el("div","bword",esc(SHOP_NAME.toUpperCase())),
+              el("div","bspace"), themeBtn(), cornerBar());
   top.appendChild(brow);
 
   const dOn=deliverOn();
@@ -3574,14 +3051,13 @@ function viewShop(){
   hero.appendChild(el("div","hero-art",
     `<span class="ha-stripe"></span>`+
     `<span class="ha-1"></span><span class="ha-2"></span>`+
-    `<span class="ha-mark sq">${esc((STORE.name||"?").slice(0,1).toUpperCase())}</span>`+
+    `<span class="ha-mark">${logoSVG(40)}</span>`+
     `<span class="ha-pill ${open?"on":(ahead?"ahead":"off")}">`+
       `${open ? (cOn&&dOn?"Open now":(cOn?"Collection only":"Delivery only"))
              : (ahead ? "Order for "+esc((preFor()||{}).label||"opening") : "Closed")}</span>`));
   const hb=el("div","hero-b");
-  hb.appendChild(el("h1","hero-n",esc(STORE.name)));
-  hb.appendChild(el("p","hero-s", STORE.address ? esc(STORE.address)
-                                                 : "Order ahead, pick up or get it brought round"));
+  hb.appendChild(el("h1","hero-n",esc(SHOP_NAME)));
+  hb.appendChild(el("p","hero-s","Your corner shop, brought round"));
   const facts=el("div","hero-f");
   const fact=(big,small)=>{ const d=el("div","hf");
     d.innerHTML=`<b>${big}</b><span>${esc(small)}</span>`; return d; };
@@ -3601,9 +3077,9 @@ function viewShop(){
         return el("div","statline off"+(p?" pre":""),
           `<span class="d"></span><b>${shut?"Not taking orders":"Closed"}</b>`+
           `<i>${shut ? "collection and delivery are both off right now \u00b7 ring "+
-                       esc(STORE.phone||"the shop")
+                       esc(SHOP_PHONE||"the shop")
                      : (p ? `order now for ${esc(p.label)}`
-                          : (n?`opens ${esc(n.label)} \u00b7 ring ${esc(STORE.phone||"the shop")}`
+                          : (n?`opens ${esc(n.label)} \u00b7 ring ${esc(SHOP_PHONE||"the shop")}`
                               :"have a look around"))}</i>`); })());
   f.appendChild(top);
 
@@ -3620,7 +3096,7 @@ function viewShop(){
     const shut=el("div","shut");
     shut.innerHTML=`<b>Sorry \u2014 we can't take orders right now</b>`+
       `<span>Collection and delivery are both off today. `+
-      `Please pop into the shop instead \u2014 ${esc(STORE.address)}.</span>`;
+      `Please pop into the shop instead \u2014 ${esc(SHOP_ADDRESS)}.</span>`;
     const row=el("div","shut-b");
     if(haveAddress()){
       const d=el("a","shut-go",ic("pin",16)+" Directions");
@@ -3822,7 +3298,7 @@ function viewAccount(){
     /* the card already says which way in they're taking, so the bar
        carries the shop instead of saying it twice */
     const brand=el("div","au-brand");
-    brand.innerHTML=`<span class="au-bm">${logoSVG(22)}</span><b>${esc(STORE.name)}</b>`;
+    brand.innerHTML=`<span class="au-bm">${logoSVG(22)}</span><b>${esc(SHOP_NAME)}</b>`;
     head.append(b, brand);
   }
   f.appendChild(head);
@@ -4262,7 +3738,7 @@ function viewChat(){
   msgs.forEach(m=>{
     const b=el("div","ch-m "+(m.from==="customer"?"mine":"theirs"));
     b.innerHTML=`<div class="ch-t">${esc(m.text||"")}</div>`+
-      `<div class="ch-when">${m.from==="customer"?"":esc(STORE.name)+" \u00b7 "}`+
+      `<div class="ch-when">${m.from==="customer"?"":esc(SHOP_NAME)+" \u00b7 "}`+
       `${new Date(m.at||Date.now()).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})}</div>`;
     list.appendChild(b);
   });
@@ -4281,7 +3757,7 @@ function viewChat(){
   row.append(inp,send); f.appendChild(row);
 
   f.appendChild(el("p","note","Replies show up here and as a notification. "+
-    `If it's urgent, ring the shop on ${esc(STORE.phone||"")}.`));
+    `If it's urgent, ring the shop on ${esc(SHOP_PHONE||"")}.`));
   return f;
 }
 
@@ -4364,9 +3840,6 @@ function orderCard(o){
     `<span class="oc-code">${esc(o.code)}</span>`+
     `${dv?'<span class="oc-state deliv">\u2192 delivery</span>':""}`+
     `<span class="oc-state ${esc(o.state||"new")}">${esc(stateWord(o.state,o))}</span>`));
-  const shopName=(o.store&&o.store.name)||"";
-  const manyShops=new Set((S.orders||[]).map(x=>(x.store&&x.store.id)||"")).size>1;
-  if(shopName && manyShops) c.appendChild(el("div","oc-shop",esc(shopName)));
   c.appendChild(el("div","oc-when", when + (o.when?` \u00b7 asked for ${esc(o.when)}`:"")));
 
   /* The live tracker, on orders that are still running. History keeps the
@@ -4416,7 +3889,7 @@ function orderCard(o){
   if(o.lost && ACTIVE(o)) c.appendChild(el("p","oc-lost",
     `<b>The shop hasn't got this one.</b> It never reached them \u2014 `+
     `${o.sent==="text" ? "the text may not have gone through. " : ""}`+
-    `Ring ${esc(STORE.phone)} or put it through again.`));
+    `Ring ${esc(SHOP_PHONE)} or put it through again.`));
   if(ACTIVE(o) && cloudOn()){
     const un=chatUnread(o.code);
     const mb=el("button","oc-chat"+(un?" hot":""),
@@ -4468,7 +3941,7 @@ function orderCard(o){
     }else{
       if(ACTIVE(o) && !o.lost &&
          !confirm(`Remove order ${o.code} from your list?\n\nThis does not cancel it. `+
-                  `The shop still has it \u2014 ring ${STORE.phone} if you need it stopped.`)) return;
+                  `The shop still has it \u2014 ring ${SHOP_PHONE} if you need it stopped.`)) return;
       forgetMyOrder(o.code); render();
       toast(`Order ${o.code} removed from your list`);
     }
@@ -4528,7 +4001,7 @@ function findUsTop(){
   if(!haveAddress() && !callNumber()) return null;
   const w=el("div","topcontact");
   if(haveAddress()){
-    const a=el("a","tc-addr",esc(STORE.address));
+    const a=el("a","tc-addr",esc(SHOP_ADDRESS));
     a.href=mapsLink(); a.target="_blank"; a.rel="noopener";
     w.appendChild(a);
   }
@@ -4543,8 +4016,7 @@ function findUsTop(){
   }
   if(textNumber()){
     const live=S.orders?.filter(ACTIVE)[0];
-    const shop=STORE.name||"";
-    const body=encodeURIComponent(live ? `Hello, about my ${shop} order ${live.code}: ` : `Hello ${shop}, `);
+    const body=encodeURIComponent(live ? `Hello, about my Smart Express order ${live.code}: ` : "Hello Smart Express, ");
     const m=el("a","tc-btn",ic("chat",16)+" Message");
     m.href=`sms:${textNumber()}?&body=${body}`; row.appendChild(m);
   }
@@ -4562,7 +4034,7 @@ function findUs(compact){
   }
   if(!compact) wrap.appendChild(el("div","sect","<h2>FIND US</h2>"));
   if(haveAddress()){
-    wrap.appendChild(el("p","addr",esc(STORE.address)));
+    wrap.appendChild(el("p","addr",esc(SHOP_ADDRESS)));
   }
   const row=el("div","fbtns");
   if(haveAddress()){
@@ -4584,7 +4056,7 @@ function findUs(compact){
     row.appendChild(m);
   } else if(textNumber()){
     const m=el("a","fbtn",ic("chat",16)+" Message the shop");
-    m.href=`sms:${textNumber()}?&body=${encodeURIComponent("Hello "+(STORE.name||"")+", ")}`;
+    m.href=`sms:${textNumber()}?&body=${encodeURIComponent("Hello Smart Express, ")}`;
     row.appendChild(m);
   }
   wrap.appendChild(row);
@@ -4663,11 +4135,11 @@ function viewCheckout(){
 
   /* a code, if they have one */
   const vb=el("div","voubox");
-  const v=S.vou;
-  if(v && v.ok && !vouReason(v,total())){
+  const vv=S.vou;
+  if(vv && vv.ok && !vouReason(vv,total())){
     const on=el("div","vou-on");
-    on.innerHTML=`${ic("tick",15)}<b>${esc(v.code)}</b>`+
-                 `<span>${esc(vouWords(v))} \u2014 ${money(voucherOff())} off</span>`;
+    on.innerHTML=`<b>${esc(vv.code)}</b>`+
+                 `<span>${esc(vouWords(vv))} \u2014 ${money(voucherOff())} off</span>`;
     const x=el("button","vou-x","Remove");
     x.onclick=()=>{ S.vou=null; try{localStorage.removeItem(VOU_KEY);}catch(e){} render(); };
     on.appendChild(x);
@@ -4854,8 +4326,7 @@ function viewCheckout(){
           forAt: (preFor()||{}).at ? preFor().at.toISOString() : "",
           miles: wantsDeliv() ? (knownMiles()||null) : null,
           items:lines().map(i=>({id:i.id,name:i.name,unit:i.unit||"",qty:i.qty,
-                                 price:unitPrice(i),
-                                 wasPrice: dropLive(i) ? i.price : null,
+                                 price:unitPrice(i),wasPrice:dropLive(i)?i.price:null,
                                  offerQty:Number(i.offerQty)||null,
                                  offerPrice:Number(i.offerPrice)||null,
                                  age18:!!i.age18})),
@@ -4876,7 +4347,7 @@ function viewCheckout(){
                      fee: extras(), feeNote: feeNote(),
                      subs:S.subs||"leave", miles: wantsDeliv()?(knownMiles()||null):null,
                      preorder: !takingOrders(), forLabel: (preFor()||{}).label || "",
-                     store: stampStore(), times:{new:Date.now()}});
+                     times:{new:Date.now()}});
         const waitFor=(preFor()||{}).label||"";
         addNote({code:S.code,
                  title: waitFor ? `Order ${S.code} is in for ${waitFor}`
@@ -4913,7 +4384,7 @@ function viewCheckout(){
                  postcode: wantsDeliv()?String(S.postcode||"").trim():"",
                  fee: extras(), feeNote: feeNote(),
                  subs:S.subs||"leave", miles: wantsDeliv()?(knownMiles()||null):null,
-                 store: stampStore(), times:{new:Date.now()}});
+                 times:{new:Date.now()}});
     sendByText();
     S.sentOnline=false;
     setTimeout(()=>finishOrder(), 600);
@@ -4924,7 +4395,7 @@ function viewCheckout(){
       both
         ? `<b>Sorry \u2014 no collection or delivery today</b>`+
           `<span>Both are switched off at the moment, so there's no way to send this order. `+
-          `You're very welcome to come into the shop \u2014 we're at ${esc(STORE.address)}. `+
+          `You're very welcome to come into the shop \u2014 we're at ${esc(SHOP_ADDRESS)}. `+
           `Your basket stays here, and this page opens by itself the moment either comes back on.</span>`
         : (preFor()
           ? `<b>Closed now \u2014 order for ${esc(preFor().label)}</b>`+
@@ -5076,9 +4547,16 @@ function viewSent(){
   const sp=$("#splash");
   if(!sp) return;
   let seen=false;
-  try{ seen=sessionStorage.getItem("parade.splash")==="1"; }catch(e){}
+  try{ seen=sessionStorage.getItem("smartexpress.splash")==="1"; }catch(e){}
   if(seen || matchMedia("(prefers-reduced-motion: reduce)").matches){ sp.remove(); return; }
-  try{ sessionStorage.setItem("parade.splash","1"); }catch(e){}
+  try{ sessionStorage.setItem("smartexpress.splash","1"); }catch(e){}
+
+  const name=$("#spName");
+  [...SHOP_NAME.toUpperCase()].forEach((c,i)=>{
+    const s=el("span","ch", c===" " ? "&nbsp;" : esc(c));
+    s.style.animationDelay=(1.52+i*0.024)+"s";   /* once the sign is lit */
+    name.appendChild(s);
+  });
 
   let done=false;
   const finish=()=>{
@@ -5087,69 +4565,19 @@ function viewSent(){
     setTimeout(()=>sp.remove(), 520);
   };
   sp.addEventListener("click", finish);
-  /* mark at .1s, lettering wiped on by 1.4s, swoosh under it, line at 1.8s */
-  setTimeout(finish, 2500);
+  /* the sign holds at 1.5s, the name lands by 1.9s, then the shelves */
+  setTimeout(finish, 2250);
 })();
 
 applyTheme();   /* before the first paint, so nothing flashes white at night */
-
-const refresh=()=> { if(!inStore()) return Promise.resolve();
-  cloudLoadOpen().then(()=>render()).catch(()=>{});
-  return cloudLoadProducts().then(list=>{
-    if(list){ S.products=list; dropSoldOut(); render(); }
-  }).catch(()=>{}); };
-
-/* Walk into a shop: its shelves, its prices, its opening hours. The
-   basket belongs to whichever shop it was filled in, so changing shops
-   with one in hand asks first. */
-function enterStore(st){
-  if(STORE.id && st.id!==STORE.id && S.basket.size &&
-     !confirm(`Your basket is from ${STORE.name}.\n\nSwitching to `+
-              `${st.name} empties it. Carry on?`)) return;
-  if(st.id!==STORE.id){ S.basket=new Map(); saveBasket(); }
-  setStore(st);
-  S.products=[]; S.cat="all"; S.q=""; S.screen="shop"; S.menu=null;
-  scrollTo({top:0}); render();
-  refresh();
-}
-function leaveStore(){
-  setStore({});
-  S.screen="stores"; S.menu=null; scrollTo({top:0}); render();
-  findStores();
-}
-async function findStores(){
-  S.stores=null; render();
-  const list=await loadStores();
-  S.stores=measure(list, S.pc); render();        /* names first, so it is not blank */
-  const [faces]=await Promise.all([
-    Promise.all(list.map(storeFace)),
-    fillPoints(list),
-  ]);
-  faces.forEach((fc,i)=>{ fc.lat=list[i].lat; fc.lng=list[i].lng; });
-  S.stores=measure(faces, S.pc); render();       /* then what each one is offering */
-}
-
-(async ()=>{
-  let want=""; try{ want=localStorage.getItem("clickit.store")||""; }catch(e){}
-  S.pc=loadPC();
-  if(!cloudOn()){ setStore(EXAMPLE); S.screen="shop"; render(); return; }
-  const list=await loadStores();
-  S.stores=measure(list, S.pc);
-  const found = want ? list.find(x=>x.id===want) : null;
-  if(found){ setStore(found); S.screen="shop"; render(); refresh(); return; }
-  S.screen="stores"; render();
-  /* then fill each card in with what that shop is offering, and work out
-     how far away it is \u2014 both in the background, so the names show first */
-  const [faces]=await Promise.all([
-    Promise.all(list.map(storeFace)),
-    fillPoints(list),
-  ]);
-  faces.forEach((fc,i)=>{ fc.lat=list[i].lat; fc.lng=list[i].lng; });
-  S.stores=measure(faces, S.pc);
-  render();
-})();
+render();
 
 if(cloudOn()){
+  const refresh=()=> { cloudLoadOpen().then(()=>render()).catch(()=>{});
+    return cloudLoadProducts().then(list=>{
+      if(list){ S.products=list; dropSoldOut(); render(); }
+    }).catch(()=>{}); };
+  refresh();
   watchMine();
   if(signedIn()){
     pullAccount();

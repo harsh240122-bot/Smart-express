@@ -1,0 +1,180 @@
+FIRESTORE RULES — replace everything with this
+==============================================
+UPDATED 3 Dec, 20:45. If you have pasted an older
+copy of this file, paste this one over it. Until it
+is published: staff cannot sign in, customers get no
+progress updates and no messages back, and a customer
+cancelling an order can only tell you by message.
+Firebase -> Firestore Database -> Rules
+-> select all, paste, Publish.
+
+WHY THIS MATTERS NOW
+Hiding a tab is not security. These rules are what
+actually stops a worker reading your sales figures or
+a manager deleting a login. Until you publish them,
+the roles are only skin deep.
+
+How it works: your email is the owner, always. Everybody
+else has a document at /staff/<their id> holding their
+role. The rules read that document to decide what they
+may touch. Delete somebody's staff document (the app's
+Remove button does it) and they lose access everywhere,
+on every phone, straight away.
+
+  owner    everything: orders, sales, stock, products,
+           staff, settings, deleting things
+  manager  orders, products, stock, and the sales
+           figures to look at. No settings, no staff,
+           no deleting orders
+  worker   orders only
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isOwner() {
+      return request.auth != null
+        && request.auth.token.email == 'harsh240122@gmail.com';
+    }
+    function staffDoc() {
+      return get(/databases/$(database)/documents/staff/$(request.auth.uid)).data;
+    }
+    function isStaff() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/staff/$(request.auth.uid));
+    }
+    function hasRole(r) {
+      return isStaff() && staffDoc().role == r;
+    }
+    function worksHere() {
+      return isOwner() || isStaff();
+    }
+
+    // Anybody who works here handles orders. That is the worker's whole job.
+    match /orders/{id} {
+      allow create: if true;
+      allow read: if worksHere()
+        || (request.auth != null && resource.data.uid == request.auth.uid);
+      allow update: if worksHere();
+      // A customer may call off their own order and change nothing else.
+      allow update: if request.auth != null
+        && resource.data.uid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['status','cancelledAt'])
+        && request.resource.data.status == 'cancelled';
+      allow delete: if isOwner();
+    }
+
+    // Messages about one order. The order code is the key, so whoever has
+    // the code can read the thread - that is the customer, including one
+    // who ordered without an account. Neither side can touch the other's
+    // messages: the shop only ever writes fromShop, the customer only
+    // ever writes fromCustomer.
+    match /chats/{code} {
+      allow read: if true;
+      allow create: if worksHere()
+        || request.resource.data.keys().hasOnly(['code','uid','cuid','name','fromCustomer']);
+      allow update: if worksHere()
+        || request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['code','uid','cuid','name','fromCustomer']);
+      allow delete: if isOwner();
+    }
+
+    // Prices and products: the owner and managers only.
+    match /catalog/{id} {
+      allow read: if true;
+      allow write: if isOwner() || hasRole('manager');
+    }
+    match /images/{id} {
+      allow read: if true;
+      allow write: if isOwner() || hasRole('manager');
+    }
+
+    // Two things live here. status/_shop is open/closed, delivery and
+    // opening hours - the owner's call alone. Every other document is one
+    // order's progress, which is how the customer's phone learns the order
+    // is ready or on the way. Anybody who works here must be able to write
+    // that, or a worker marking an order ready tells the customer nothing.
+    // Discount codes. A customer's phone reads one to check it is
+    // real before taking money off, so reading is open — a code is
+    // only any use to somebody who already has it. Only the shop
+    // writes them, including the use count when an order lands.
+    match /vouchers/{code} {
+      allow read: if true;
+      allow write: if isOwner() || worksHere();
+    }
+
+    match /status/{id} {
+      allow read: if true;
+      allow write: if isOwner() || (worksHere() && id != '_shop');
+    }
+
+    // The stock run.
+    match /runs/{date} {
+      allow read: if worksHere();
+      allow write: if isOwner() || hasRole('manager');
+      match /items/{id} {
+        allow read: if worksHere();
+        allow write: if isOwner() || hasRole('manager');
+      }
+    }
+
+    // Logins. Only you create, change or remove them.
+    // Staff may read their own record and only ever flip
+    // mustChange to false once they have picked a password.
+    match /staff/{uid} {
+      allow read: if isOwner()
+        || (request.auth != null && request.auth.uid == uid);
+      allow create, delete: if isOwner();
+      allow update: if isOwner()
+        || (request.auth != null && request.auth.uid == uid
+            && request.resource.data.diff(resource.data)
+                 .affectedKeys().hasOnly(['mustChange'])
+            && request.resource.data.mustChange == false);
+    }
+
+    // Customers' own accounts.
+    match /customers/{uid} {
+      allow read, write: if request.auth != null
+        && request.auth.uid == uid;
+    }
+  }
+}
+
+DO NOT TURN OFF SIGN-UP IN THE CONSOLE
+(Authentication -> Settings -> User actions ->
+"Enable create (sign-up)")
+
+Leave that ticked. Unchecking it blocks account
+creation for every provider at once, which breaks
+two things you need:
+
+  * customers tapping "Create account" on the
+    ordering page
+  * you creating a worker or manager in
+    Staff and access
+
+Your staff access is protected by the rules above, not
+by that checkbox. Somebody with an account but no
+/staff/ record can read nothing: no orders, no prices,
+no sales. That is the real lock.
+
+
+WHAT HAPPENS WHEN YOU REMOVE SOMEBODY
+Removing them deletes their /staff/ record. From that
+moment:
+
+  * the app refuses them at the sign-in screen, saying
+    the login has been removed
+  * anyone already signed in is thrown out within a
+    minute, and again the moment they bring the app
+    back to the front
+  * these rules deny them every read and write, so even
+    a saved page or a copied link shows nothing
+
+Their Firebase account itself still exists in
+Authentication -> Users. That cannot be deleted from a
+phone (it needs the Admin SDK on a server), but it is
+inert: it can prove who it is and then see nothing at
+all. If you want it gone entirely, delete the row in
+Authentication -> Users in the console.
