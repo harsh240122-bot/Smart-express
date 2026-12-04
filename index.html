@@ -39,6 +39,7 @@
     --ease-out:cubic-bezier(.22,1,.36,1);
     --r:14px; --tap:48px;
     --safe-b:env(safe-area-inset-bottom,0px);
+    --bar:rgba(255,255,255,.94);
     --shadow:0 10px 26px -16px rgba(14,40,26,.28);
   }
 
@@ -90,6 +91,48 @@
     }
     .rise{animation:none}
   }
+
+  /* Night. The same shop with the lights down: the greens brighten
+     because they now sit on dark, and the neutrals keep their green
+     cast so it is the same brand either way. */
+  :root[data-theme="dark"]{
+    color-scheme:dark;
+    --bg:#101314;
+    --panel:#191E1F;
+    --card:#1C2223;
+    --text:#F3F6F4;
+    --text2:#B6BFB9;
+    --text3:#8E9A93;
+    --glass:rgba(255,255,255,.045);
+    --glass2:rgba(255,255,255,.085);
+    --edge:#2C3435;
+    --edge2:#434E4E;
+    --amber:#22C55E;
+    --amber2:#15803D;
+    --amber-dim:rgba(34,197,94,.16);
+    --accent:#4ADE80;
+    --mint:#34D47C;
+    --mint-dim:rgba(34,197,94,.16);
+    --coral:#F87171;
+    --coral-dim:rgba(248,113,113,.16);
+    --warn:#F59E0B;
+    --warn-dim:rgba(245,158,11,.16);
+    --bar:rgba(16,19,20,.92);
+    --shadow:0 18px 40px -22px rgba(0,0,0,.9);
+  }
+  :root[data-theme="dark"] .btn-amber{color:#06240F;
+    box-shadow:0 12px 28px -14px rgba(34,197,94,.8)}
+  /* the brand green brightens at night, so what sits on it must darken */
+  :root[data-theme="dark"] .cat[aria-pressed="true"],
+  :root[data-theme="dark"] .chips button[aria-pressed="true"],
+  :root[data-theme="dark"] .seg button[aria-pressed="true"]{color:#06240F}
+  :root[data-theme="dark"] .ag-go,
+  :root[data-theme="dark"] .tb-dot,
+  :root[data-theme="dark"] .uin{color:#06240F}
+  :root[data-theme="dark"] .ha-pill{background:#0E1413;color:#4ADE80}
+  :root[data-theme="dark"] .ha-pill.off{background:#0E1413;color:#FCA5A5}
+  :root[data-theme="dark"] .ha-pill.ahead{background:#2A2210;color:#F0C56A}
+  :root[data-theme="dark"] .hero-art{filter:saturate(.92) brightness(.86)}
 
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   [hidden]{display:none!important}
@@ -253,7 +296,7 @@
   .tabbar{
     position:fixed;left:0;right:0;bottom:0;z-index:45;display:none;
     padding:6px 8px calc(4px + var(--safe-b));
-    background:rgba(255,255,255,.94);
+    background:var(--bar);
     backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
     border-top:1px solid var(--edge);
   }
@@ -277,7 +320,7 @@
   }
   .bar{
     position:fixed;left:0;right:0;bottom:0;z-index:40;padding:10px 16px calc(10px + var(--safe-b));
-    background:rgba(255,255,255,.95);
+    background:var(--bar);
     backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--edge);
   }
   .bar.above{bottom:calc(62px + var(--safe-b));padding-bottom:10px}
@@ -1013,6 +1056,24 @@
     font-size:14px;letter-spacing:.04em;color:var(--mint);margin-left:-2px;
   }
   .bspace{flex:1}
+  /* light, dark, or by the clock */
+  .thm{position:relative}
+  .thmb{color:var(--text2)}
+  .thmenu{
+    position:absolute;right:0;top:calc(100% + 8px);z-index:60;width:216px;
+    background:var(--card);border:1px solid var(--edge);border-radius:14px;
+    box-shadow:var(--shadow);overflow:hidden;padding:5px;
+  }
+  .thmi{
+    width:100%;display:flex;align-items:center;gap:10px;min-height:44px;
+    padding:8px 10px;border:0;border-radius:10px;background:transparent;cursor:pointer;
+    color:var(--text2);font-size:14px;font-weight:600;text-align:left;
+  }
+  .thmi span{flex:0 0 auto}
+  .thmi em{flex:1;font-style:normal;font-size:11px;color:var(--text3);text-align:right}
+  .thmi .ic{flex:0 0 auto}
+  .thmi:hover{background:var(--glass2)}
+  .thmi.on{color:var(--mint);background:var(--mint-dim)}
   .lastord{
     margin:10px 0 0;padding:11px 13px;border-radius:13px;
     background:var(--amber-dim);border:1px solid rgba(34,197,94,.28);
@@ -1306,6 +1367,9 @@
    crisp at any size — emoji render differently on every phone and
    can't be themed. */
 const ICON={
+  sun:'<circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.4M12 19.6V22M4.2 4.2l1.7 1.7'+
+      'M18.1 18.1l1.7 1.7M2 12h2.4M19.6 12H22M4.2 19.8l1.7-1.7M18.1 5.9l1.7-1.7"/>',
+  moon:'<path d="M21 13.2A8.6 8.6 0 1 1 10.8 3a6.9 6.9 0 0 0 10.2 10.2z"/>',
   bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
   chat:'<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8z"/>',
   van:'<path d="M14 17V5a1 1 0 0 0-1-1H2a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h2"/><path d="M14 9h4l3 4v4a1 1 0 0 1-1 1h-1"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M9 17h6"/>',
@@ -1892,7 +1956,7 @@ const orderNow = ()=> takingOrders();
 const mayCollect = ()=> collectOn() || (canPre() && preCollect());
 const mayDeliver = ()=> deliverOn() || (canPre() && preDeliver());
 
-const BUILD="3 Dec 22:55";
+const BUILD="4 Dec 07:10";
 const BANDS_DEFAULT=[{mi:1.5,fee:1.49},{mi:2,fee:1.79},{mi:3,fee:1.99}];
 const DELIV={on:false, fee:1.49, bag:0.20, collect:0.50, min:0, area:"", mins:"",
              bands:BANDS_DEFAULT.slice()};
@@ -1973,6 +2037,34 @@ async function cloudLoadProducts(){
 }
 
 /* Account on the left, notifications on the right, the shop's name between them. */
+/* Light, dark, or by the clock \u2014 one button in the bar, three rows
+   under it. The icon shows what is actually on screen, so Auto looks
+   like whatever it has chosen. */
+function themeBtn(){
+  const wrap=el("div","thm");
+  const b=el("button","iconbtn thmb");
+  b.innerHTML=ic(night()?"moon":"sun",18);
+  b.setAttribute("aria-label","Light or dark");
+  b.setAttribute("aria-haspopup","true");
+  b.setAttribute("aria-expanded", S.menu==="theme"?"true":"false");
+  b.onclick=(e)=>{ e.stopPropagation(); S.menu = S.menu==="theme"?null:"theme"; render(); };
+  wrap.appendChild(b);
+  if(S.menu==="theme"){
+    const m=el("div","thmenu");
+    m.onclick=(e)=>e.stopPropagation();
+    THEMES.forEach(([key,label,icon])=>{
+      const r=el("button","thmi"+(S.theme===key?" on":""));
+      r.innerHTML=`${ic(icon,17)}<span>${esc(label)}</span>`+
+        `${key==="auto"?`<em>dark 7pm\u20137am</em>`:""}`+
+        `${S.theme===key?ic("check",16):""}`;
+      r.onclick=()=>setTheme(key);
+      m.appendChild(r);
+    });
+    wrap.appendChild(m);
+  }
+  return wrap;
+}
+
 function cornerBar(){
   const bar=el("div","corners");
 
@@ -2426,7 +2518,7 @@ const S={screen:"shop", q:"", cat:"all", basket:new Map(),
          mode:"collect", address:"", postcode:"", dnote:"", modeChosen:false,
          products:CATALOGUE, sending:false, sentOnline:false, orders:[], ordersTab:"current", menu:null, sent:null,
          notes:[], notesOpen:false, auth:null, authBusy:false, authMode:"in",
-         subs:loadSubs()};
+         subs:loadSubs(), theme:loadTheme()};
 S.auth=getAuth();
 S.mode=loadMode(); S.modeChosen=false;
 loadBasket();
@@ -2768,6 +2860,37 @@ function usualRow(){
    shelf is colour-coded instead: a hue per aisle, a shade per product,
    the way a well-kept shop labels its own shelves. It is a decision
    rather than a gap, and it still works the day the photos arrive. */
+/* Three choices, because neither answer is right for everybody: some
+   people want the shop bright at midnight and some want it dark at
+   noon. Auto follows the evening, which is when a corner shop's phone
+   traffic actually is. */
+const THEMES=[["auto","Auto","clock"],["light","Light","sun"],["dark","Dark","moon"]];
+const NIGHT_FROM=19, NIGHT_TO=7;      /* dark from 7pm until 7am */
+function loadTheme(){ try{ return localStorage.getItem("smartexpress.theme")||"auto"; }
+                      catch(e){ return "auto"; } }
+const darkHour = ()=>{ const h=new Date().getHours();
+                       return h>=NIGHT_FROM || h<NIGHT_TO; };
+const night = ()=> S.theme==="dark" || (S.theme==="auto" && darkHour());
+function applyTheme(){
+  const d=night();
+  document.documentElement.dataset.theme = d ? "dark" : "light";
+  const m=document.querySelector('meta[name="theme-color"]');
+  if(m) m.setAttribute("content", d ? "#101314" : "#FFFFFF");
+}
+function setTheme(v){
+  S.theme=v;
+  try{ localStorage.setItem("smartexpress.theme",v); }catch(e){}
+  applyTheme(); S.menu=null; render();
+  toast(v==="auto" ? (darkHour()?"Auto \u2014 dark until 7am":"Auto \u2014 light until 7pm")
+                   : (v==="dark"?"Dark":"Light"));
+}
+/* auto has to notice seven o'clock going past without a reload */
+setInterval(()=>{ if(S.theme!=="auto") return;
+  const want=darkHour()?"dark":"light";
+  if(document.documentElement.dataset.theme!==want){ applyTheme(); render(); }
+}, 60000);
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden) applyTheme(); });
+
 const AISLE=[
   {wash:"#FFF0E0", tint:"#FFE2C4", ink:"#A64B14"},   /* amber  */
   {wash:"#E8F1FF", tint:"#D3E4FF", ink:"#17478F"},   /* blue   */
@@ -2778,12 +2901,24 @@ const AISLE=[
   {wash:"#E4F5F5", tint:"#C9EAEA", ink:"#0C6666"},   /* teal   */
   {wash:"#F1EFE7", tint:"#E3DECE", ink:"#625840"},   /* stone  */
 ];
+const AISLE_NIGHT=[
+  {wash:"#3A2614", tint:"#4C3119", ink:"#F0B578"},   /* amber  */
+  {wash:"#152539", tint:"#1B3047", ink:"#8FC0F5"},   /* blue   */
+  {wash:"#36161F", tint:"#471D29", ink:"#F099B8"},   /* rose   */
+  {wash:"#13291C", tint:"#183524", ink:"#7FD9A3"},   /* green  */
+  {wash:"#241C3A", tint:"#2E244B", ink:"#B9A4F2"},   /* violet */
+  {wash:"#332A10", tint:"#433715", ink:"#E6C566"},   /* yellow */
+  {wash:"#12292A", tint:"#173536", ink:"#7FD4D4"},   /* teal   */
+  {wash:"#2A2619", tint:"#363121", ink:"#D4C79F"},   /* stone  */
+];
+const aislePack = ()=> night() ? AISLE_NIGHT : AISLE;
+
 function aisleOf(item){
   let n=0;
   S.products.forEach((c,ix)=>(c.items||[]).forEach(p=>{
     if(p===item || p.id===item.id) n=ix;
   }));
-  return AISLE[n % AISLE.length];
+  return aislePack()[n % AISLE.length];
 }
 /* two products on the same shelf should not be the same square */
 function shelfPaint(ph, item){
@@ -2808,7 +2943,7 @@ function viewShop(){
   const brow=el("div","brow slim");
   const bmark=el("div","bmark"); bmark.innerHTML=logoSVG(26);
   brow.append(bmark, el("div","bword",esc(SHOP_NAME.toUpperCase())),
-              el("div","bspace"), cornerBar());
+              el("div","bspace"), themeBtn(), cornerBar());
   top.appendChild(brow);
 
   const dOn=deliverOn();
@@ -4298,6 +4433,7 @@ function viewSent(){
   setTimeout(finish, 2250);
 })();
 
+applyTheme();   /* before the first paint, so nothing flashes white at night */
 render();
 
 if(cloudOn()){
