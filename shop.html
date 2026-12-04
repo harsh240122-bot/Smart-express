@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#141414">
-<title>Click It — shop app</title>
+<title>Parade — shop app</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
@@ -124,6 +124,40 @@
   }
   .brand{display:flex;align-items:center;gap:10px;padding:11px 0 8px}
   .brand .logo{color:var(--amber);line-height:0;display:inline-flex}
+  /* opening a shop */
+  .ns-bar{display:flex;gap:4px;margin:14px 0 12px;overflow-x:auto;
+          scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .ns-bar::-webkit-scrollbar{display:none}
+  .ns-step{display:flex;align-items:center;gap:6px;flex:0 0 auto;
+           padding:6px 10px 6px 6px;border-radius:99px;
+           border:1px solid var(--edge);background:var(--glass);white-space:nowrap}
+  .ns-step em{font-style:normal;font-size:11.5px;font-weight:600;color:var(--text3)}
+  .ns-step .ns-dot{width:19px;height:19px;border-radius:50%;flex:0 0 auto;
+           display:grid;place-items:center;font-size:10.5px;font-weight:800;
+           background:var(--glass2);color:var(--text3);font-style:normal}
+  .ns-step.now{border-color:var(--amber)}
+  .ns-step.now em{color:var(--amber)}
+  .ns-step.now .ns-dot{background:var(--amber);color:#05240F}
+  .ns-step.done .ns-dot{background:rgba(34,197,94,.22);color:var(--amber)}
+  .ns-kinds{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 2px}
+  .kchip{padding:9px 14px;border-radius:99px;border:1px solid var(--edge);
+         background:var(--glass);color:var(--text2);font-size:13.5px;font-weight:600;
+         min-height:38px;cursor:pointer}
+  .kchip.on{background:var(--amber);border-color:var(--amber);color:#05240F}
+  .ns-seg{display:flex;gap:8px;margin-bottom:12px}
+  .segb{flex:1;padding:11px 10px;border-radius:12px;border:1px solid var(--edge);
+        background:var(--glass);color:var(--text2);font-size:13px;font-weight:600;
+        min-height:44px;cursor:pointer}
+  .segb.on{background:var(--amber);border-color:var(--amber);color:#05240F}
+  .ns-sum{display:grid;grid-template-columns:auto 1fr;gap:7px 14px;margin:2px 0 12px}
+  .ns-sum dt{font-size:11px;font-weight:700;letter-spacing:.05em;
+             text-transform:uppercase;color:var(--text3)}
+  .ns-sum dd{margin:0;font-size:13.5px;color:var(--text)}
+  .ns-nav{display:flex;gap:10px;margin-top:4px}
+  .ns-nav .btn{flex:1}
+  .btn.sm{min-height:38px;padding:0 14px;font-size:13px;margin-bottom:10px}
+  .ns-nav .btn:disabled{opacity:.45;box-shadow:none}
+  .f-hint{font-size:12px;color:var(--text3);margin:5px 0 0;line-height:1.45}
   .brand .brandtxt{display:flex;flex-direction:column;gap:1px;min-width:0}
   .brand .mark{
     font-family:"Archivo",system-ui,sans-serif;
@@ -986,7 +1020,7 @@
 
 <header>
   <div class="wrap brand">
-    <span class="logo" id="brandLogo"></span><span class="brandtxt"><span class="mark">CLICK IT</span><span class="shopname" id="brandShop" hidden></span></span>
+    <span class="logo" id="brandLogo"></span><span class="brandtxt"><span class="mark">PARADE</span><span class="shopname" id="brandShop" hidden></span></span>
     <button class="tgl" id="tglCollect" hidden></button>
     <button class="tgl" id="tglDeliver" hidden></button>
     <button class="bell" id="bell" aria-label="Turn on alerts"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></button>
@@ -1102,9 +1136,9 @@ function markAllRead(){ S.notes=S.notes.map(n=>({...n,read:true})); saveNotes(S.
 
 const CRED_KEY = "smartexpress.shoplogin";
 /* printed at the top of every receipt - change these and they change everywhere */
-const APP_NAME = "Click It";
+const APP_NAME = "Parade";
 
-/* Click It holds many shops; this app runs one of them. STORE is
+/* Parade holds many shops; this app runs one of them. STORE is
    whichever shop the person signing in owns or works in, and every
    path below hangs off it. Smart Express came first and its data sits
    at the root, so it is marked legacy and keeps its paths. */
@@ -1161,11 +1195,12 @@ let cloudTok=null, cloudExp=0;
    tab and the screen behind it can never disagree. */
 const FOUNDER_EMAIL="harsh240122@gmail.com";   /* the first shop's owner */
 const OLD_STAFF_DOMAIN="staff.smartexpress.app";
-const staffDomain=(sid)=> `staff.${sid||STORE.id||"clickit"}.clickit.app`;
+const staffDomain=(sid)=> `staff.${sid||STORE.id||"parade"}.parade.app`;
 const storeOfEmail=(e)=>{
   const s=String(e||"").toLowerCase();
   if(s.endsWith("@"+OLD_STAFF_DOMAIN)) return EXAMPLE_ID;
-  const m=s.match(/@staff\.([a-z0-9-]+)\.clickit\.app$/);
+  /* clickit.app was the old name; those staff logins still work. */
+  const m=s.match(/@staff\.([a-z0-9-]+)\.(?:parade|clickit)\.app$/);
   return m ? m[1] : "";
 };
 const isStaffEmail=(e)=> !!storeOfEmail(e);
@@ -2149,7 +2184,7 @@ async function whoAmI(){
   }catch(e){ return ""; }
 }
 
-/* Every shop on Click It, so we can work out which belong to whoever
+/* Every shop on Parade, so we can work out which belong to whoever
    just signed in. */
 async function allStores(){
   try{
@@ -2182,11 +2217,52 @@ async function myStores(email, uid){
 
 /* A shop id has to live in a URL, an email domain and a database path,
    so it is cut down to the characters all three agree on. */
+/* ---- What a shop sells -------------------------------------------------
+   The customer list is sorted and filtered on these, the way Just Eat
+   leans on cuisines. Keep the list short: a chip row nobody scrolls to
+   the end of is a chip row nobody uses. */
+const KINDS=[
+  ["grocery",  "Groceries"],
+  ["offlic",   "Off licence"],
+  ["bakery",   "Bakery"],
+  ["dessert",  "Desserts"],
+  ["pharmacy", "Pharmacy"],
+  ["news",     "Newsagent"],
+  ["household","Household"],
+  ["world",    "World food"],
+  ["halal",    "Halal"],
+  ["pet",      "Pet"],
+  ["vape",     "Vape"],
+  ["flowers",  "Flowers"],
+];
+const kindName=(k)=>{ const f=KINDS.find(x=>x[0]===k); return f?f[1]:k; };
+
+/* Where the shop is. Looked up once, when the shop is opened, and kept on
+   the shop's own record \u2014 so a customer listing twenty shops does twenty
+   nothings instead of twenty lookups. */
+const tidyPC  = (s)=>String(s||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+const prettyPC= (s)=>{ const t=tidyPC(s); return t.length>4 ? t.slice(0,-3)+" "+t.slice(-3) : t; };
+const pcShaped= (s)=>/^[A-Z]{1,2}\d[A-Z\d]?\d[A-Z]{2}$/.test(tidyPC(s));
+async function pcPoint(raw){
+  const pc=tidyPC(raw);
+  if(!pcShaped(pc)) return {ok:false, why:"That postcode doesn't look right."};
+  try{
+    const r=await fetch("https://api.postcodes.io/postcodes/"+encodeURIComponent(pc));
+    if(r.status===404) return {ok:false, why:"No such postcode."};
+    if(!r.ok) return {ok:false, why:"Couldn't check the postcode just now."};
+    const j=await r.json(), d=j&&j.result;
+    if(!d) return {ok:false, why:"No such postcode."};
+    return {ok:true, pc:prettyPC(d.postcode||pc), town:d.admin_district||"",
+            lat:d.latitude, lng:d.longitude};
+  }catch(e){ return {ok:false, why:"Couldn't reach the postcode service."}; }
+}
+
 const shopSlug=(name)=> String(name||"").toLowerCase().trim()
   .replace(/['\u2019]/g,"").replace(/[^a-z0-9]+/g,"-")
   .replace(/^-+|-+$/g,"").slice(0,40);
 
-async function createStore({name,address,phone}){
+async function createStore(d){
+  const {name,address,phone}=d;
   const uid=await whoAmI();
   if(!uid) throw new Error("Signed out \u2014 sign in and try again.");
   let id=shopSlug(name);
@@ -2199,6 +2275,11 @@ async function createStore({name,address,phone}){
   const t=await cloudAuth();
   const body={fields:fsFields({ name:String(name).trim(), address:String(address||"").trim(),
     phone:String(phone||"").trim(), ownerUid:uid, live:true, legacy:false,
+    postcode:String(d.postcode||""), town:String(d.town||""),
+    lat:Number(d.lat)||0, lng:Number(d.lng)||0,
+    kindsJson:JSON.stringify(d.kinds||[]),
+    radius:Number(d.radius)||0,
+    status:"review",
     createdAt:new Date().toISOString() })};
   const r=await fetch(`${ROOT()}/stores?documentId=${encodeURIComponent(id)}&key=${CLOUD.apiKey}`,{
     method:"POST", headers:{"Content-Type":"application/json",Authorization:"Bearer "+t},
@@ -2212,41 +2293,155 @@ async function createStore({name,address,phone}){
     throw new Error("Couldn't open the shop ("+m+")");
   }
   return {id, name:String(name).trim(), address:String(address||"").trim(),
-          phone:String(phone||"").trim(), ownerUid:uid, legacy:false, live:true};
+          phone:String(phone||"").trim(), ownerUid:uid, legacy:false, live:true,
+          status:"review", kinds:d.kinds||[], radius:Number(d.radius)||0};
 }
+
+/* ---- Opening a shop ----------------------------------------------------
+   Five short steps rather than one long form. Each one asks for a single
+   kind of thing, and nothing moves on until that thing is good \u2014 the
+   postcode especially, because every customer's distance is measured from
+   it and a wrong one cannot be noticed later. */
+const NS_STEPS=["Your shop","Where you are","What you sell","Delivery","Check"];
 
 function viewNewShop(){
   const f=document.createDocumentFragment();
-  const d=S.newShop||(S.newShop={name:"",address:"",phone:"",busy:false,err:""});
-  f.appendChild(el("p","lede",
-    `You haven't got a shop on ${esc(APP_NAME)} yet. Give it a name and it `+
-    `appears for customers straight away \u2014 you can add your shelves after.`));
+  const d=S.newShop||(S.newShop={step:0,name:"",phone:"",address:"",postcode:"",
+                                 town:"",lat:0,lng:0,pcState:"",pcErr:"",
+                                 kinds:[],deliver:true,radius:3,fee:"1.49",
+                                 min:"10",mins:"20-30",busy:false,err:""});
+
+  /* the ladder, so they can see how much is left */
+  const bar=el("div","ns-bar");
+  NS_STEPS.forEach((nm,ix)=>{
+    const st=el("span","ns-step"+(ix<d.step?" done":ix===d.step?" now":""));
+    st.appendChild(el("i","ns-dot", ix<d.step ? "\u2713" : String(ix+1)));
+    st.appendChild(el("em",null,esc(nm)));
+    bar.appendChild(st);
+  });
+  f.appendChild(bar);
+
   const card=el("div","card pad");
-  let go=null;
-  const mk=(label,key,ph,type)=>{
+  const field=(label,key,ph,type,hint)=>{
     const w=el("div","field");
     w.appendChild(el("label",null,label));
     const i=el("input"); i.type=type||"text"; i.placeholder=ph||""; i.value=d[key]||"";
-    i.oninput=()=>{ d[key]=i.value; if(go) go.disabled=!d.name.trim()||d.busy; };
-    w.appendChild(i); card.appendChild(w);
+    i.oninput=()=>{ d[key]=i.value; if(key==="postcode"){ d.pcState=""; d.pcErr=""; } paint(); };
+    w.appendChild(i);
+    if(hint) w.appendChild(el("p","f-hint",hint));
+    card.appendChild(w);
   };
-  mk("SHOP NAME","name","e.g. Parkside News");
-  mk("ADDRESS","address","Street, town, postcode");
-  mk("PHONE","phone","Customers ring this","tel");
-  if(d.err) card.appendChild(el("p","f-err",esc(d.err)));
-  go=el("button","btn btn-amber mkshop", d.busy?"Opening\u2026":"Open my shop");
-  go.disabled=!d.name.trim()||d.busy;
-  go.onclick=async ()=>{
+
+  let next=null, back=null;
+  const paint=()=>{ if(next) next.disabled = !ready() || d.busy; };
+
+  const ready=()=>{
+    if(d.step===0) return !!d.name.trim();
+    if(d.step===1) return d.pcState==="ok" && !!d.address.trim();
+    if(d.step===2) return d.kinds.length>0;
+    if(d.step===3) return !d.deliver || Number(d.radius)>0;
+    return true;
+  };
+
+  if(d.step===0){
+    card.appendChild(el("p","lede",
+      `You haven't got a shop on ${esc(APP_NAME)} yet. This takes a minute.`));
+    field("SHOP NAME","name","e.g. Parkside News");
+    field("PHONE","phone","Customers ring this","tel");
+  }
+
+  if(d.step===1){
+    card.appendChild(el("p","lede",
+      "Customers are shown shops nearest to them first, so this decides who sees you."));
+    field("POSTCODE","postcode","RM8 2NT");
+    const chk=el("button","btn ghost sm",
+      d.pcState==="busy" ? "Checking\u2026" : d.pcState==="ok" ? "\u2713 "+d.postcode : "Check postcode");
+    chk.disabled = d.pcState==="busy" || !d.postcode.trim();
+    chk.onclick=async ()=>{
+      d.pcState="busy"; d.pcErr=""; render();
+      const r=await pcPoint(d.postcode);
+      if(r.ok){ d.pcState="ok"; d.postcode=r.pc; d.town=r.town; d.lat=r.lat; d.lng=r.lng; }
+      else { d.pcState="bad"; d.pcErr=r.why; }
+      render();
+    };
+    card.appendChild(chk);
+    if(d.pcErr) card.appendChild(el("p","f-err",esc(d.pcErr)));
+    if(d.pcState==="ok" && d.town) card.appendChild(el("p","f-hint","In "+esc(d.town)+"."));
+    field("STREET ADDRESS","address","74 Wood Ln, Dagenham");
+  }
+
+  if(d.step===2){
+    card.appendChild(el("p","lede",
+      "Pick everything that fits. Customers filter the list on these."));
+    const wrap=el("div","ns-kinds");
+    KINDS.forEach(([k,nm])=>{
+      const on=d.kinds.includes(k);
+      const b=el("button","kchip"+(on?" on":""),esc(nm));
+      b.setAttribute("aria-pressed",on?"true":"false");
+      b.onclick=()=>{ d.kinds = on ? d.kinds.filter(x=>x!==k) : d.kinds.concat([k]); render(); };
+      wrap.appendChild(b);
+    });
+    card.appendChild(wrap);
+  }
+
+  if(d.step===3){
+    card.appendChild(el("p","lede",
+      "You can change any of this later in Settings."));
+    const row=el("div","ns-seg");
+    [["Delivery and collection",true],["Collection only",false]].forEach(([nm,v])=>{
+      const b=el("button","segb"+(d.deliver===v?" on":""),esc(nm));
+      b.onclick=()=>{ d.deliver=v; render(); };
+      row.appendChild(b);
+    });
+    card.appendChild(row);
+    if(d.deliver){
+      field("HOW FAR YOU DELIVER (MILES)","radius","3","number",
+            "Customers outside this don't see you in their list.");
+      field("DELIVERY CHARGE","fee","1.49","text");
+      field("MINIMUM ORDER","min","10","text");
+      field("HOW LONG IT TAKES","mins","20-30","text");
+    }
+  }
+
+  if(d.step===4){
+    card.appendChild(el("p","lede","One look before it goes in."));
+    const sum=el("dl","ns-sum");
+    const line=(k,v)=>{ sum.appendChild(el("dt",null,esc(k)));
+                        sum.appendChild(el("dd",null,esc(v||"\u2014"))); };
+    line("Shop", d.name);
+    line("Where", [d.address,d.postcode].filter(Boolean).join(", "));
+    line("Sells", d.kinds.map(kindName).join(", "));
+    line("Delivery", d.deliver ? `${d.radius} miles \u00b7 ${d.mins} min \u00b7 \u00a3${d.fee}` : "Collection only");
+    card.appendChild(sum);
+    card.appendChild(el("p","f-hint",
+      "It goes to "+esc(APP_NAME)+" to be checked before customers see it. "+
+      "You can put your shelves in while you wait."));
+    if(d.err) card.appendChild(el("p","f-err",esc(d.err)));
+  }
+
+  const nav=el("div","ns-nav");
+  if(d.step>0){
+    back=el("button","btn ghost","Back");
+    back.onclick=()=>{ d.step--; d.err=""; render(); };
+    nav.appendChild(back);
+  }
+  next=el("button","btn btn-go",
+    d.busy ? "Opening\u2026" : d.step===4 ? "Open my shop" : "Next");
+  next.disabled=!ready()||d.busy;
+  next.onclick=async ()=>{
+    if(d.step<4){ d.step++; render(); return; }
     d.busy=true; d.err=""; render();
     try{
       const st=await createStore(d);
       setStore(st); S.newShop=null; S.screen=null;
       await loadMe(); startCloud();
-      render(); toast(`${st.name} is open on ${APP_NAME}`);
+      render(); toast(`${st.name} is in \u2014 we'll check it over`);
     }catch(e){ d.busy=false; d.err=e.message||"Couldn't open the shop"; render(); }
   };
-  card.appendChild(go);
+  nav.appendChild(next);
+  card.appendChild(nav);
   f.appendChild(card);
+
   const out=el("button","btn ghost","Sign in as somebody else");
   out.onclick=()=>{ setCreds(null); cloudTok=null; cloudExp=0;
                     S.newShop=null; S.screen=null; ME.loaded=false; render(); };
@@ -2331,21 +2526,18 @@ function shopSignOut(){
 /* Smart Express mark: a shop bag with a double chevron cut out of it. */
 let logoN=0;
 function logoSVG(size){
-  const id="ci"+(++logoN);
-  /* Click It: a shop bag with the cursor cut clean out of it. The fold
-     across the top is what keeps it a bag and not a padlock. */
+  /* Parade: three shopfronts under their awnings. The row is the point \u2014
+     a parade is never one shop \u2014 and three scalloped caps still read as
+     three at icon size, where a single awning would say nothing. */
   return `<svg viewBox="0 0 100 100" width="${size}" height="${size}" fill="none" aria-hidden="true">
     <rect x="2" y="2" width="96" height="96" rx="25" fill="currentColor" opacity=".14"/>
-    <mask id="cm${id}">
-      <rect width="100" height="100" fill="#fff"/>
-      <g transform="translate(40 50) scale(.72)">
-        <path d="M0 0 L0 38 L9 29 L15 42 L22 39 L16 26 L28 25 Z" fill="#000"/>
-      </g>
-    </mask>
-    <g mask="url(#cm${id})" fill="currentColor">
-      <path d="M32 16 H68 L84 38 H16 Z"/>
-      <path d="M14 40 H86 V80 a10 10 0 0 1 -10 10 H24 a10 10 0 0 1 -10 -10 Z"/>
+    <g fill="currentColor">
+      <path d="M12 26 H38 L35.5 45 q-5.75 6 -11.5 0 q-5.75 6 -11.5 0 Z"/>
+      <path d="M37 26 H63 L60.5 45 q-5.75 6 -11.5 0 q-5.75 6 -11.5 0 Z" opacity=".52"/>
+      <path d="M62 26 H88 L85.5 45 q-5.75 6 -11.5 0 q-5.75 6 -11.5 0 Z"/>
     </g>
+    <path d="M14 51 H86 V88 H14 Z" fill="currentColor" opacity=".3"/>
+    <path d="M42 64 H58 V88 H42 Z" fill="currentColor"/>
   </svg>`;
 }
 
@@ -3449,7 +3641,7 @@ const bl=$("#brandLogo"); if(bl) bl.innerHTML=logoSVG(22);
 /* the header names the shop you are running, or the app before you are
    running one */
 function drawBrand(){
-  /* The bar always says Click It. The shop you are running sits under it,
+  /* The bar always says Parade. The shop you are running sits under it,
      so nobody mistakes one shop's name for the app's. */
   const n=$("#brandShop"); if(!n) return;
   const name = inStore() ? (STORE.name||"") : "";
@@ -3534,7 +3726,7 @@ function chrome(){
 }
 
 
-const BUILD="4 Dec 09:40";
+const BUILD="4 Dec 10:05";
 function locked(){ return cloudOn() && (!signedIn() || ME.revoked); }
 
 function render(){

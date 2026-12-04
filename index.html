@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#141414">
-<title>Click It — order from your local shops</title>
+<title>Parade — order from your local shops</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
@@ -25,6 +25,8 @@
     --edge2:#C6D1CA;
     /* deep enough to read as text on white, bright enough to fill */
     --amber:#0B7D3B;
+    --onAmber:#FFFFFF;
+    --amberWash:rgba(11,125,59,.09);
     --amber2:#0A6A33;
     --amber-dim:rgba(11,125,59,.10);
     --accent:#16A34A;
@@ -108,6 +110,8 @@
     --edge:#2C3435;
     --edge2:#434E4E;
     --amber:#22C55E;
+    --onAmber:#06240F;
+    --amberWash:rgba(34,197,94,.14);
     --amber2:#15803D;
     --amber-dim:rgba(34,197,94,.16);
     --accent:#4ADE80;
@@ -1006,13 +1010,77 @@
     font-size:13.5px;font-weight:700;
   }
   .soft-b:active{background:var(--glass2)}
-  /* every shop on Click It, before you are in one */
+  /* every shop on Parade, before you are in one */
   .sl-h{
     margin:14px 0 0;font-family:"Archivo",system-ui,sans-serif;font-weight:800;
     font-stretch:112%;font-size:clamp(1.5rem,7vw,2.1rem);line-height:1.08;
     letter-spacing:-.02em;color:var(--text);
   }
   .sl-s{margin:6px 0 0;font-size:14px;color:var(--text3)}
+  /* ---------- finding a shop ---------- */
+  .pcrow{display:flex;align-items:center;gap:8px;margin-top:14px;
+         border:1.5px solid var(--edge2);border-radius:14px;
+         background:var(--card);padding:0 6px 0 12px;
+         transition:border-color .16s}
+  .pcrow:focus-within{border-color:var(--amber)}
+  .pc-pin{color:var(--text3);display:flex;flex:0 0 auto}
+  .pc-in{flex:1;min-width:0;border:0;background:transparent;outline:none;
+         font-size:16px;font-weight:600;color:var(--text);
+         padding:14px 0;text-transform:uppercase}
+  .pc-in::placeholder{color:var(--text3);font-weight:500;text-transform:none}
+  .pc-go{flex:0 0 auto;border:0;border-radius:10px;background:var(--amber);
+         color:var(--onAmber);font-size:13.5px;font-weight:700;
+         padding:0 14px;min-height:38px;cursor:pointer}
+  .pc-go:disabled{opacity:.5}
+  .pc-err{font-size:12.5px;color:var(--coral);margin:7px 0 0}
+  .pc-at{font-size:12.5px;color:var(--text3);margin:9px 0 0;
+         display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .pc-at strong{color:var(--text2)}
+  .pc-clr{border:0;background:transparent;color:var(--amber);
+          font-size:12.5px;font-weight:700;cursor:pointer;padding:2px 4px;
+          text-decoration:underline;text-underline-offset:2px}
+
+  .sl-seg{display:flex;gap:6px;margin-top:16px;padding:4px;
+          background:var(--glass);border-radius:13px}
+  .sgb{flex:1;min-height:40px;border:0;border-radius:10px;background:transparent;
+       color:var(--text3);font-size:14px;font-weight:700;cursor:pointer;
+       transition:background .16s,color .16s}
+  .sgb.on{background:var(--card);color:var(--text);
+          box-shadow:0 2px 8px -4px rgba(0,0,0,.4)}
+
+  .sl-kinds{display:flex;gap:7px;margin-top:13px;overflow-x:auto;
+            padding-bottom:3px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .sl-kinds::-webkit-scrollbar{display:none}
+  .kch{flex:0 0 auto;min-height:36px;padding:0 14px;border-radius:99px;
+       border:1px solid var(--edge2);background:var(--card);
+       color:var(--text2);font-size:13.5px;font-weight:600;
+       white-space:nowrap;cursor:pointer}
+  .kch.on{background:var(--amber);border-color:var(--amber);color:var(--onAmber)}
+
+  .sl-tools{display:flex;gap:7px;margin-top:10px;overflow-x:auto;
+            padding-bottom:3px;scrollbar-width:none}
+  .sl-tools::-webkit-scrollbar{display:none}
+  .tgb{flex:0 0 auto;min-height:34px;padding:0 12px;border-radius:99px;
+       border:1px solid var(--edge2);background:transparent;
+       color:var(--text3);font-size:12.5px;font-weight:600;
+       white-space:nowrap;cursor:pointer;
+       display:inline-flex;align-items:center;gap:5px}
+  .tgb.on{border-color:var(--amber);color:var(--amber);
+          background:var(--amberWash)}
+  .sortb{margin-left:auto}
+
+  .sl-srch{display:flex;align-items:center;gap:9px;margin-top:12px;
+           border:1px solid var(--edge2);border-radius:12px;
+           background:var(--card);padding:0 12px;color:var(--text3)}
+  .sl-srch input{flex:1;min-width:0;border:0;background:transparent;outline:none;
+                 font-size:15px;color:var(--text);padding:11px 0}
+  .sl-srch input::placeholder{color:var(--text3)}
+  .sl-count{font-size:12.5px;font-weight:600;color:var(--text3);margin:15px 0 0}
+  .sl-none{text-align:center;padding:26px 0}
+  .sc-far{position:absolute;left:10px;bottom:9px;
+          padding:3px 8px;border-radius:99px;font-style:normal;
+          font-size:11px;font-weight:700;letter-spacing:.01em;
+          background:rgba(0,0,0,.52);color:#fff;backdrop-filter:blur(3px)}
   .sl-list{display:flex;flex-direction:column;gap:12px;margin-top:16px}
   .scard{
     display:block;width:100%;text-align:left;cursor:pointer;padding:0;overflow:hidden;
@@ -1461,7 +1529,8 @@ const ICON={
   clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   pin:'<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/>',
   plus:'<path d="M12 5v14"/><path d="M5 12h14"/>',
-  minus:'<path d="M5 12h14"/>'
+  minus:'<path d="M5 12h14"/>',
+  chev:'<path d="m6 9 6 6 6-6"/>'
 };
 function ic(name,size,cls){
   const d=ICON[name]; if(!d) return "";
@@ -1480,9 +1549,9 @@ function ic(name,size,cls){
        Keep the country code, no spaces.  UK mobile 07700 900123
        is written +447700900123                                  */
 const SMS_PLACEHOLDER = "+447700900123";
-const APP_NAME = "Click It";
+const APP_NAME = "Parade";
 
-/* Click It holds many shops. STORE is the one the customer is standing
+/* Parade holds many shops. STORE is the one the customer is standing
    in: its name, where it is, and the branch of the database its orders,
    shelves and messages live under. Smart Express came first and its
    data sits at the root, so it is marked legacy and keeps its paths;
@@ -1492,7 +1561,10 @@ const STORE = { id:"", name:"", address:"", phone:"", sms:"", maps:"",
 const EXAMPLE = { id:"smart-express", name:"Smart Express",
                   address:"74 Wood Ln, Dagenham RM8 2NT",
                   phone:"+447301078597", sms:"+447301078597", maps:"",
-                  legacy:true, live:true };
+                  legacy:true, live:true, status:"live",
+                  postcode:"RM8 2NT", town:"Barking and Dagenham",
+                  lat:51.5617, lng:0.1392, kinds:["grocery","offlic","news"],
+                  radius:3 };
 const inStore = ()=> !!STORE.id;
 const baseFor = (o)=>{
   const st=(o&&o.store)||null;
@@ -1504,6 +1576,116 @@ const stampStore = ()=> ({id:STORE.id, name:STORE.name, legacy:!!STORE.legacy});
 /* What one shop looks like from outside: open or shut, how it hands
    things over, what it costs. Read straight from that shop's own
    settings so the list never disagrees with the shop itself. */
+/* ---- Where the customer is ---------------------------------------------
+   Just Eat asks one question before anything else: what's your postcode.
+   Everything after it \u2014 which shops, in what order, at what price \u2014 hangs
+   off the answer, so it is worth asking properly and remembering. */
+const PC_KEY="parade.pc";
+function loadPC(){
+  try{ const j=JSON.parse(localStorage.getItem(PC_KEY)||"null");
+       if(j && j.pc && j.lat!=null) return j; }catch(e){}
+  return null;
+}
+function savePC(p){
+  try{ p ? localStorage.setItem(PC_KEY,JSON.stringify(p))
+         : localStorage.removeItem(PC_KEY); }catch(e){}
+}
+
+/* Shops that never recorded a postcode get one worked out from their
+   address, once, in a single request for the whole list. */
+async function fillPoints(list){
+  const need=list.filter(x=>x.lat==null || !x.lat);
+  const pcs=[];
+  need.forEach(x=>{
+    const m=/([A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2})\s*$/i.exec(x.postcode||x.address||"");
+    x._pc = m ? tidyPC(m[1]) : null;
+    if(x._pc) pcs.push(x._pc);
+  });
+  if(!pcs.length) return list;
+  try{
+    const r=await fetch("https://api.postcodes.io/postcodes",{
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({postcodes:[...new Set(pcs)]})});
+    if(!r.ok) return list;
+    const j=await r.json();
+    const at={};
+    (j.result||[]).forEach(row=>{
+      if(row && row.result) at[tidyPC(row.query)]=
+        {lat:row.result.latitude, lng:row.result.longitude};
+    });
+    need.forEach(x=>{ const p=x._pc && at[x._pc];
+                      if(p){ x.lat=p.lat; x.lng=p.lng; } });
+  }catch(e){}
+  return list;
+}
+
+/* How far each shop is, and whether it reaches them at all. */
+function measure(list, pc){
+  list.forEach(st=>{
+    st.miles = (pc && st.lat!=null && st.lat)
+      ? milesBetween(pc.lat, pc.lng, st.lat, st.lng) : null;
+    /* a shop that never set a radius is not hidden from anyone */
+    st.reaches = !pc || !st.radius || st.miles==null || st.miles<=st.radius+0.15;
+  });
+  return list;
+}
+
+/* ---- Narrowing the list ------------------------------------------------ */
+const SORTS=[["near","Nearest"],["fast","Fastest"],["fee","Lowest delivery"],["min","Lowest minimum"]];
+function sortStores(list, how){
+  const by={
+    near:(a,b)=> (a.miles==null?9e9:a.miles)-(b.miles==null?9e9:b.miles),
+    fast:(a,b)=> (etaMins(a)||9e9)-(etaMins(b)||9e9),
+    fee :(a,b)=> (a.from==null?9e9:a.from)-(b.from==null?9e9:b.from),
+    min :(a,b)=> (a.min||0)-(b.min||0),
+  }[how] || null;
+  const out=list.slice();
+  /* open shops always sit above closed ones, whatever the sort */
+  out.sort((a,b)=>{
+    const ao=faceOpen(a)===false, bo=faceOpen(b)===false;
+    if(ao!==bo) return ao?1:-1;
+    return by ? by(a,b) : 0;
+  });
+  return out;
+}
+const etaMins=(st)=>{ const m=/(\d+)\s*-\s*(\d+)/.exec(st.mins||"");
+                      if(m) return Number(m[2]);
+                      const n=/(\d+)/.exec(st.mins||""); return n?Number(n[1]):null; };
+
+function filterStores(list, F){
+  return list.filter(st=>{
+    if(st.reaches===false) return false;   /* unmeasured is never hidden */
+    if(F.mode==="deliver" && !st.deliver) return false;
+    if(F.mode==="collect" && !st.collect) return false;
+    if(F.kind && !(st.kinds||[]).includes(F.kind)) return false;
+    if(F.open && faceOpen(st)===false) return false;
+    if(F.free && !(st.deliver && !st.from)) return false;
+    if(F.q){
+      const hay=[st.name, st.address, ...(st.kinds||[]).map(kindName)]
+                 .join(" ").toLowerCase();
+      if(!hay.includes(F.q.toLowerCase())) return false;
+    }
+    return true;
+  });
+}
+
+const KINDS=[
+  ["grocery",  "Groceries"],
+  ["offlic",   "Off licence"],
+  ["bakery",   "Bakery"],
+  ["dessert",  "Desserts"],
+  ["pharmacy", "Pharmacy"],
+  ["news",     "Newsagent"],
+  ["household","Household"],
+  ["world",    "World food"],
+  ["halal",    "Halal"],
+  ["pet",      "Pet"],
+  ["vape",     "Vape"],
+  ["flowers",  "Flowers"],
+];
+const kindName=(k)=>{ const f=KINDS.find(x=>x[0]===k); return f?f[1]:k; };
+const milesWord=(m)=> m==null ? "" : (m<0.1 ? "here" : m.toFixed(m<10?1:0)+" mi");
+
 async function storeFace(st){
   const base = st.legacy ? ROOT() : `${ROOT()}/stores/${encodeURIComponent(st.id)}`;
   const out={...st, open:null, collect:true, deliver:false, mins:"", from:null,
@@ -1542,7 +1724,7 @@ function faceOpen(f){
   return b>a ? (now>=a && now<b) : (now>=a || now<b);
 }
 
-/* Every shop on Click It. Read without signing in, because choosing
+/* Every shop on Parade. Read without signing in, because choosing
    where to shop comes before having an account. */
 async function loadStores(){
   if(!cloudOn()) return [EXAMPLE];
@@ -1552,10 +1734,15 @@ async function loadStores(){
     const j=await r.json();
     const list=(j.documents||[]).map(d=>{
       const f=fsDoc(d), id=d.name.split("/").pop();
+      let kinds=[]; try{ kinds=JSON.parse(f.kindsJson||"[]")||[]; }catch(e){}
       return {id, name:f.name||id, address:f.address||"", phone:f.phone||"",
               sms:f.sms||f.phone||"", maps:f.maps||"", legacy:f.legacy===true,
-              live:f.live!==false, blurb:f.blurb||"", ownerUid:f.ownerUid||""};
-    }).filter(x=>x.live);
+              live:f.live!==false, blurb:f.blurb||"", ownerUid:f.ownerUid||"",
+              postcode:f.postcode||"", town:f.town||"",
+              lat:Number(f.lat)||null, lng:Number(f.lng)||null,
+              kinds, radius:Number(f.radius)||0,
+              status:f.status||"live"};
+    }).filter(x=>x.live && x.status!=="review");
     /* the first shop on here predates the register, so it is always offered */
     if(!list.some(x=>x.id===EXAMPLE.id)) list.unshift(EXAMPLE);
     return list;
@@ -1990,6 +2177,22 @@ async function shopPoint(){
   return PC;
 }
 
+/* Where the customer is \u2014 no shop involved, so it works before one is
+   picked. pcCheck below still measures against the shop they are in. */
+async function pcLookup(raw){
+  const pc=tidyPC(raw);
+  if(!pcShaped(pc)) return {ok:false, why:"That postcode doesn't look right."};
+  try{
+    const r=await fetch("https://api.postcodes.io/postcodes/"+encodeURIComponent(pc));
+    if(r.status===404) return {ok:false, why:"We can't find that postcode."};
+    if(!r.ok) return {ok:false, why:"Couldn't check that just now \u2014 try again."};
+    const j=await r.json(), d=j&&j.result;
+    if(!d) return {ok:false, why:"We can't find that postcode."};
+    return {ok:true, pc:prettyPC(d.postcode||pc), town:d.admin_district||"",
+            lat:d.latitude, lng:d.longitude};
+  }catch(e){ return {ok:false, why:"No connection \u2014 try again in a moment."}; }
+}
+
 /* Is this a real postcode, and where is it? */
 async function pcCheck(raw){
   const pc=tidyPC(raw);
@@ -2106,7 +2309,7 @@ const orderNow = ()=> takingOrders();
 const mayCollect = ()=> collectOn() || (canPre() && preCollect());
 const mayDeliver = ()=> deliverOn() || (canPre() && preDeliver());
 
-const BUILD="4 Dec 09:40";
+const BUILD="4 Dec 10:05";
 const BANDS_DEFAULT=[{mi:1.5,fee:1.49},{mi:2,fee:1.79},{mi:3,fee:1.99}];
 const DELIV={on:false, fee:1.49, bag:0.20, collect:0.50, min:0, area:"", mins:"",
              bands:BANDS_DEFAULT.slice()};
@@ -2308,21 +2511,18 @@ function cornerBar(){
    Drawn with currentColor so it takes whatever colour it sits in. */
 let logoN=0;
 function logoSVG(size){
-  const id="ci"+(++logoN);
-  /* Click It: a shop bag with the cursor cut clean out of it. The fold
-     across the top is what keeps it a bag and not a padlock. */
+  /* Parade: three shopfronts under their awnings. The row is the point \u2014
+     a parade is never one shop \u2014 and three scalloped caps still read as
+     three at icon size, where a single awning would say nothing. */
   return `<svg viewBox="0 0 100 100" width="${size}" height="${size}" fill="none" aria-hidden="true">
     <rect x="2" y="2" width="96" height="96" rx="25" fill="currentColor" opacity=".14"/>
-    <mask id="cm${id}">
-      <rect width="100" height="100" fill="#fff"/>
-      <g transform="translate(40 50) scale(.72)">
-        <path d="M0 0 L0 38 L9 29 L15 42 L22 39 L16 26 L28 25 Z" fill="#000"/>
-      </g>
-    </mask>
-    <g mask="url(#cm${id})" fill="currentColor">
-      <path d="M32 16 H68 L84 38 H16 Z"/>
-      <path d="M14 40 H86 V80 a10 10 0 0 1 -10 10 H24 a10 10 0 0 1 -10 -10 Z"/>
+    <g fill="currentColor">
+      <path d="M12 26 H38 L35.5 45 q-5.75 6 -11.5 0 q-5.75 6 -11.5 0 Z"/>
+      <path d="M37 26 H63 L60.5 45 q-5.75 6 -11.5 0 q-5.75 6 -11.5 0 Z" opacity=".52"/>
+      <path d="M62 26 H88 L85.5 45 q-5.75 6 -11.5 0 q-5.75 6 -11.5 0 Z"/>
     </g>
+    <path d="M14 51 H86 V88 H14 Z" fill="currentColor" opacity=".3"/>
+    <path d="M42 64 H58 V88 H42 Z" fill="currentColor"/>
   </svg>`;
 }
 
@@ -3073,71 +3273,188 @@ function shelfPaint(ph, item){
   ph.appendChild(g);
 }
 
-/* Where Click It starts: every shop on it. A customer picks one and
+/* Where Parade starts: every shop on it. A customer picks one and
    everything after that \u2014 shelves, basket, orders, messages \u2014
    belongs to that shop alone. */
 function viewStores(){
   const f=document.createDocumentFragment();
+  const F=S.filt||(S.filt={mode:"deliver",kind:"",open:false,free:false,
+                           sort:"near",q:""});
+  const pc=S.pc;
+
   const top=el("div","top");
   const brow=el("div","brow slim");
   const bmark=el("div","bmark"); bmark.innerHTML=logoSVG(26);
   brow.append(bmark, el("div","bword",esc(APP_NAME.toUpperCase())),
               el("div","bspace"), themeBtn(), cornerBar());
   top.appendChild(brow);
-  top.appendChild(el("h1","sl-h","Where are you shopping?"));
-  top.appendChild(el("p","sl-s","Pick a shop to see what's on its shelves."));
+
+  /* The one question that decides everything below it. */
+  top.appendChild(el("h1","sl-h", pc ? "Shops near you" : "Where are we delivering?"));
+  if(!pc) top.appendChild(el("p","sl-s",
+    "Pop your postcode in and we'll show the shops that reach you."));
+
+  const pcrow=el("form","pcrow");
+  const pin=el("span","pc-pin"); pin.innerHTML=ic("pin",17); pcrow.appendChild(pin);
+  const pci=el("input","pc-in");
+  pci.type="text"; pci.placeholder="e.g. RM8 2NT";
+  pci.value = S.pcDraft!=null ? S.pcDraft : (pc ? pc.pc : "");
+  pci.setAttribute("autocomplete","postal-code");
+  pci.setAttribute("aria-label","Your postcode");
+  pci.oninput=()=>{ S.pcDraft=pci.value; S.pcErr=""; };
+  pci.onfocus=()=>{ if(S.pcDraft==null) S.pcDraft=pci.value; };
+  pcrow.appendChild(pci);
+  const pcgo=el("button","pc-go", S.pcBusy ? "…" : (pc?"Change":"Find shops"));
+  pcgo.type="submit"; pcgo.disabled=S.pcBusy;
+  pcrow.appendChild(pcgo);
+  pcrow.onsubmit=async (e)=>{
+    e.preventDefault();
+    const raw=(S.pcDraft||"").trim();
+    if(!raw) return;
+    S.pcBusy=true; S.pcErr=""; render();
+    const r=await pcLookup(raw);
+    S.pcBusy=false;
+    if(!r.ok){ S.pcErr=r.why; render(); return; }
+    S.pc={pc:r.pc, town:r.town, lat:r.lat, lng:r.lng};
+    savePC(S.pc); S.pcDraft=null;
+    if(S.stores) measure(S.stores, S.pc);
+    render();
+  };
+  top.appendChild(pcrow);
+  if(S.pcErr) top.appendChild(el("p","pc-err",esc(S.pcErr)));
+  if(pc){
+    const line=el("p","pc-at");
+    line.appendChild(el("span",null, pc.town
+      ? `Shops that deliver to ${pc.town}`
+      : "Shops that deliver to you"));
+    const clr=el("button","pc-clr","Show all");
+    clr.onclick=()=>{ S.pc=null; S.pcDraft=null; savePC(null);
+                      if(S.stores) measure(S.stores,null); render(); };
+    line.appendChild(clr);
+    top.appendChild(line);
+  }
   f.appendChild(top);
 
-  if(!S.stores){
-    f.appendChild(el("p","ro","Finding shops\u2026"));
-    return f;
-  }
-  if(!S.stores.length){
-    f.appendChild(el("p","ro","No shops yet."));
-    return f;
-  }
+  if(!S.stores){ f.appendChild(el("p","ro","Finding shops…")); return f; }
 
-  const list=el("div","sl-list");
-  S.stores.forEach((st,ix)=>{
-    const a=aislePack()[ix % AISLE.length];
-    const known=("open" in st);
-    const open=known ? faceOpen(st) : null;
-    const card=el("button","scard"+(open===false?" sc-shut":""));
-
-    /* the shop's own strip of colour, with its initial standing in for
-       the photograph it has not got */
-    const art=el("span","sc-art");
-    art.style.background=`linear-gradient(135deg, ${a.tint}, ${a.wash})`;
-    art.innerHTML=`<em style="color:${a.ink}">${esc((st.name||"?").slice(0,1).toUpperCase())}</em>`;
-    if(open!==null) art.appendChild(el("i","sc-pill"+(open?" on":""), open?"Open":"Closed"));
-    card.appendChild(art);
-
-    const body=el("span","sc-b");
-    const row=el("span","sc-top");
-    row.appendChild(el("span","sc-n",esc(st.name)));
-    body.appendChild(row);
-    if(st.address) body.appendChild(el("span","sc-a",esc(st.address)));
-
-    /* how you get it, how long, how much \u2014 what the choice is made on */
-    if(known){
-      const facts=el("span","sc-f");
-      if(st.deliver){
-        facts.appendChild(el("span","sc-t",
-          `${ic("van",13)}${st.mins?esc(st.mins):"Delivery"}`));
-        facts.appendChild(el("span","sc-t",
-          st.from ? `${money(st.from)} delivery` : "Free delivery"));
-        if(st.min>0) facts.appendChild(el("span","sc-t",`${money(st.min)} min`));
-      }
-      if(st.collect) facts.appendChild(el("span","sc-t",`${ic("bag",13)}Collection`));
-      if(!st.deliver && !st.collect) facts.appendChild(el("span","sc-t","Not taking orders"));
-      body.appendChild(facts);
-    }
-    card.appendChild(body);
-    card.onclick=()=>enterStore(st);
-    list.appendChild(card);
+  /* delivery or collection, before anything else is filtered */
+  const seg=el("div","sl-seg");
+  [["deliver","Delivery"],["collect","Collection"]].forEach(([v,nm])=>{
+    const b=el("button","sgb"+(F.mode===v?" on":""),esc(nm));
+    b.setAttribute("aria-pressed",F.mode===v?"true":"false");
+    b.onclick=()=>{ F.mode=v; render(); };
+    seg.appendChild(b);
   });
-  f.appendChild(list);
+  f.appendChild(seg);
+
+  /* what kind of shop */
+  const used=new Set();
+  S.stores.forEach(st=>(st.kinds||[]).forEach(k=>used.add(k)));
+  if(used.size){
+    const chips=el("div","sl-kinds");
+    const all=el("button","kch"+(F.kind?"":" on"),"All");
+    all.onclick=()=>{ F.kind=""; render(); };
+    chips.appendChild(all);
+    KINDS.filter(([k])=>used.has(k)).forEach(([k,nm])=>{
+      const b=el("button","kch"+(F.kind===k?" on":""),esc(nm));
+      b.onclick=()=>{ F.kind = F.kind===k ? "" : k; render(); };
+      chips.appendChild(b);
+    });
+    f.appendChild(chips);
+  }
+
+  /* the narrow switches, and how the list is ordered */
+  const tools=el("div","sl-tools");
+  const tog=(on,label,fn)=>{
+    const b=el("button","tgb"+(on?" on":""),esc(label));
+    b.setAttribute("aria-pressed",on?"true":"false");
+    b.onclick=fn; tools.appendChild(b);
+  };
+  tog(F.open,"Open now",()=>{ F.open=!F.open; render(); });
+  if(F.mode==="deliver") tog(F.free,"Free delivery",()=>{ F.free=!F.free; render(); });
+  const sortb=el("button","tgb sortb");
+  sortb.innerHTML=`${esc((SORTS.find(x=>x[0]===F.sort)||SORTS[0])[1])} ${ic("chev",13)}`;
+  sortb.onclick=()=>{ const ks=SORTS.map(x=>x[0]);
+                      F.sort=ks[(ks.indexOf(F.sort)+1)%ks.length]; render(); };
+  tools.appendChild(sortb);
+  f.appendChild(tools);
+
+  /* search, across names and shop types */
+  const sr=el("div","sl-srch");
+  sr.innerHTML=ic("search",16);
+  const si=el("input"); si.type="search"; si.placeholder="Search shops";
+  si.value=F.q; si.setAttribute("aria-label","Search shops");
+  si.oninput=()=>{ F.q=si.value; paintList(); };
+  sr.appendChild(si);
+  f.appendChild(sr);
+
+  const count=el("p","sl-count");
+  const list=el("div","sl-list");
+  f.appendChild(count); f.appendChild(list);
+
+  function paintList(){
+    const shown=sortStores(filterStores(S.stores,F), F.sort);
+    count.textContent = shown.length
+      ? `${shown.length} shop${shown.length>1?"s":""}`+(pc?` near ${pc.pc}`:"")
+      : "";
+    list.textContent="";
+    if(!shown.length){
+      const none=el("div","sl-none");
+      none.appendChild(el("p","ro", pc
+        ? "No shops reach that postcode yet."
+        : "Nothing matches those filters."));
+      if(F.kind||F.open||F.free||F.q){
+        const r=el("button","btn ghost sm","Clear filters");
+        r.onclick=()=>{ F.kind="";F.open=false;F.free=false;F.q="";render(); };
+        none.appendChild(r);
+      }
+      list.appendChild(none);
+      return;
+    }
+    shown.forEach((st,ix)=>storeCard(list, st, ix));
+  }
+  paintList();
   return f;
+}
+
+/* One shop, as a card: the picture strip, then the handful of facts the
+   choice actually turns on. */
+function storeCard(list, st, ix){
+  const a=aislePack()[ix % AISLE.length];
+  const known=("open" in st);
+  const open=known ? faceOpen(st) : null;
+  const card=el("button","scard"+(open===false?" sc-shut":""));
+
+  const art=el("span","sc-art");
+  art.style.background=`linear-gradient(135deg, ${a.tint}, ${a.wash})`;
+  art.innerHTML=`<em style="color:${a.ink}">${esc((st.name||"?").slice(0,1).toUpperCase())}</em>`;
+  if(open!==null) art.appendChild(el("i","sc-pill"+(open?" on":""), open?"Open":"Closed"));
+  if(st.miles!=null) art.appendChild(el("i","sc-far",milesWord(st.miles)));
+  card.appendChild(art);
+
+  const body=el("span","sc-b");
+  const row=el("span","sc-top");
+  row.appendChild(el("span","sc-n",esc(st.name)));
+  body.appendChild(row);
+  if(st.kinds&&st.kinds.length)
+    body.appendChild(el("span","sc-a",esc(st.kinds.map(kindName).join(" · "))));
+  else if(st.address) body.appendChild(el("span","sc-a",esc(st.address)));
+
+  if(known){
+    const facts=el("span","sc-f");
+    if(st.deliver){
+      facts.appendChild(el("span","sc-t",`${ic("van",13)}${st.mins?esc(st.mins):"Delivery"}`));
+      facts.appendChild(el("span","sc-t",
+        st.from ? `${money(st.from)} delivery` : "Free delivery"));
+      if(st.min>0) facts.appendChild(el("span","sc-t",`${money(st.min)} min`));
+    }
+    if(st.collect) facts.appendChild(el("span","sc-t",`${ic("bag",13)}Collection`));
+    if(!st.deliver && !st.collect) facts.appendChild(el("span","sc-t","Not taking orders"));
+    body.appendChild(facts);
+  }
+  card.appendChild(body);
+  card.onclick=()=>enterStore(st);
+  list.appendChild(card);
 }
 
 function viewShop(){
@@ -4678,21 +4995,32 @@ function leaveStore(){
 async function findStores(){
   S.stores=null; render();
   const list=await loadStores();
-  S.stores=list; render();                       /* names first, so it is not blank */
-  const faces=await Promise.all(list.map(storeFace));
-  S.stores=faces; render();                      /* then what each one is offering */
+  S.stores=measure(list, S.pc); render();        /* names first, so it is not blank */
+  const [faces]=await Promise.all([
+    Promise.all(list.map(storeFace)),
+    fillPoints(list),
+  ]);
+  faces.forEach((fc,i)=>{ fc.lat=list[i].lat; fc.lng=list[i].lng; });
+  S.stores=measure(faces, S.pc); render();       /* then what each one is offering */
 }
 
 (async ()=>{
   let want=""; try{ want=localStorage.getItem("clickit.store")||""; }catch(e){}
+  S.pc=loadPC();
   if(!cloudOn()){ setStore(EXAMPLE); S.screen="shop"; render(); return; }
   const list=await loadStores();
-  S.stores=list;
+  S.stores=measure(list, S.pc);
   const found = want ? list.find(x=>x.id===want) : null;
   if(found){ setStore(found); S.screen="shop"; render(); refresh(); return; }
   S.screen="stores"; render();
-  /* then fill each card in with what that shop is actually offering */
-  S.stores=await Promise.all(list.map(storeFace));
+  /* then fill each card in with what that shop is offering, and work out
+     how far away it is \u2014 both in the background, so the names show first */
+  const [faces]=await Promise.all([
+    Promise.all(list.map(storeFace)),
+    fillPoints(list),
+  ]);
+  faces.forEach((fc,i)=>{ fc.lat=list[i].lat; fc.lng=list[i].lng; });
+  S.stores=measure(faces, S.pc);
   render();
 })();
 
