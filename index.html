@@ -2106,7 +2106,7 @@ const orderNow = ()=> takingOrders();
 const mayCollect = ()=> collectOn() || (canPre() && preCollect());
 const mayDeliver = ()=> deliverOn() || (canPre() && preDeliver());
 
-const BUILD="4 Dec 09:20";
+const BUILD="4 Dec 09:40";
 const BANDS_DEFAULT=[{mi:1.5,fee:1.49},{mi:2,fee:1.79},{mi:3,fee:1.99}];
 const DELIV={on:false, fee:1.49, bag:0.20, collect:0.50, min:0, area:"", mins:"",
              bands:BANDS_DEFAULT.slice()};
@@ -2309,47 +2309,20 @@ function cornerBar(){
 let logoN=0;
 function logoSVG(size){
   const id="ci"+(++logoN);
-  /* A pointer with the little rays a tap makes. It is what the app is
-     called and what you do with it, and it still reads at 22 pixels. */
+  /* Click It: a shop bag with the cursor cut clean out of it. The fold
+     across the top is what keeps it a bag and not a padlock. */
   return `<svg viewBox="0 0 100 100" width="${size}" height="${size}" fill="none" aria-hidden="true">
-    <rect x="4" y="4" width="92" height="92" rx="24" fill="currentColor" opacity=".14"/>
-    <path d="M36 24 L36 72 L47.6 60.6 L55 77.5 L64 73.5 L56.8 57 L73 55.5 Z"
-          fill="currentColor"/>
-    <path d="M74 30 L80 24 M74 41 H82 M70 22 L73 15" stroke="currentColor"
-          stroke-width="6" stroke-linecap="round"/>
-  </svg>`;
-}
-function shopfrontSVG(size){
-  const id="se"+(++logoN);
-  const big = size >= 36;
-  if(big) return `<svg viewBox="0 0 100 100" width="${size}" height="${size}" fill="none" aria-hidden="true">
-    <defs>
-      <mask id="st${id}"><rect width="100" height="100" fill="#fff"/>
-        <path d="M69 20 L65 48 M53 20 L49 48 M37 20 L33 48" stroke="#000" stroke-width="7"/></mask>
-      <mask id="se${id}"><rect width="100" height="100" fill="#fff"/>
-        <text x="50" y="80" text-anchor="middle" font-family="Instrument Sans, system-ui, sans-serif"
-              font-size="23" font-weight="700" fill="#000">SE</text></mask>
-    </defs>
-    <rect x="11" y="15" width="78" height="7.5" rx="3.75" fill="currentColor"/>
-    <g mask="url(#st${id})">
-      <path d="M14 23 H86 L81 42 q-8 7 -16 0 q-8 7 -16 0 q-8 7 -16 0 q-8 7 -16 0 Z" fill="currentColor"/>
+    <rect x="2" y="2" width="96" height="96" rx="25" fill="currentColor" opacity=".14"/>
+    <mask id="cm${id}">
+      <rect width="100" height="100" fill="#fff"/>
+      <g transform="translate(40 50) scale(.72)">
+        <path d="M0 0 L0 38 L9 29 L15 42 L22 39 L16 26 L28 25 Z" fill="#000"/>
+      </g>
+    </mask>
+    <g mask="url(#cm${id})" fill="currentColor">
+      <path d="M32 16 H68 L84 38 H16 Z"/>
+      <path d="M14 40 H86 V80 a10 10 0 0 1 -10 10 H24 a10 10 0 0 1 -10 -10 Z"/>
     </g>
-    <g mask="url(#se${id})">
-      <rect x="23" y="55" width="54" height="32" rx="7" stroke="currentColor" stroke-width="6.5" fill="none"/>
-    </g>
-    <text x="50" y="80" text-anchor="middle" font-family="Instrument Sans, system-ui, sans-serif"
-          font-size="23" font-weight="700" fill="currentColor">SE</text>
-  </svg>`;
-  /* small sizes: the window frame would close up, so the SE stands on its own */
-  return `<svg viewBox="0 0 100 100" width="${size}" height="${size}" fill="none" aria-hidden="true">
-    <defs><mask id="st${id}"><rect width="100" height="100" fill="#fff"/>
-      <path d="M70 16 L66 50 M50 16 L46 50 M30 16 L26 50" stroke="#000" stroke-width="8"/></mask></defs>
-    <rect x="7" y="12" width="86" height="9" rx="4.5" fill="currentColor"/>
-    <g mask="url(#st${id})">
-      <path d="M10 21 H90 L84 45 q-9 8 -18.5 0 q-9 8 -18.5 0 q-9 8 -18.5 0 Z" fill="currentColor"/>
-    </g>
-    <text x="50" y="92" text-anchor="middle" font-family="Instrument Sans, system-ui, sans-serif"
-          font-size="38" font-weight="700" fill="currentColor">SE</text>
   </svg>`;
 }
 
@@ -2784,7 +2757,7 @@ function statusToast({title, body, code, kind}){
 
 /* the message the shop receives */
 function orderText(){
-  const L=["SMART EXPRESS ORDER "+S.code,
+  const L=[(STORE.name||APP_NAME).toUpperCase()+" ORDER "+S.code,
            "Name: "+S.name,
            S.phone?("Phone: "+S.phone):"",
            wantsDeliv()?("DELIVERY TO: "+[S.address,S.postcode].filter(Boolean).join(", ")):"",
@@ -4161,7 +4134,8 @@ function findUsTop(){
   }
   if(textNumber()){
     const live=S.orders?.filter(ACTIVE)[0];
-    const body=encodeURIComponent(live ? `Hello, about my Smart Express order ${live.code}: ` : "Hello Smart Express, ");
+    const shop=STORE.name||"";
+    const body=encodeURIComponent(live ? `Hello, about my ${shop} order ${live.code}: ` : `Hello ${shop}, `);
     const m=el("a","tc-btn",ic("chat",16)+" Message");
     m.href=`sms:${textNumber()}?&body=${body}`; row.appendChild(m);
   }
@@ -4201,7 +4175,7 @@ function findUs(compact){
     row.appendChild(m);
   } else if(textNumber()){
     const m=el("a","fbtn",ic("chat",16)+" Message the shop");
-    m.href=`sms:${textNumber()}?&body=${encodeURIComponent("Hello Smart Express, ")}`;
+    m.href=`sms:${textNumber()}?&body=${encodeURIComponent("Hello "+(STORE.name||"")+", ")}`;
     row.appendChild(m);
   }
   wrap.appendChild(row);

@@ -124,10 +124,17 @@
   }
   .brand{display:flex;align-items:center;gap:10px;padding:11px 0 8px}
   .brand .logo{color:var(--amber);line-height:0;display:inline-flex}
+  .brand .brandtxt{display:flex;flex-direction:column;gap:1px;min-width:0}
   .brand .mark{
     font-family:"Archivo",system-ui,sans-serif;
     font-weight:800;font-stretch:112%;
     font-size:14px;letter-spacing:.04em;color:var(--amber);
+    line-height:1.1;
+  }
+  .brand .shopname{
+    font-size:11.5px;font-weight:600;color:var(--text3);
+    line-height:1.1;letter-spacing:.01em;
+    max-width:46vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
   }
   .brand .bell{
     margin-left:auto;width:38px;height:38px;border-radius:11px;
@@ -979,7 +986,7 @@
 
 <header>
   <div class="wrap brand">
-    <span class="logo" id="brandLogo"></span><span class="mark" id="brandMark"></span>
+    <span class="logo" id="brandLogo"></span><span class="brandtxt"><span class="mark">CLICK IT</span><span class="shopname" id="brandShop" hidden></span></span>
     <button class="tgl" id="tglCollect" hidden></button>
     <button class="tgl" id="tglDeliver" hidden></button>
     <button class="bell" id="bell" aria-label="Turn on alerts"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></button>
@@ -2325,47 +2332,20 @@ function shopSignOut(){
 let logoN=0;
 function logoSVG(size){
   const id="ci"+(++logoN);
-  /* A pointer with the little rays a tap makes \u2014 the same mark the
-     customers' app wears, so the two read as one thing. */
+  /* Click It: a shop bag with the cursor cut clean out of it. The fold
+     across the top is what keeps it a bag and not a padlock. */
   return `<svg viewBox="0 0 100 100" width="${size}" height="${size}" fill="none" aria-hidden="true">
-    <rect x="4" y="4" width="92" height="92" rx="24" fill="currentColor" opacity=".14"/>
-    <path d="M36 24 L36 72 L47.6 60.6 L55 77.5 L64 73.5 L56.8 57 L73 55.5 Z"
-          fill="currentColor"/>
-    <path d="M74 30 L80 24 M74 41 H82 M70 22 L73 15" stroke="currentColor"
-          stroke-width="6" stroke-linecap="round"/>
-  </svg>`;
-}
-function shopfrontSVG(size){
-  const id="se"+(++logoN);
-  const big = size >= 36;
-  if(big) return `<svg viewBox="0 0 100 100" width="${size}" height="${size}" fill="none" aria-hidden="true">
-    <defs>
-      <mask id="st${id}"><rect width="100" height="100" fill="#fff"/>
-        <path d="M69 20 L65 48 M53 20 L49 48 M37 20 L33 48" stroke="#000" stroke-width="7"/></mask>
-      <mask id="se${id}"><rect width="100" height="100" fill="#fff"/>
-        <text x="50" y="80" text-anchor="middle" font-family="Instrument Sans, system-ui, sans-serif"
-              font-size="23" font-weight="700" fill="#000">SE</text></mask>
-    </defs>
-    <rect x="11" y="15" width="78" height="7.5" rx="3.75" fill="currentColor"/>
-    <g mask="url(#st${id})">
-      <path d="M14 23 H86 L81 42 q-8 7 -16 0 q-8 7 -16 0 q-8 7 -16 0 q-8 7 -16 0 Z" fill="currentColor"/>
+    <rect x="2" y="2" width="96" height="96" rx="25" fill="currentColor" opacity=".14"/>
+    <mask id="cm${id}">
+      <rect width="100" height="100" fill="#fff"/>
+      <g transform="translate(40 50) scale(.72)">
+        <path d="M0 0 L0 38 L9 29 L15 42 L22 39 L16 26 L28 25 Z" fill="#000"/>
+      </g>
+    </mask>
+    <g mask="url(#cm${id})" fill="currentColor">
+      <path d="M32 16 H68 L84 38 H16 Z"/>
+      <path d="M14 40 H86 V80 a10 10 0 0 1 -10 10 H24 a10 10 0 0 1 -10 -10 Z"/>
     </g>
-    <g mask="url(#se${id})">
-      <rect x="23" y="55" width="54" height="32" rx="7" stroke="currentColor" stroke-width="6.5" fill="none"/>
-    </g>
-    <text x="50" y="80" text-anchor="middle" font-family="Instrument Sans, system-ui, sans-serif"
-          font-size="23" font-weight="700" fill="currentColor">SE</text>
-  </svg>`;
-  /* small sizes: the window frame would close up, so the SE stands on its own */
-  return `<svg viewBox="0 0 100 100" width="${size}" height="${size}" fill="none" aria-hidden="true">
-    <defs><mask id="st${id}"><rect width="100" height="100" fill="#fff"/>
-      <path d="M70 16 L66 50 M50 16 L46 50 M30 16 L26 50" stroke="#000" stroke-width="8"/></mask></defs>
-    <rect x="7" y="12" width="86" height="9" rx="4.5" fill="currentColor"/>
-    <g mask="url(#st${id})">
-      <path d="M10 21 H90 L84 45 q-9 8 -18.5 0 q-9 8 -18.5 0 q-9 8 -18.5 0 Z" fill="currentColor"/>
-    </g>
-    <text x="50" y="92" text-anchor="middle" font-family="Instrument Sans, system-ui, sans-serif"
-          font-size="38" font-weight="700" fill="currentColor">SE</text>
   </svg>`;
 }
 
@@ -3469,8 +3449,12 @@ const bl=$("#brandLogo"); if(bl) bl.innerHTML=logoSVG(22);
 /* the header names the shop you are running, or the app before you are
    running one */
 function drawBrand(){
-  const m=$("#brandMark"); if(!m) return;
-  m.textContent = (inStore() && STORE.name ? STORE.name : APP_NAME).toUpperCase();
+  /* The bar always says Click It. The shop you are running sits under it,
+     so nobody mistakes one shop's name for the app's. */
+  const n=$("#brandShop"); if(!n) return;
+  const name = inStore() ? (STORE.name||"") : "";
+  n.textContent = name;
+  n.hidden = !name;
 }
 drawBrand();
 bellState();
@@ -3550,7 +3534,7 @@ function chrome(){
 }
 
 
-const BUILD="4 Dec 09:20";
+const BUILD="4 Dec 09:40";
 function locked(){ return cloudOn() && (!signedIn() || ME.revoked); }
 
 function render(){
