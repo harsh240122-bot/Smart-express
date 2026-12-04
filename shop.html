@@ -979,7 +979,7 @@
 
 <header>
   <div class="wrap brand">
-    <span class="logo" id="brandLogo"></span><span class="mark">SMART EXPRESS</span>
+    <span class="logo" id="brandLogo"></span><span class="mark" id="brandMark"></span>
     <button class="tgl" id="tglCollect" hidden></button>
     <button class="tgl" id="tglDeliver" hidden></button>
     <button class="bell" id="bell" aria-label="Turn on alerts"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></button>
@@ -2324,6 +2324,18 @@ function shopSignOut(){
 /* Smart Express mark: a shop bag with a double chevron cut out of it. */
 let logoN=0;
 function logoSVG(size){
+  const id="ci"+(++logoN);
+  /* A pointer with the little rays a tap makes \u2014 the same mark the
+     customers' app wears, so the two read as one thing. */
+  return `<svg viewBox="0 0 100 100" width="${size}" height="${size}" fill="none" aria-hidden="true">
+    <rect x="4" y="4" width="92" height="92" rx="24" fill="currentColor" opacity=".14"/>
+    <path d="M36 24 L36 72 L47.6 60.6 L55 77.5 L64 73.5 L56.8 57 L73 55.5 Z"
+          fill="currentColor"/>
+    <path d="M74 30 L80 24 M74 41 H82 M70 22 L73 15" stroke="currentColor"
+          stroke-width="6" stroke-linecap="round"/>
+  </svg>`;
+}
+function shopfrontSVG(size){
   const id="se"+(++logoN);
   const big = size >= 36;
   if(big) return `<svg viewBox="0 0 100 100" width="${size}" height="${size}" fill="none" aria-hidden="true">
@@ -3454,6 +3466,13 @@ function bellState(){
   if(dot) { dot.textContent=n>9?"9+":String(n); dot.hidden=!n; }
 }
 const bl=$("#brandLogo"); if(bl) bl.innerHTML=logoSVG(22);
+/* the header names the shop you are running, or the app before you are
+   running one */
+function drawBrand(){
+  const m=$("#brandMark"); if(!m) return;
+  m.textContent = (inStore() && STORE.name ? STORE.name : APP_NAME).toUpperCase();
+}
+drawBrand();
 bellState();
 function toast(msg){
   const t=el("div","toast",esc(msg)); $("#toasts").appendChild(t);
@@ -3531,10 +3550,11 @@ function chrome(){
 }
 
 
-const BUILD="4 Dec 09:05";
+const BUILD="4 Dec 09:20";
 function locked(){ return cloudOn() && (!signedIn() || ME.revoked); }
 
 function render(){
+  drawBrand();
   chrome();
   bellState();
   openPillState();

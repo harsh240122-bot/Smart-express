@@ -1013,23 +1013,39 @@
     letter-spacing:-.02em;color:var(--text);
   }
   .sl-s{margin:6px 0 0;font-size:14px;color:var(--text3)}
-  .sl-list{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+  .sl-list{display:flex;flex-direction:column;gap:12px;margin-top:16px}
   .scard{
-    display:flex;align-items:center;gap:13px;width:100%;text-align:left;cursor:pointer;
-    padding:12px;border-radius:16px;background:var(--card);
-    border:1px solid var(--edge);box-shadow:var(--shadow);color:inherit;
+    display:block;width:100%;text-align:left;cursor:pointer;padding:0;overflow:hidden;
+    border-radius:18px;background:var(--card);border:1px solid var(--edge);
+    box-shadow:var(--shadow);color:inherit;
   }
-  .scard:active{transform:scale(.99)}
+  .scard:active{transform:scale(.995)}
+  .scard.sc-shut .sc-art{filter:saturate(.45)}
+  .scard.sc-shut .sc-n{color:var(--text2)}
   .sc-art{
-    flex:0 0 auto;width:56px;height:56px;border-radius:14px;display:grid;place-items:center;
+    position:relative;display:grid;place-items:center;height:92px;width:100%;
   }
   .sc-art em{font-style:normal;font-family:"Archivo",system-ui,sans-serif;
-             font-weight:800;font-stretch:112%;font-size:26px}
-  .sc-b{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-  .sc-n{font-size:16px;font-weight:700;letter-spacing:-.012em;color:var(--text)}
+             font-weight:800;font-stretch:112%;font-size:42px;opacity:.55}
+  .sc-pill{
+    position:absolute;right:10px;top:10px;padding:4px 10px;border-radius:999px;
+    font-style:normal;font-size:11.5px;font-weight:800;
+    background:rgba(16,22,18,.82);color:#FCA5A5;
+  }
+  .sc-pill.on{background:#fff;color:#0B7D3B}
+  .sc-b{display:flex;flex-direction:column;gap:3px;padding:12px 14px 14px}
+  .sc-top{display:flex;align-items:center;gap:8px;min-width:0}
+  .sc-n{font-size:17px;font-weight:800;letter-spacing:-.016em;color:var(--text);
+        overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .sc-a{font-size:12.5px;color:var(--text3);line-height:1.35;
         overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .sc-go{flex:0 0 auto;color:var(--text3);display:grid;place-items:center}
+  .sc-f{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+  .sc-t{
+    display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:999px;
+    font-size:12px;font-weight:600;color:var(--text2);
+    background:var(--glass);border:1px solid var(--edge);
+  }
+  .sc-t .ic{opacity:.75}
 
   /* the shop, led with the way a takeaway app leads with a kitchen */
   .hero{
@@ -1484,6 +1500,47 @@ const baseFor = (o)=>{
   return `${ROOT()}/stores/${encodeURIComponent(st.id)}`;
 };
 const stampStore = ()=> ({id:STORE.id, name:STORE.name, legacy:!!STORE.legacy});
+
+/* What one shop looks like from outside: open or shut, how it hands
+   things over, what it costs. Read straight from that shop's own
+   settings so the list never disagrees with the shop itself. */
+async function storeFace(st){
+  const base = st.legacy ? ROOT() : `${ROOT()}/stores/${encodeURIComponent(st.id)}`;
+  const out={...st, open:null, collect:true, deliver:false, mins:"", from:null,
+             min:0, hours:null, shutUntil:0};
+  try{
+    const r=await fetch(`${base}/status/_shop?key=${CLOUD.apiKey}`);
+    if(!r.ok) return out;
+    const d=fsDoc(await r.json());
+    out.collect = d.open!==false;
+    out.deliver = d.deliveryOn===true;
+    out.mins    = d.deliveryMins||"";
+    out.min     = Number(d.deliveryMin)||0;
+    out.shutUntil = Number(d.shutUntil)||0;
+    const bag=Number(d.bagFee)||0;
+    let from=Number(d.deliveryFee)||0;
+    try{ const bs=JSON.parse(d.bandsJson||"null");
+         if(Array.isArray(bs)&&bs.length) from=Number(bs[0].fee)||from; }catch(e){}
+    out.from = out.deliver ? from+bag : null;
+    try{ const w=JSON.parse(d.hoursJson||"null");
+         if(Array.isArray(w)&&w.length===7) out.hours=w; }catch(e){}
+  }catch(e){}
+  return out;
+}
+/* is this shop taking orders right this minute */
+function faceOpen(f){
+  if(f.shutUntil && Date.now()<f.shutUntil) return false;
+  if(!f.collect && !f.deliver) return false;
+  if(!f.hours) return true;
+  const d=new Date(), day=f.hours[(d.getDay()+6)%7];
+  if(!day || !day.on) return false;
+  const now=d.getHours()*60+d.getMinutes();
+  const p=(t)=>{ const m=/^(\d{1,2}):(\d{2})$/.exec(String(t||"")); 
+                 return m? Number(m[1])*60+Number(m[2]) : null; };
+  const a=p(day.from), b=p(day.to);
+  if(a==null||b==null) return true;
+  return b>a ? (now>=a && now<b) : (now>=a || now<b);
+}
 
 /* Every shop on Click It. Read without signing in, because choosing
    where to shop comes before having an account. */
@@ -2049,7 +2106,7 @@ const orderNow = ()=> takingOrders();
 const mayCollect = ()=> collectOn() || (canPre() && preCollect());
 const mayDeliver = ()=> deliverOn() || (canPre() && preDeliver());
 
-const BUILD="4 Dec 09:05";
+const BUILD="4 Dec 09:20";
 const BANDS_DEFAULT=[{mi:1.5,fee:1.49},{mi:2,fee:1.79},{mi:3,fee:1.99}];
 const DELIV={on:false, fee:1.49, bag:0.20, collect:0.50, min:0, area:"", mins:"",
              bands:BANDS_DEFAULT.slice()};
@@ -3070,17 +3127,39 @@ function viewStores(){
   const list=el("div","sl-list");
   S.stores.forEach((st,ix)=>{
     const a=aislePack()[ix % AISLE.length];
-    const card=el("button","scard");
+    const known=("open" in st);
+    const open=known ? faceOpen(st) : null;
+    const card=el("button","scard"+(open===false?" sc-shut":""));
+
+    /* the shop's own strip of colour, with its initial standing in for
+       the photograph it has not got */
     const art=el("span","sc-art");
-    art.style.background=`linear-gradient(140deg, ${a.tint}, ${a.wash})`;
+    art.style.background=`linear-gradient(135deg, ${a.tint}, ${a.wash})`;
     art.innerHTML=`<em style="color:${a.ink}">${esc((st.name||"?").slice(0,1).toUpperCase())}</em>`;
+    if(open!==null) art.appendChild(el("i","sc-pill"+(open?" on":""), open?"Open":"Closed"));
     card.appendChild(art);
+
     const body=el("span","sc-b");
-    body.appendChild(el("span","sc-n",esc(st.name)));
+    const row=el("span","sc-top");
+    row.appendChild(el("span","sc-n",esc(st.name)));
+    body.appendChild(row);
     if(st.address) body.appendChild(el("span","sc-a",esc(st.address)));
-    if(st.blurb)   body.appendChild(el("span","sc-a",esc(st.blurb)));
+
+    /* how you get it, how long, how much \u2014 what the choice is made on */
+    if(known){
+      const facts=el("span","sc-f");
+      if(st.deliver){
+        facts.appendChild(el("span","sc-t",
+          `${ic("van",13)}${st.mins?esc(st.mins):"Delivery"}`));
+        facts.appendChild(el("span","sc-t",
+          st.from ? `${money(st.from)} delivery` : "Free delivery"));
+        if(st.min>0) facts.appendChild(el("span","sc-t",`${money(st.min)} min`));
+      }
+      if(st.collect) facts.appendChild(el("span","sc-t",`${ic("bag",13)}Collection`));
+      if(!st.deliver && !st.collect) facts.appendChild(el("span","sc-t","Not taking orders"));
+      body.appendChild(facts);
+    }
     card.appendChild(body);
-    card.appendChild(el("span","sc-go",ic("arrow",18)));
     card.onclick=()=>enterStore(st);
     list.appendChild(card);
   });
@@ -4624,19 +4703,23 @@ function leaveStore(){
 }
 async function findStores(){
   S.stores=null; render();
-  S.stores=await loadStores();
-  render();
+  const list=await loadStores();
+  S.stores=list; render();                       /* names first, so it is not blank */
+  const faces=await Promise.all(list.map(storeFace));
+  S.stores=faces; render();                      /* then what each one is offering */
 }
 
 (async ()=>{
   let want=""; try{ want=localStorage.getItem("clickit.store")||""; }catch(e){}
   if(!cloudOn()){ setStore(EXAMPLE); S.screen="shop"; render(); return; }
-  S.stores=await loadStores();
-  const found = want ? S.stores.find(x=>x.id===want) : null;
-  if(found){ setStore(found); S.screen="shop"; }
-  else      { S.screen="stores"; }
+  const list=await loadStores();
+  S.stores=list;
+  const found = want ? list.find(x=>x.id===want) : null;
+  if(found){ setStore(found); S.screen="shop"; render(); refresh(); return; }
+  S.screen="stores"; render();
+  /* then fill each card in with what that shop is actually offering */
+  S.stores=await Promise.all(list.map(storeFace));
   render();
-  if(inStore()) refresh();
 })();
 
 if(cloudOn()){
