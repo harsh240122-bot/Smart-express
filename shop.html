@@ -626,7 +626,7 @@
             transition:transform .28s cubic-bezier(.33,1.2,.5,1)}
   .slide[data-at="1"] .slide-th{transform:translateX(100%)}
   /* ---------- staff sign-in ---------- */
-  body.locked .tabs{display:none}
+  body.locked .tabs, body.bare .tabs{display:none}
   body.locked #view{padding-bottom:28px}
   body.locked .hrow{display:none}
   body.locked .authwrap{margin-top:10px}
@@ -3540,7 +3540,8 @@ function renderMenu(){
 function openPillState(){
   const c=$("#tglCollect"), d=$("#tglDeliver");
   if(!c||!d) return;
-  if(locked()){ c.hidden=true; d.hidden=true; return; }
+  /* nothing to open or close until they are inside a shop */
+  if(locked() || !inStore()){ c.hidden=true; d.hidden=true; return; }
   const mine=can("settings");
 
   const paint=(btn,icon,on,onWord,offWord)=>{
@@ -3668,15 +3669,19 @@ document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>setTab(b.data
 function chrome(){
   paintTabIcons();
   const shut=locked();
+  /* Signed in, but no shop yet \u2014 opening one, or choosing between two.
+     Orders, shelves, alerts and the open/closed switches all belong to a
+     shop, so until there is one the bar carries the name and nothing else. */
+  const bare = shut || !inStore();
   /* the tabs show only what this person can actually open */
   document.querySelectorAll(".tabs button").forEach(b=>{
     b.hidden = shut ? false : !canSee(b.dataset.tab);
   });
 
-
   document.body.classList.toggle("locked", shut);
+  document.body.classList.toggle("bare", bare);
   ["#bell","#moreBtn","#tglCollect","#tglDeliver"].forEach(sel=>{
-    const n=$(sel); if(n) n.hidden=shut; });
+    const n=$(sel); if(n) n.hidden=bare; });
   if(shut){ S.menu=false; S.notesOpen=false;
             document.querySelectorAll(".shmenu,.shshade,#notesPanel").forEach(n=>n.remove()); }
   const live=S.list?.status==="shopping";
@@ -3726,7 +3731,7 @@ function chrome(){
 }
 
 
-const BUILD="4 Dec 10:05";
+const BUILD="4 Dec 10:20";
 function locked(){ return cloudOn() && (!signedIn() || ME.revoked); }
 
 function render(){
