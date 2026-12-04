@@ -546,53 +546,38 @@
       linear-gradient(180deg,#0B0D0F 0%,#101316 52%,#08090B 100%);
   }
   .sp-stage{position:relative;display:grid;justify-items:center;gap:0;padding:0 24px}
-  .sp-front{
-    width:min(178px,46vw);height:auto;display:block;overflow:visible;
-    color:var(--amber);
+  .sp-mark{
+    /* the splash is always a dark field, so the mark takes the night
+       green outright rather than whatever the theme happens to be */
+    width:min(112px,29vw);height:auto;display:block;color:#2FD35C;
+    transform:scale(.72);opacity:0;
+    animation:spMark .52s cubic-bezier(.22,1.3,.36,1) .10s forwards;
   }
+  @keyframes spMark{to{transform:none;opacity:1}}
+  /* the awnings drop in one after another, left to right */
+  .sp-aw{transform:translateY(-13px);opacity:0;
+         animation:spAw .40s cubic-bezier(.25,1.2,.4,1) forwards}
+  .sp-aw.a1{animation-delay:.30s}
+  .sp-aw.a2{animation-delay:.38s}
+  .sp-aw.a3{animation-delay:.46s}
+  @keyframes spAw{to{transform:none;opacity:inherit}}
+  .sp-aw.a2{animation-name:spAw2}
+  @keyframes spAw2{to{transform:none;opacity:.52}}
+  .sp-body{opacity:0;animation:spBody .34s ease .54s forwards}
+  @keyframes spBody{to{opacity:.3}}
+  .sp-door{transform:translateY(10px);opacity:0;
+           animation:spDoor .34s cubic-bezier(.25,1.2,.4,1) .62s forwards}
+  @keyframes spDoor{to{transform:none;opacity:1}}
 
-  /* the bar arrives first, with weight */
-  .sp-bar{
-    fill:#E9EDF0;
-    transform:translateY(-30px);opacity:0;
-    animation:spBar .5s cubic-bezier(.3,.85,.3,1) .1s forwards;
+  /* the lettering is wiped on; the swoosh sweeps under it a beat later */
+  .sp-word{
+    width:min(268px,68vw);height:auto;display:block;margin-top:18px;overflow:visible;
   }
-  @keyframes spBar{to{transform:none;opacity:1}}
+  .sp-wipe{animation:spWipe .62s cubic-bezier(.4,0,.15,1) .74s forwards}
+  @keyframes spWipe{to{width:1010px}}
+  .sp-sweep{animation:spSweep .50s cubic-bezier(.3,0,.2,1) 1.10s forwards}
+  @keyframes spSweep{to{width:1010px}}
 
-  /* then the cloth unrolls out from under it */
-  .sp-cloth{fill:var(--amber)}
-  #spRollR{animation:spRoll .54s cubic-bezier(.35,.75,.3,1) .40s forwards}
-  @keyframes spRoll{from{height:0}to{height:28px}}
-
-  /* the sign draws itself, then lights */
-  .sp-box{stroke:#F2F5F7;animation:spDraw .46s cubic-bezier(.4,.5,.2,1) .68s forwards}
-  @keyframes spDraw{to{stroke-dashoffset:0}}
-  .sp-se{fill:#F2F5F7;opacity:0;animation:spSeIn .26s ease 1.00s forwards}
-  @keyframes spSeIn{to{opacity:1}}
-  /* two stutters, then it holds — the way a tube sign strikes */
-  .sp-sign{animation:spStrike .9s steps(1,end) 1.12s forwards}
-  @keyframes spStrike{
-    0%   {filter:none;opacity:.55}
-    8%   {filter:drop-shadow(0 0 8px rgba(34,197,94,.95));opacity:1}
-    16%  {filter:none;opacity:.5}
-    27%  {filter:drop-shadow(0 0 11px rgba(34,197,94,1));opacity:1}
-    34%  {filter:none;opacity:.6}
-    46%,100%{filter:drop-shadow(0 0 14px rgba(34,197,94,.8))
-             drop-shadow(0 0 30px rgba(34,197,94,.35));opacity:1}
-  }
-  .sp-pool{opacity:0;animation:spPool .6s ease 1.45s forwards}
-  @keyframes spPool{to{opacity:1}}
-
-  /* the name, once the light is on it */
-  .sp-name{display:flex;gap:.03em;justify-content:center;flex-wrap:wrap;margin-top:4px}
-  .sp-name .ch{
-    display:inline-block;color:#fff;letter-spacing:-.008em;
-    font-family:"Archivo",system-ui,sans-serif;font-weight:800;font-stretch:112%;
-    font-size:clamp(1.45rem,6.8vw,2.15rem);line-height:1;
-    opacity:0;transform:translateY(10px);
-    animation:spCh .5s cubic-bezier(.22,.9,.3,1) forwards;
-  }
-  @keyframes spCh{to{opacity:1;transform:none}}
   .sp-sub{
     margin-top:10px;font-size:12.5px;font-weight:700;letter-spacing:.005em;
     color:var(--mint);opacity:0;animation:spSub .5s ease 1.80s forwards;
@@ -1044,9 +1029,11 @@
           background:var(--glass);border-radius:13px}
   .sgb{flex:1;min-height:40px;border:0;border-radius:10px;background:transparent;
        color:var(--text3);font-size:14px;font-weight:700;cursor:pointer;
+       display:flex;align-items:center;justify-content:center;gap:7px;
        transition:background .16s,color .16s}
-  .sgb.on{background:var(--card);color:var(--text);
-          box-shadow:0 2px 8px -4px rgba(0,0,0,.4)}
+  .sgb .ic{flex:0 0 auto}
+  .sgb.on{background:var(--amber);color:var(--onAmber);
+          box-shadow:0 4px 12px -6px rgba(34,197,94,.7)}
 
   .sl-kinds{display:flex;gap:7px;margin-top:13px;overflow-x:auto;
             padding-bottom:3px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
@@ -1414,6 +1401,9 @@
 
 
   @media(prefers-reduced-motion:reduce){*{animation-duration:.001ms!important;transition-duration:.001ms!important}}
+  .bword{display:flex;align-items:center;line-height:0}
+  .bswap span{display:flex;align-items:center;line-height:0}
+  .pword{display:block}
 </style>
 </head>
 <body>
@@ -1432,49 +1422,37 @@
 <div class="splash" id="splash" aria-hidden="true">
   <div class="sp-night"></div>
   <div class="sp-stage">
-    <svg class="sp-front" viewBox="0 0 100 118" aria-hidden="true">
-      <defs>
-        <clipPath id="spRoll"><rect id="spRollR" x="0" y="23" width="100" height="0"/></clipPath>
-        <mask id="spStripes">
-          <rect width="100" height="118" fill="#fff"/>
-          <path d="M69 20 L65 48 M53 20 L49 48 M37 20 L33 48" stroke="#000" stroke-width="7"/>
-        </mask>
-        <radialGradient id="spGlow" cx="0.5" cy="0.5" r="0.5">
-          <stop offset="0" stop-color="#22C55E" stop-opacity=".30"/>
-          <stop offset="55%" stop-color="#22C55E" stop-opacity=".10"/>
-          <stop offset="100%" stop-color="#22C55E" stop-opacity="0"/>
-        </radialGradient>
-      </defs>
 
-      <!-- light the sign throws on the pavement -->
-      <ellipse class="sp-pool" cx="50" cy="104" rx="46" ry="11" fill="url(#spGlow)"/>
-
-      <!-- the awning, unrolled from its bar -->
-      <g clip-path="url(#spRoll)" mask="url(#spStripes)">
-        <path class="sp-cloth"
-              d="M14 23 H86 L81 42 q-8 7 -16 0 q-8 7 -16 0 q-8 7 -16 0 q-8 7 -16 0 Z"/>
+    <!-- the three shopfronts, pressed on like a stamp -->
+    <svg class="sp-mark" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+      <rect class="sp-tile" x="2" y="2" width="96" height="96" rx="25"
+            fill="currentColor" opacity=".14"/>
+      <g fill="currentColor">
+        <path class="sp-aw a1" d="M12 26 H38 L35.5 45 q-5.75 6 -11.5 0 q-5.75 6 -11.5 0 Z"/>
+        <path class="sp-aw a2" d="M37 26 H63 L60.5 45 q-5.75 6 -11.5 0 q-5.75 6 -11.5 0 Z" opacity=".52"/>
+        <path class="sp-aw a3" d="M62 26 H88 L85.5 45 q-5.75 6 -11.5 0 q-5.75 6 -11.5 0 Z"/>
       </g>
-      <rect class="sp-bar" x="11" y="15" width="78" height="7.5" rx="3.75"/>
+      <path class="sp-body" d="M14 51 H86 V88 H14 Z" fill="currentColor" opacity=".3"/>
+      <path class="sp-door" d="M42 64 H58 V88 H42 Z" fill="currentColor"/>
+    </svg>
 
-      <!-- the sign, which flicks on, with the tap that opened it -->
-      <g class="sp-sign">
-        <rect class="sp-box" x="21" y="55" width="58" height="32" rx="7"
-              fill="none" stroke-width="6.5"
-              stroke-dasharray="260" stroke-dashoffset="260"/>
-        <g class="sp-se" transform="translate(-3.5 0)">
-          <path d="M42 63 L42 80 L46.4 75.6 L49.2 82 L52.6 80.5 L49.9 74.3 L56 73.8 Z"
-                fill="currentColor"/>
-          <path class="sp-ray" d="M60 64 L64 60 M60 71 H65.5 M58.5 58.5 L61 55"
-                stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/>
-        </g>
+    <!-- his lettering, wiped on from the left, the swoosh chasing it -->
+    <svg class="sp-word" viewBox="0 0 1000 260" fill="none" aria-hidden="true">
+      <defs>
+        <clipPath id="spWipe"><rect class="sp-wipe" x="0" y="-20" width="0" height="300"/></clipPath>
+        <clipPath id="spSweep"><rect class="sp-sweep" x="0" y="0" width="0" height="260"/></clipPath>
+      </defs>
+      <g clip-path="url(#spWipe)">
+        <path d="M817 0Q797 0 795 1Q793 2 792 4Q790 6 784 36L779 67L774 63Q769 59 761 56Q753 53 748 52Q742 51 732 52Q721 53 712 56Q704 58 697 62Q690 66 681 74Q673 82 669 87Q665 93 662 98Q660 103 656 113Q653 123 652 133Q650 142 651 148Q651 153 653 161Q655 168 658 173Q660 179 668 187Q675 195 678 197Q682 199 692 203Q702 207 712 208Q722 209 731 207Q739 205 745 202Q750 199 756 195L763 190L762 196Q762 201 763 203Q765 204 783 204Q802 204 804 202Q807 200 819 134Q832 68 832 61Q833 54 837 32Q842 11 842 8Q842 5 839 3Q837 0 817 0Z M104 7Q56 7 54 7Q52 8 49 12Q46 15 23 121Q0 226 0 229Q0 232 2 233Q3 235 5 235Q8 235 27 230Q46 225 49 223Q52 222 55 220Q57 217 58 214Q59 211 62 195Q65 178 68 167L71 155L102 155Q133 155 141 153Q150 152 156 149Q163 147 168 144Q173 141 178 138Q184 135 190 128Q197 121 200 116Q204 111 207 105Q210 99 212 93Q214 86 215 74Q216 62 214 54Q212 45 207 37Q202 29 200 26Q197 24 192 20Q186 16 179 13Q173 10 162 8Q152 7 104 7Z M85 79L91 50L112 50Q133 50 139 51Q144 51 148 53Q151 54 155 58Q158 61 160 66Q162 71 162 77Q162 82 160 87Q158 92 153 97Q149 101 146 103Q144 104 138 107Q131 109 105 109L79 110L79 109Q79 107 85 79Z M934 52Q924 51 917 52Q910 53 900 56Q891 58 885 61Q879 64 874 67Q868 71 862 76Q855 82 850 88Q845 94 841 103Q836 111 835 115Q833 120 832 128Q830 136 830 142Q830 149 831 155Q832 160 835 168Q838 175 842 179Q845 184 851 189Q858 195 869 200Q880 205 892 207Q905 209 913 209Q921 209 928 207Q935 206 941 204Q948 202 953 200Q959 197 966 192Q974 187 977 183Q981 180 981 178Q980 175 966 167Q952 158 950 159Q948 159 941 163Q934 168 930 169Q926 170 917 170Q908 171 904 170Q899 168 895 167Q891 165 888 161Q885 158 883 155Q881 151 880 148L880 145L935 145Q991 145 992 144Q994 143 996 141Q997 138 999 131Q1000 124 1000 116Q1000 109 998 101Q997 93 992 85Q987 77 982 72Q978 67 970 63Q962 58 953 56Q944 53 934 52Z M296 52Q284 52 270 55Q256 57 247 61Q239 64 234 66Q229 69 227 71Q226 72 226 76Q226 79 228 85Q230 91 232 95Q234 99 235 100Q237 101 239 101Q241 101 247 99Q253 96 261 94Q270 91 279 91Q289 91 293 91Q296 92 300 94Q303 95 306 98Q308 101 309 104Q310 106 309 111Q309 115 307 115Q306 116 296 114Q286 113 276 113Q265 113 258 114Q251 114 240 118Q229 121 224 123Q220 125 215 128Q211 131 207 136Q202 141 199 147Q196 153 195 159Q193 165 193 169Q193 173 194 178Q195 183 198 187Q200 191 204 195Q208 199 212 202Q216 204 220 205Q224 207 231 208Q237 209 249 209Q260 209 268 206Q277 204 281 202Q286 199 291 195Q296 192 297 192L297 192L297 197Q296 202 298 203Q300 205 318 204Q336 204 339 202Q341 200 350 154Q360 108 360 102Q360 96 359 90Q357 85 354 79Q350 72 347 69Q344 66 339 63Q334 60 327 57Q321 55 315 54Q309 53 296 52Z M493 53Q487 52 480 53Q474 54 467 56Q460 58 455 61Q449 64 443 70L437 75L437 74Q437 72 438 67Q440 62 440 61Q440 59 439 58Q438 57 418 57Q397 57 394 58Q391 60 375 127Q360 194 360 197Q360 200 361 201Q362 202 384 202Q405 202 407 201Q410 199 417 169Q424 140 426 132Q429 124 432 119Q435 114 440 110Q444 105 451 101Q457 98 463 96Q469 94 478 95Q488 95 489 94Q491 93 498 77Q506 61 506 59Q506 58 503 56Q500 54 493 53Z M579 52Q567 52 555 55Q542 57 535 60Q527 63 522 66Q517 68 516 70Q514 72 514 74Q514 77 517 86Q521 94 523 97Q526 101 527 101Q528 101 535 98Q541 94 551 92Q560 90 568 90Q577 90 580 91Q584 91 587 93Q590 94 592 97Q595 100 596 103Q596 106 596 109Q596 113 595 114Q594 114 593 114Q591 114 584 113Q578 112 567 112Q556 111 545 113Q534 114 529 115Q523 117 516 120Q509 123 505 126Q501 128 497 132Q493 136 491 140Q488 143 486 149Q484 154 483 158Q482 162 483 169Q483 177 485 181Q487 186 489 189Q491 191 496 195Q500 199 505 202Q510 204 517 206Q525 208 533 208Q540 208 545 207Q551 206 557 204Q564 202 570 199Q576 195 579 193Q583 190 583 190L584 190L584 195Q583 200 584 201Q585 202 586 203Q588 203 605 203Q623 202 625 200Q628 197 636 154Q645 110 645 101Q645 92 644 88Q643 83 640 78Q636 72 633 69Q629 65 624 62Q619 59 613 57Q608 55 599 54Q591 52 579 52Z M914 90Q920 89 926 89Q931 89 935 90Q938 91 941 93Q944 95 948 100Q952 104 953 107Q954 109 954 112L955 115L919 115L884 115L886 111Q889 106 893 102Q897 98 902 94Q907 91 914 90Z M733 93Q739 92 742 92Q744 91 750 93Q756 94 761 99Q766 103 768 109Q771 114 771 122Q771 130 769 134Q768 138 766 142Q764 146 758 152Q752 158 745 162Q738 165 730 165Q722 165 717 163Q712 161 708 156Q704 152 702 146Q700 141 701 134Q701 127 704 120Q707 112 713 106Q718 100 722 97Q727 94 733 93Z M554 141Q559 140 566 140Q574 140 581 141L589 142L588 147Q588 151 586 155Q584 159 580 163Q575 167 569 170Q562 172 554 173Q546 173 542 172Q537 170 535 166Q532 163 532 160Q532 157 533 153Q535 150 539 147Q544 144 547 143Q550 141 554 141Z M262 144Q267 143 278 142Q289 142 295 143Q301 144 302 144Q303 145 300 152Q298 160 294 164Q290 168 283 171Q275 175 268 175Q260 176 254 175Q249 173 247 171Q244 168 243 164Q242 160 244 157Q245 154 248 151Q251 148 254 146Q258 145 262 144Z" fill="#F2F5F7" fill-rule="evenodd"/>
+      </g>
+      <g clip-path="url(#spSweep)">
+        <path d="M455 211Q418 211 382 214Q347 216 315 221Q282 226 256 232Q231 239 214 244Q198 249 195 251Q191 253 191 253L191 254L212 251Q233 248 269 244Q306 241 339 239Q372 238 399 238Q427 238 475 241Q524 243 603 251Q682 259 697 259Q711 260 742 260Q773 260 797 258Q821 256 838 252Q856 248 869 243Q881 239 893 232L906 225L891 228Q876 231 860 233Q845 235 833 236Q821 236 804 236Q786 236 748 234Q710 231 666 226Q622 221 585 217Q547 214 519 212Q491 211 455 211Z" fill="#3BD44A" fill-rule="evenodd"/>
       </g>
     </svg>
-    <div class="sp-name" id="spName"></div>
+
     <div class="sp-sub">Your local shops, open on your phone</div>
   </div>
 </div>
-</div>
-
 <div class="wrap" id="app"></div>
 <nav class="tabbar" id="tabbar" aria-label="Main">
   <button class="tb" data-go="shop">
@@ -2309,7 +2287,7 @@ const orderNow = ()=> takingOrders();
 const mayCollect = ()=> collectOn() || (canPre() && preCollect());
 const mayDeliver = ()=> deliverOn() || (canPre() && preDeliver());
 
-const BUILD="4 Dec 10:20";
+const BUILD="4 Dec 10:40";
 const BANDS_DEFAULT=[{mi:1.5,fee:1.49},{mi:2,fee:1.79},{mi:3,fee:1.99}];
 const DELIV={on:false, fee:1.49, bag:0.20, collect:0.50, min:0, area:"", mins:"",
              bands:BANDS_DEFAULT.slice()};
@@ -2510,6 +2488,20 @@ function cornerBar(){
 /* Smart Express mark: a shop bag with a double chevron cut out of it.
    Drawn with currentColor so it takes whatever colour it sits in. */
 let logoN=0;
+/* ---- The Parade wordmark ------------------------------------------------
+   Harsh's own lettering, traced to paths so it stays sharp at any size and
+   can take the page's ink colour. The swoosh keeps its green in both
+   themes \u2014 it is the one fixed thing in the mark. */
+const WORD_W=1000, WORD_H=260;
+function wordSVG(h, cls){
+  const w = Math.round(h*WORD_W/WORD_H);
+  return `<svg class="pword${cls?" "+cls:""}" viewBox="0 0 1000 260" `+
+    `width="${w}" height="${h}" fill="none" role="img" aria-label="Parade">`+
+    `<path d="M817 0Q797 0 795 1Q793 2 792 4Q790 6 784 36L779 67L774 63Q769 59 761 56Q753 53 748 52Q742 51 732 52Q721 53 712 56Q704 58 697 62Q690 66 681 74Q673 82 669 87Q665 93 662 98Q660 103 656 113Q653 123 652 133Q650 142 651 148Q651 153 653 161Q655 168 658 173Q660 179 668 187Q675 195 678 197Q682 199 692 203Q702 207 712 208Q722 209 731 207Q739 205 745 202Q750 199 756 195L763 190L762 196Q762 201 763 203Q765 204 783 204Q802 204 804 202Q807 200 819 134Q832 68 832 61Q833 54 837 32Q842 11 842 8Q842 5 839 3Q837 0 817 0Z M104 7Q56 7 54 7Q52 8 49 12Q46 15 23 121Q0 226 0 229Q0 232 2 233Q3 235 5 235Q8 235 27 230Q46 225 49 223Q52 222 55 220Q57 217 58 214Q59 211 62 195Q65 178 68 167L71 155L102 155Q133 155 141 153Q150 152 156 149Q163 147 168 144Q173 141 178 138Q184 135 190 128Q197 121 200 116Q204 111 207 105Q210 99 212 93Q214 86 215 74Q216 62 214 54Q212 45 207 37Q202 29 200 26Q197 24 192 20Q186 16 179 13Q173 10 162 8Q152 7 104 7Z M85 79L91 50L112 50Q133 50 139 51Q144 51 148 53Q151 54 155 58Q158 61 160 66Q162 71 162 77Q162 82 160 87Q158 92 153 97Q149 101 146 103Q144 104 138 107Q131 109 105 109L79 110L79 109Q79 107 85 79Z M934 52Q924 51 917 52Q910 53 900 56Q891 58 885 61Q879 64 874 67Q868 71 862 76Q855 82 850 88Q845 94 841 103Q836 111 835 115Q833 120 832 128Q830 136 830 142Q830 149 831 155Q832 160 835 168Q838 175 842 179Q845 184 851 189Q858 195 869 200Q880 205 892 207Q905 209 913 209Q921 209 928 207Q935 206 941 204Q948 202 953 200Q959 197 966 192Q974 187 977 183Q981 180 981 178Q980 175 966 167Q952 158 950 159Q948 159 941 163Q934 168 930 169Q926 170 917 170Q908 171 904 170Q899 168 895 167Q891 165 888 161Q885 158 883 155Q881 151 880 148L880 145L935 145Q991 145 992 144Q994 143 996 141Q997 138 999 131Q1000 124 1000 116Q1000 109 998 101Q997 93 992 85Q987 77 982 72Q978 67 970 63Q962 58 953 56Q944 53 934 52Z M296 52Q284 52 270 55Q256 57 247 61Q239 64 234 66Q229 69 227 71Q226 72 226 76Q226 79 228 85Q230 91 232 95Q234 99 235 100Q237 101 239 101Q241 101 247 99Q253 96 261 94Q270 91 279 91Q289 91 293 91Q296 92 300 94Q303 95 306 98Q308 101 309 104Q310 106 309 111Q309 115 307 115Q306 116 296 114Q286 113 276 113Q265 113 258 114Q251 114 240 118Q229 121 224 123Q220 125 215 128Q211 131 207 136Q202 141 199 147Q196 153 195 159Q193 165 193 169Q193 173 194 178Q195 183 198 187Q200 191 204 195Q208 199 212 202Q216 204 220 205Q224 207 231 208Q237 209 249 209Q260 209 268 206Q277 204 281 202Q286 199 291 195Q296 192 297 192L297 192L297 197Q296 202 298 203Q300 205 318 204Q336 204 339 202Q341 200 350 154Q360 108 360 102Q360 96 359 90Q357 85 354 79Q350 72 347 69Q344 66 339 63Q334 60 327 57Q321 55 315 54Q309 53 296 52Z M493 53Q487 52 480 53Q474 54 467 56Q460 58 455 61Q449 64 443 70L437 75L437 74Q437 72 438 67Q440 62 440 61Q440 59 439 58Q438 57 418 57Q397 57 394 58Q391 60 375 127Q360 194 360 197Q360 200 361 201Q362 202 384 202Q405 202 407 201Q410 199 417 169Q424 140 426 132Q429 124 432 119Q435 114 440 110Q444 105 451 101Q457 98 463 96Q469 94 478 95Q488 95 489 94Q491 93 498 77Q506 61 506 59Q506 58 503 56Q500 54 493 53Z M579 52Q567 52 555 55Q542 57 535 60Q527 63 522 66Q517 68 516 70Q514 72 514 74Q514 77 517 86Q521 94 523 97Q526 101 527 101Q528 101 535 98Q541 94 551 92Q560 90 568 90Q577 90 580 91Q584 91 587 93Q590 94 592 97Q595 100 596 103Q596 106 596 109Q596 113 595 114Q594 114 593 114Q591 114 584 113Q578 112 567 112Q556 111 545 113Q534 114 529 115Q523 117 516 120Q509 123 505 126Q501 128 497 132Q493 136 491 140Q488 143 486 149Q484 154 483 158Q482 162 483 169Q483 177 485 181Q487 186 489 189Q491 191 496 195Q500 199 505 202Q510 204 517 206Q525 208 533 208Q540 208 545 207Q551 206 557 204Q564 202 570 199Q576 195 579 193Q583 190 583 190L584 190L584 195Q583 200 584 201Q585 202 586 203Q588 203 605 203Q623 202 625 200Q628 197 636 154Q645 110 645 101Q645 92 644 88Q643 83 640 78Q636 72 633 69Q629 65 624 62Q619 59 613 57Q608 55 599 54Q591 52 579 52Z M914 90Q920 89 926 89Q931 89 935 90Q938 91 941 93Q944 95 948 100Q952 104 953 107Q954 109 954 112L955 115L919 115L884 115L886 111Q889 106 893 102Q897 98 902 94Q907 91 914 90Z M733 93Q739 92 742 92Q744 91 750 93Q756 94 761 99Q766 103 768 109Q771 114 771 122Q771 130 769 134Q768 138 766 142Q764 146 758 152Q752 158 745 162Q738 165 730 165Q722 165 717 163Q712 161 708 156Q704 152 702 146Q700 141 701 134Q701 127 704 120Q707 112 713 106Q718 100 722 97Q727 94 733 93Z M554 141Q559 140 566 140Q574 140 581 141L589 142L588 147Q588 151 586 155Q584 159 580 163Q575 167 569 170Q562 172 554 173Q546 173 542 172Q537 170 535 166Q532 163 532 160Q532 157 533 153Q535 150 539 147Q544 144 547 143Q550 141 554 141Z M262 144Q267 143 278 142Q289 142 295 143Q301 144 302 144Q303 145 300 152Q298 160 294 164Q290 168 283 171Q275 175 268 175Q260 176 254 175Q249 173 247 171Q244 168 243 164Q242 160 244 157Q245 154 248 151Q251 148 254 146Q258 145 262 144Z" fill="currentColor" fill-rule="evenodd"/>`+
+    `<path d="M455 211Q418 211 382 214Q347 216 315 221Q282 226 256 232Q231 239 214 244Q198 249 195 251Q191 253 191 253L191 254L212 251Q233 248 269 244Q306 241 339 239Q372 238 399 238Q427 238 475 241Q524 243 603 251Q682 259 697 259Q711 260 742 260Q773 260 797 258Q821 256 838 252Q856 248 869 243Q881 239 893 232L906 225L891 228Q876 231 860 233Q845 235 833 236Q821 236 804 236Q786 236 748 234Q710 231 666 226Q622 221 585 217Q547 214 519 212Q491 211 455 211Z" fill="var(--swoosh,#3BD44A)" fill-rule="evenodd"/>`+
+  `</svg>`;
+}
+
 function logoSVG(size){
   /* Parade: three shopfronts under their awnings. The row is the point \u2014
      a parade is never one shop \u2014 and three scalloped caps still read as
@@ -3285,8 +3277,8 @@ function viewStores(){
   const top=el("div","top");
   const brow=el("div","brow slim");
   const bmark=el("div","bmark"); bmark.innerHTML=logoSVG(26);
-  brow.append(bmark, el("div","bword",esc(APP_NAME.toUpperCase())),
-              el("div","bspace"), themeBtn(), cornerBar());
+  const bw=el("div","bword"); bw.innerHTML=wordSVG(19);
+  brow.append(bmark, bw, el("div","bspace"), themeBtn(), cornerBar());
   top.appendChild(brow);
 
   /* The one question that decides everything below it. */
@@ -3339,8 +3331,9 @@ function viewStores(){
 
   /* delivery or collection, before anything else is filtered */
   const seg=el("div","sl-seg");
-  [["deliver","Delivery"],["collect","Collection"]].forEach(([v,nm])=>{
-    const b=el("button","sgb"+(F.mode===v?" on":""),esc(nm));
+  [["deliver","Delivery","van"],["collect","Collection","bag"]].forEach(([v,nm,icn])=>{
+    const b=el("button","sgb"+(F.mode===v?" on":""));
+    b.innerHTML=`${ic(icn,17)}<span>${esc(nm)}</span>`;
     b.setAttribute("aria-pressed",F.mode===v?"true":"false");
     b.onclick=()=>{ F.mode=v; render(); };
     seg.appendChild(b);
@@ -3467,7 +3460,7 @@ function viewShop(){
   const brow=el("div","brow slim");
   const bmark=el("div","bmark"); bmark.innerHTML=logoSVG(26);
   const back=el("button","bswap");
-  back.innerHTML=`<span>${esc(APP_NAME.toUpperCase())}</span>`+
+  back.innerHTML=`<span>${wordSVG(15)}</span>`+
                  `<em>${esc(STORE.name)}</em>`;
   back.setAttribute("aria-label","Choose a different shop");
   back.onclick=leaveStore;
@@ -4944,16 +4937,9 @@ function viewSent(){
   const sp=$("#splash");
   if(!sp) return;
   let seen=false;
-  try{ seen=sessionStorage.getItem("clickit.splash")==="1"; }catch(e){}
+  try{ seen=sessionStorage.getItem("parade.splash")==="1"; }catch(e){}
   if(seen || matchMedia("(prefers-reduced-motion: reduce)").matches){ sp.remove(); return; }
-  try{ sessionStorage.setItem("clickit.splash","1"); }catch(e){}
-
-  const name=$("#spName");
-  [...APP_NAME.toUpperCase()].forEach((c,i)=>{
-    const s=el("span","ch", c===" " ? "&nbsp;" : esc(c));
-    s.style.animationDelay=(1.52+i*0.024)+"s";   /* once the sign is lit */
-    name.appendChild(s);
-  });
+  try{ sessionStorage.setItem("parade.splash","1"); }catch(e){}
 
   let done=false;
   const finish=()=>{
@@ -4962,8 +4948,8 @@ function viewSent(){
     setTimeout(()=>sp.remove(), 520);
   };
   sp.addEventListener("click", finish);
-  /* the sign holds at 1.5s, the name lands by 1.9s, then the shelves */
-  setTimeout(finish, 2250);
+  /* mark at .1s, lettering wiped on by 1.4s, swoosh under it, line at 1.8s */
+  setTimeout(finish, 2500);
 })();
 
 applyTheme();   /* before the first paint, so nothing flashes white at night */
