@@ -1310,6 +1310,22 @@
   .vou-x{margin-left:auto;border:0;background:transparent;color:var(--text3);
          font-size:12.5px;font-weight:700;cursor:pointer;text-decoration:underline;
          text-underline-offset:2px;padding:2px 4px}
+  /* loyalty */
+  .loybox{margin-top:14px;padding:13px 14px;border-radius:14px;
+          border:1px dashed var(--edge2);background:var(--card);
+          display:flex;flex-direction:column;gap:5px}
+  .loybox b{font-size:14px;color:var(--text)}
+  .loybox span{font-size:12.5px;color:var(--text3);line-height:1.45}
+  .loybox code{font-family:ui-monospace,Menlo,monospace;font-weight:700;
+               letter-spacing:.05em;color:var(--amber)}
+  .loybox.earned{border-style:solid;border-color:var(--amber)}
+  .loy-bar{display:block;height:7px;border-radius:99px;background:var(--glass2);
+           overflow:hidden;margin-top:4px}
+  .loy-bar u{display:block;height:100%;background:var(--amber);
+             border-radius:99px;transition:width .4s ease}
+  .loy-use{align-self:flex-start;margin-top:5px;border:0;border-radius:9px;
+           background:var(--amber);color:#fff;font-size:12.5px;font-weight:700;
+           padding:0 13px;min-height:34px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -1791,6 +1807,10 @@ async function cloudLoadOpen(){
     DELIV.fee  = Number(d.deliveryFee)||0;
     DELIV.bag  = Number(d.bagFee)||0;
     DELIV.collect = Number(d.collectFee)||0;
+    LOY.on     = d.loyOn===true;
+    LOY.spend  = Number(d.loySpend)||0;
+    LOY.kind   = d.loyKind||"off";
+    LOY.amount = Number(d.loyAmount)||0;
     DELIV.min  = Number(d.deliveryMin)||0;
     DELIV.area = d.deliveryArea||"";
     try{ const bs=JSON.parse(d.bandsJson||"null");
@@ -1984,7 +2004,7 @@ const orderNow = ()=> takingOrders();
 const mayCollect = ()=> collectOn() || (canPre() && preCollect());
 const mayDeliver = ()=> deliverOn() || (canPre() && preDeliver());
 
-const BUILD="4 Dec 13:05";
+const BUILD="4 Dec 13:55";
 const BANDS_DEFAULT=[{mi:1.5,fee:1.49},{mi:2,fee:1.79},{mi:3,fee:1.99}];
 const DELIV={on:false, fee:1.49, bag:0.20, collect:0.50, min:0, area:"", mins:"",
              bands:BANDS_DEFAULT.slice()};
@@ -2020,6 +2040,25 @@ const extras      = ()=> deliveryFee() + bagFee() + collectFee();
    when it is typed, and again on the way out, so a code that expires
    between the two cannot slip through. */
 const VOU_KEY="smartexpress.voucher";
+
+/* ---- Loyalty -----------------------------------------------------------
+   The shop counts what each signed-in customer spends and sends a voucher
+   when they cross the line. All this side does is read the running total
+   and show how close they are, so the reward is something to aim at rather
+   than a surprise. */
+const LOY={on:false, spend:0, kind:"off", amount:0};
+const loyReward=()=> LOY.kind==="pct" ? `${LOY.amount}% off` : `${money(LOY.amount)} off`;
+async function loadLoyalty(){
+  S.loy=null;
+  if(!LOY.on || !cloudOn() || !signedIn() || !S.auth?.uid) return;
+  try{
+    const r=await fetch(`${FS()}/loyalty/${encodeURIComponent(S.auth.uid)}`+
+                        `?key=${CLOUD.apiKey}`);
+    if(!r.ok) return;                       /* nothing spent yet */
+    const f=fsDoc(await r.json());
+    S.loy={spent:Number(f.spent)||0, lifetime:Number(f.lifetime)||0, code:f.code||""};
+  }catch(e){}
+}
 function vouReason(v, goods){
   if(!v) return "We don't know that code.";
   if(v.on===false) return "That code isn't running at the moment.";
@@ -4133,6 +4172,27 @@ function viewCheckout(){
       `Collection only today \u2014 ${money(DELIV.collect)} collection charge is in the total below.`));
   }
 
+  /* how near they are to the next one */
+  if(LOY.on && LOY.spend>0 && signedIn()){
+    const L=S.loy||{spent:0, code:""};
+    const card=el("div","loybox"+(L.code?" earned":""));
+    if(L.code){
+      card.innerHTML=`<b>${loyReward()} \u2014 it's yours</b>`+
+        `<span>Your code is <code>${esc(L.code)}</code>. Pop it in below.</span>`;
+      const use=el("button","loy-use","Use it now");
+      use.onclick=()=>{ S.vouDraft=L.code; S.vouErr=""; render();
+                        const i=document.querySelector(".vou-in"); if(i) i.focus(); };
+      card.appendChild(use);
+    }else{
+      const left=Math.max(0, LOY.spend-(L.spent||0));
+      const pct=Math.min(100, Math.round(((L.spent||0)/LOY.spend)*100));
+      card.innerHTML=`<b>${money(left)} to ${loyReward()}</b>`+
+        `<span>Spend ${money(LOY.spend)} with us and the voucher is yours.</span>`+
+        `<i class="loy-bar"><u style="width:${pct}%"></u></i>`;
+    }
+    f.appendChild(card);
+  }
+
   /* a code, if they have one */
   const vb=el("div","voubox");
   const vv=S.vou;
@@ -4573,7 +4633,7 @@ applyTheme();   /* before the first paint, so nothing flashes white at night */
 render();
 
 if(cloudOn()){
-  const refresh=()=> { cloudLoadOpen().then(()=>render()).catch(()=>{});
+  const refresh=()=> { cloudLoadOpen().then(()=>loadLoyalty()).then(()=>render()).catch(()=>{});
     return cloudLoadProducts().then(list=>{
       if(list){ S.products=list; dropSoldOut(); render(); }
     }).catch(()=>{}); };

@@ -99,6 +99,14 @@ service cloud.firestore {
     // real before taking money off, so reading is open — a code is
     // only any use to somebody who already has it. Only the shop
     // writes them, including the use count when an order lands.
+    // What each customer has spent towards their next loyalty
+    // voucher. Only that customer reads their own, and only the
+    // shop writes — a total anybody could edit is worth nothing.
+    match /loyalty/{uid} {
+      allow read:  if request.auth != null && request.auth.uid == uid;
+      allow write: if isOwner() || worksHere();
+    }
+
     match /vouchers/{code} {
       allow read: if true;
       allow write: if isOwner() || worksHere();

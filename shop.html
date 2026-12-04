@@ -986,6 +986,22 @@
          background:var(--glass);color:var(--text2);font-size:13px;font-weight:600;
          min-height:44px;cursor:pointer}
   .vsegb.on{background:var(--amber);border-color:var(--amber);color:#05240F}
+  /* an order nobody has opened yet */
+  .nagbtn{display:inline-flex;align-items:center;gap:7px;margin-left:10px;
+          padding:0 11px 0 7px;min-height:34px;border-radius:99px;cursor:pointer;
+          border:1px solid var(--coral);background:color-mix(in srgb,var(--coral) 17%,transparent);
+          color:var(--coral);font-size:12.5px;font-weight:700;white-space:nowrap}
+  .nagbtn i{display:grid;place-items:center;min-width:21px;height:21px;border-radius:99px;
+            background:var(--coral);color:#fff;font-style:normal;font-size:12px;font-weight:800}
+  .nagbtn.loud{animation:nagPulse 1.5s ease-in-out infinite}
+  @keyframes nagPulse{
+    0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--coral) 55%,transparent)}
+    50%    {box-shadow:0 0 0 7px transparent}
+  }
+  body.hasnag .brand .mark{display:none}
+  body.hasnag .nagbtn{margin-left:2px}
+  body.locked .nagbtn{display:none}
+  @media (prefers-reduced-motion: reduce){ .nagbtn.loud{animation:none} }
 </style>
 </head>
 <body>
@@ -2780,6 +2796,66 @@ function idCheckPanel(o, onPass, atDoor){
   return box;
 }
 
+/* ---- Loyalty -----------------------------------------------------------
+   Spend a set amount across any number of orders and a voucher lands, made
+   out to that customer alone. The running total lives on the customer's own
+   record, counted up when an order is handed over \u2014 never when it is
+   placed, because an order that never gets collected earns nothing. */
+const LOY_DEFAULT={on:false, spend:50, kind:"off", amount:5};
+function getLoyalty(){
+  const d=getDeliv();
+  return {on: d.loyOn===true,
+          spend: Number(d.loySpend)||LOY_DEFAULT.spend,
+          kind: d.loyKind||LOY_DEFAULT.kind,
+          amount: Number(d.loyAmount)||LOY_DEFAULT.amount};
+}
+async function setLoyalty(next){
+  const L={...getLoyalty(), ...next};
+  await setDeliv({loyOn:!!L.on, loySpend:Number(L.spend)||0,
+                  loyKind:L.kind, loyAmount:Number(L.amount)||0});
+  return L;
+}
+const loyWords=(L)=> `${L.kind==="pct" ? L.amount+"% off" : money(L.amount)+" off"}`+
+                     ` every ${money(L.spend)} spent`;
+
+/* A code nobody else could guess, short enough to read off a screen. */
+function loyCode(){
+  const abc="ACDEFHJKLMNPRTUVWXY349";
+  let out="";
+  for(let i=0;i<5;i++) out+=abc[Math.floor(Math.random()*abc.length)];
+  return "THANKS"+out;
+}
+/* Count a handed-over order towards that customer's total, and mint the
+   voucher the moment they cross the line. */
+async function creditLoyalty(o){
+  const L=getLoyalty();
+  if(!L.on || !L.spend || !o || !o.cuid) return;
+  if(!cloudOn()||!signedIn()) return;
+  const spent = Math.max(0, billOf(o.items||[]).sum - (Number(o.voucherOff)||0));
+  if(!(spent>0)) return;
+  try{
+    const t=await cloudAuth();
+    const u=`${FS()}/loyalty/${encodeURIComponent(o.cuid)}?key=${CLOUD.apiKey}`;
+    const r=await fetch(u,{headers:{Authorization:"Bearer "+t}});
+    const f = r.ok ? fsDoc(await r.json()) : {};
+    let running=(Number(f.spent)||0)+spent;
+    const lifetime=(Number(f.lifetime)||0)+spent;
+    let code=f.code||"";
+    /* crossing the line issues one voucher and keeps the change */
+    if(running>=L.spend && !code){
+      code=loyCode();
+      await saveVoucher({code, kind:L.kind, amount:L.amount,
+                         minSpend:0, until:0, maxUses:1, on:true, used:0});
+      running-=L.spend;
+    }
+    await fetch(u,{method:"PATCH",
+      headers:{Authorization:"Bearer "+t,"Content-Type":"application/json"},
+      body:JSON.stringify({fields:fsFields({spent:running, lifetime,
+        code, name:o.customer||"", at:new Date().toISOString()})})});
+    if(code && !f.code) toast(`${o.customer||"They"} earned a ${loyWords(L).split(" every")[0]} voucher`);
+  }catch(e){}
+}
+
 async function setOrderStatus(o,status,idCheck){
   await guard(async ()=>{
     const patch={status};
@@ -2799,6 +2875,7 @@ async function setOrderStatus(o,status,idCheck){
       toast(o.phone ? `Marked ready — ring ${o.customer} on ${o.phone}` : `${o.code} is ready for collection`);
     }
     if(status==="collected"){ try{ tallyOrder({...o,...patch}); }catch(e){}
+                              creditLoyalty(o);
                               toast(isDeliv(o)?"Delivered":"Handed over"); S.screen=null; }
     if(status==="onway") toast("On the way");
     if(status==="cancelled"){ toast("Order cancelled"); S.screen=null; }
@@ -3200,6 +3277,72 @@ function chime(times=3){
   }
 }
 function buzz(){ try{ navigator.vibrate && navigator.vibrate([130,80,130,80,220]); }catch(e){} }
+/* ---- An order nobody has looked at ------------------------------------
+   The chime used to sound once. A phone in an apron pocket during a rush
+   misses it, and the order just sits there. So an order still sitting on
+   "new" keeps asking: again after half a minute, and more insistently the
+   longer it waits. Opening the orders tab is what counts as looking \u2014 not
+   dismissing a banner, because a banner gets swiped without being read. */
+/* These are function declarations and a var on purpose: the first render
+   happens while this script is still running, and a const up here would
+   not be initialised yet when it does. */
+function NAG_EVERY(){ return 30000; }      /* how often it asks again */
+function NAG_LOUD(){  return 3*60000; }    /* after this long, it asks harder */
+var nagAt=0;
+
+function oldestWaiting(){
+  const wait=(S.orders||[]).filter(o=>o.status==="new");
+  if(!wait.length) return null;
+  return wait.reduce((a,b)=>
+    (new Date(a.createdAt||0) < new Date(b.createdAt||0) ? a : b));
+}
+function waitedMs(o){
+  const t=new Date(o.createdAt||Date.now()).getTime();
+  return Math.max(0, Date.now()-t);
+}
+/* Looking at the orders tab clears it. Anything else does not. */
+function sawOrders(){
+  if(S.tab==="orders" && !S.screen) nagAt=Date.now()+NAG_EVERY();
+}
+function nagTick(){
+  if(locked() || !signedIn()) return;
+  const o=oldestWaiting();
+  if(!o){ nagAt=0; paintNag(); return; }
+  if(S.tab==="orders" && !S.screen){ nagAt=Date.now()+NAG_EVERY(); paintNag(); return; }
+  const now=Date.now();
+  if(!nagAt){ nagAt=now+NAG_EVERY(); paintNag(); return; }
+  if(now<nagAt){ paintNag(); return; }
+  const long=waitedMs(o)>NAG_LOUD();
+  chime(long?4:2); buzz();
+  notify(long ? "Order still waiting" : "Order waiting",
+         `${o.customer||"A customer"} \u00b7 code ${o.code||""} \u00b7 `+
+         `${Math.round(waitedMs(o)/60000)} min`);
+  nagAt=now+NAG_EVERY();
+  paintNag();
+}
+/* A count in the bar that will not go away on its own. */
+function paintNag(){
+  let b=$("#nagBtn");
+  const wait=(S.orders||[]).filter(o=>o.status==="new");
+  /* the shop knows its own name; a waiting order is the thing worth the room */
+  document.body.classList.toggle("hasnag", wait.length>0);
+  if(!wait.length){ if(b) b.hidden=true; return; }
+  if(!b){
+    const bar=$(".brand"); if(!bar) return;
+    b=el("button","nagbtn"); b.id="nagBtn";
+    b.onclick=()=>{ setTab("orders"); S.screen=null; sawOrders(); scrollTo({top:0}); render(); };
+    bar.insertBefore(b, $("#tglCollect") || bar.lastChild);
+  }
+  const o=oldestWaiting();
+  const mins=o?Math.round(waitedMs(o)/60000):0;
+  b.hidden=false;
+  b.className="nagbtn"+(o&&waitedMs(o)>NAG_LOUD()?" loud":"");
+  b.innerHTML=`<i>${wait.length}</i><span>waiting${mins?` \u00b7 ${mins}m`:""}</span>`;
+  b.setAttribute("aria-label",
+    `${wait.length} order${wait.length===1?"":"s"} waiting. Tap to open.`);
+}
+setInterval(nagTick, 5000);
+
 function alertNewOrder(d,items){
   chime(); buzz();
   const dv = d.mode==="delivery";
@@ -3437,6 +3580,9 @@ function chrome(){
 
 
   document.body.classList.toggle("locked", shut);
+  if(shut){ const n=$("#nagBtn"); if(n) n.hidden=true;
+            document.body.classList.remove("hasnag"); }
+  else paintNag();
   ["#bell","#moreBtn","#tglCollect","#tglDeliver"].forEach(sel=>{
     const n=$(sel); if(n) n.hidden=shut; });
   if(shut){ S.menu=false; S.notesOpen=false;
@@ -3484,7 +3630,7 @@ function chrome(){
 }
 
 
-const BUILD="4 Dec 13:05";
+const BUILD="4 Dec 13:55";
 function locked(){ return cloudOn() && (!signedIn() || ME.revoked); }
 
 function render(){
@@ -3522,7 +3668,7 @@ function render(){
   else if(sc?.name==="photos")   v.appendChild(viewPhotos());
   else if(sc?.name==="staff")    v.appendChild(viewStaff());
   else if(sc?.name==="newpass")  v.appendChild(viewNewPass());
-  else if(S.tab==="orders")      v.appendChild(viewOrders());
+  else if(S.tab==="orders")      { sawOrders(); v.appendChild(viewOrders()); }
   else if(S.tab==="stock")       v.appendChild(viewStock());
   else if(S.tab==="products")    v.appendChild(viewProducts());
   else if(S.tab==="history")     v.appendChild(viewHistory());
@@ -4737,6 +4883,49 @@ function viewVouchers(){
   };
   box.appendChild(mk);
   f.appendChild(box);
+
+  /* ---- the standing one: spend this much, get that ---- */
+  const L=getLoyalty();
+  f.appendChild(el("div","sect","<h2>LOYALTY</h2>"));
+  const lb=el("div","card pad");
+  lb.appendChild(el("p","hint",
+    "One code a regular earns by shopping, rather than one you hand out. "+
+    "It counts what they spend across every order and sends the voucher "+
+    "itself when they get there."));
+
+  const lseg=el("div","vseg");
+  [["On",true],["Off",false]].forEach(([nm,v])=>{
+    const bn=el("button","vsegb"+(L.on===v?" on":""),esc(nm));
+    bn.onclick=async ()=>{ await setLoyalty({on:v}); render(); };
+    lseg.appendChild(bn);
+  });
+  lb.appendChild(lseg);
+
+  if(L.on){
+    const sp=el("input"); sp.type="number"; sp.step="1"; sp.min="1"; sp.inputMode="decimal";
+    sp.value=L.spend;
+    sp.onchange=async ()=>{ await setLoyalty({spend:sp.value}); render(); };
+    lb.appendChild(vlab("SPEND THIS MUCH", sp));
+
+    const kseg2=el("div","vseg");
+    VOU_KINDS.forEach(([k,nm])=>{
+      const bn=el("button","vsegb"+(L.kind===k?" on":""),esc(nm));
+      bn.onclick=async ()=>{ await setLoyalty({kind:k}); render(); };
+      kseg2.appendChild(bn);
+    });
+    lb.appendChild(el("label",null,"AND GET")); lb.appendChild(kseg2);
+
+    const am=el("input"); am.type="number"; am.step="0.01"; am.min="0"; am.inputMode="decimal";
+    am.value=L.amount;
+    am.onchange=async ()=>{ await setLoyalty({amount:am.value}); render(); };
+    lb.appendChild(vlab(L.kind==="pct"?"PERCENT OFF":"POUNDS OFF", am));
+
+    lb.appendChild(el("p","hint",
+      `${esc(loyWords(L))}. The code is theirs alone and works once. `+
+      "Only orders you've handed over count \u2014 an order that never gets "+
+      "collected earns nothing."));
+  }
+  f.appendChild(lb);
 
   if(V.list===null){ f.appendChild(el("p","hint","Loading\u2026")); return f; }
   if(!V.list.length){ f.appendChild(el("p","hint","No vouchers yet.")); return f; }
