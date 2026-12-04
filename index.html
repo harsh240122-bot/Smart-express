@@ -1404,6 +1404,35 @@
   .bword{display:flex;align-items:center;line-height:0}
   .bswap span{display:flex;align-items:center;line-height:0}
   .pword{display:block}
+  /* a dropped price: the old one stays, struck through and quiet */
+  .wasp{color:var(--text3);font-weight:600;text-decoration:line-through;
+        text-decoration-thickness:1.5px;margin-right:3px;opacity:.8}
+  .tflag.drop{background:var(--coral);color:#fff}
+  .uprice s.wasp,.tprice s.wasp{font-size:.86em}
+  /* voucher */
+  .voubox{margin-top:14px}
+  .vou-row{display:flex;gap:8px;align-items:center;
+           border:1px solid var(--edge2);border-radius:12px;background:var(--card);
+           padding:0 6px 0 12px;transition:border-color .16s}
+  .vou-row:focus-within{border-color:var(--amber)}
+  .vou-in{flex:1;min-width:0;border:0;background:transparent;outline:none;
+          font-size:15px;font-weight:600;color:var(--text);padding:12px 0;
+          letter-spacing:.05em}
+  .vou-in::placeholder{color:var(--text3);font-weight:500;letter-spacing:0;
+                       text-transform:none}
+  .vou-go{flex:0 0 auto;border:0;border-radius:9px;background:var(--glass2);
+          color:var(--text2);font-size:13px;font-weight:700;padding:0 14px;
+          min-height:34px;cursor:pointer}
+  .vou-go:disabled{opacity:.5}
+  .vou-err{font-size:12.5px;color:var(--coral);margin:7px 0 0}
+  .vou-on{display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+          border:1px solid var(--amber);border-radius:12px;
+          background:var(--amberWash);padding:11px 12px;color:var(--amber)}
+  .vou-on b{font-family:ui-monospace,Menlo,monospace;letter-spacing:.06em;font-size:13.5px}
+  .vou-on span{font-size:12.5px;color:var(--text2);font-weight:600}
+  .vou-x{margin-left:auto;border:0;background:transparent;color:var(--text3);
+         font-size:12.5px;font-weight:700;cursor:pointer;text-decoration:underline;
+         text-underline-offset:2px;padding:2px 4px}
 </style>
 </head>
 <body>
@@ -2287,7 +2316,7 @@ const orderNow = ()=> takingOrders();
 const mayCollect = ()=> collectOn() || (canPre() && preCollect());
 const mayDeliver = ()=> deliverOn() || (canPre() && preDeliver());
 
-const BUILD="4 Dec 10:40";
+const BUILD="4 Dec 12:35";
 const BANDS_DEFAULT=[{mi:1.5,fee:1.49},{mi:2,fee:1.79},{mi:3,fee:1.99}];
 const DELIV={on:false, fee:1.49, bag:0.20, collect:0.50, min:0, area:"", mins:"",
              bands:BANDS_DEFAULT.slice()};
@@ -2316,6 +2345,48 @@ const deliveryFee = ()=>{
 const bagFee      = ()=> wantsDeliv() ? (Number(DELIV.bag)||0) : 0;
 const collectFee  = ()=> wantsDeliv() ? 0 : (Number(DELIV.collect)||0);
 const extras      = ()=> deliveryFee() + bagFee() + collectFee();
+
+/* ---- Vouchers ----------------------------------------------------------
+   The code comes off the shopping, not off the delivery or the bag \u2014 the
+   shop still has to pay the driver. Checked against the shop's own record
+   when it is typed, and again on the way out, so a code that expires
+   between the two cannot slip through. */
+const VOU_KEY="parade.vou";
+function vouReason(v, goods){
+  if(!v) return "We don't know that code.";
+  if(v.on===false) return "That code isn't running at the moment.";
+  if(v.until && Date.now()>v.until) return "That code has expired.";
+  if(v.maxUses>0 && v.used>=v.maxUses) return "That code has been used up.";
+  if(v.minSpend>0 && goods < v.minSpend-0.0001)
+    return `Spend ${money(v.minSpend)} to use this one \u2014 you're ${money(v.minSpend-goods)} away.`;
+  return "";
+}
+function voucherOff(){
+  const v=S.vou; if(!v || !v.ok) return 0;
+  const goods=total();
+  if(vouReason(v, goods)) return 0;
+  const off = v.kind==="pct" ? goods*(Number(v.amount)||0)/100 : (Number(v.amount)||0);
+  return Math.min(goods, Math.round(off*100)/100);
+}
+const vouWords=(v)=> v.kind==="pct" ? `${v.amount}% off` : `${money(v.amount)} off`;
+async function lookupVoucher(raw){
+  const code=String(raw||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+  if(!code) return {ok:false, why:"Type the code in first."};
+  if(!cloudOn()) return {ok:false, why:"No connection \u2014 try again in a moment."};
+  try{
+    const r=await fetch(`${baseFor({store:stampStore()})}/vouchers/`+
+                        `${encodeURIComponent(code)}?key=${CLOUD.apiKey}`);
+    if(r.status===404) return {ok:false, why:"We don't know that code."};
+    if(!r.ok) return {ok:false, why:"Couldn't check that just now."};
+    const f=fsDoc(await r.json());
+    const v={code, kind:f.kind||"pct", amount:Number(f.amount)||0,
+             minSpend:Number(f.minSpend)||0, until:Number(f.until)||0,
+             on:f.on!==false, used:Number(f.used)||0, maxUses:Number(f.maxUses)||0};
+    const why=vouReason(v, total());
+    if(why) return {ok:false, why};
+    return {ok:true, ...v};
+  }catch(e){ return {ok:false, why:"No connection \u2014 try again in a moment."}; }
+}
 function feeNote(){
   const bits=[];
   if(deliveryFee()) bits.push(`${money(deliveryFee())} delivery`);
@@ -2326,9 +2397,9 @@ function feeNote(){
 const modeAdd = (m)=> m==="delivery"
   ? ((bandFor(knownMiles())==null?fromFee():bandFor(knownMiles())) + (Number(DELIV.bag)||0))
   : (Number(DELIV.collect)||0);
-const modeTotal = (m)=> total() + modeAdd(m);
+const modeTotal = (m)=> Math.max(0, total()-voucherOff()) + modeAdd(m);
 const underMin = ()=> wantsDeliv() && DELIV.min>0 && total() < DELIV.min;
-const grand = ()=> total() + extras();
+const grand = ()=> Math.max(0, total() - voucherOff()) + extras();
 let wasOpen=null, wasC=null, wasD=null;
 function openWatch(){
   return cloudLoadOpen().then(()=>{
@@ -2361,6 +2432,8 @@ async function cloudLoadProducts(){
                                                           price:typeof i.price==="number"?i.price:null,
                                                           offerQty:Number(i.offerQty)||null,
                                                           offerPrice:Number(i.offerPrice)||null,
+                                                          dropPrice:Number(i.dropPrice)||null,
+                                                          dropUntil:Number(i.dropUntil)||null,
                                                           age18:!!i.age18, oos:!!i.oos,
                                                           img:!!i.img}))}))
     .filter(s=>s.items.length);
@@ -2865,9 +2938,34 @@ function saveSubs(v){ try{ localStorage.setItem("smartexpress.subs",v); }catch(e
 const lines =()=>[...S.basket.values()];
 /* An offer is "offerQty for offerPrice", e.g. 2 for 4.00. Whole bundles go
    at the offer price, anything left over at the normal price. */
+/* ---- Price drops -------------------------------------------------------
+   A lower price with an optional end on it. Worked out from the same two
+   fields the shop stores, so the moment the shop drops a price it is the
+   price here, and when the end passes it goes back on its own. */
+function dropLive(i){
+  if(!i) return false;
+  const d=Number(i.dropPrice)||0;
+  if(!(d>0)) return false;
+  const p=typeof i.price==="number" ? i.price : 0;
+  if(!(d<p)) return false;
+  const u=Number(i.dropUntil)||0;
+  return !u || Date.now()<u;
+}
+const unitPrice=(i)=> dropLive(i) ? Number(i.dropPrice)
+                                  : (typeof i.price==="number" ? i.price : 0);
+const dropPct=(i)=> dropLive(i)
+  ? Math.round((1 - Number(i.dropPrice)/Number(i.price))*100) : 0;
+/* the price, with the old one struck through when it has been dropped */
+function priceHTML(i, cls){
+  const c=cls?` class="${cls}"`:"";
+  return dropLive(i)
+    ? `<b${c}><s class="wasp">${money(i.price)}</s> ${money(unitPrice(i))}</b>`
+    : `<b${c}>${money(unitPrice(i))}</b>`;
+}
+
 function lineTotal(i){
   const q=Math.max(0, Number(i.qty)||0);
-  const pr=typeof i.price==="number" ? i.price : 0;
+  const pr=unitPrice(i);
   const oq=Number(i.offerQty)||0, op=Number(i.offerPrice)||0;
   if(oq>1 && op>0){
     const bundles=Math.floor(q/oq), rest=q%oq;
@@ -2883,7 +2981,7 @@ const age18Lines =()=>lines().filter(isAge18);
 const offerLabel=(i)=> hasOffer(i) ? `${i.offerQty} for ${money(i.offerPrice)}` : "";
 function savedOn(i){
   if(!hasOffer(i) || typeof i.price!=="number") return 0;
-  return Math.max(0,(Number(i.qty)||0)*i.price - lineTotal(i));
+  return Math.max(0,(Number(i.qty)||0)*unitPrice(i) - lineTotal(i));
 }
 const savedAll =()=>lines().reduce((s,i)=>s+savedOn(i),0);
 const total =()=>lines().reduce((s,i)=>s+lineTotal(i),0);
@@ -3072,7 +3170,7 @@ function openProduct(i){
   body.appendChild(el("h2","sh-name",esc(i.name)+(isAge18(i)?" "+badge18:"")));
   if(i.unit) body.appendChild(el("p","sh-unit",esc(i.unit)));
   body.appendChild(el("div","sh-price",
-    `<b>${money(i.price)}</b>${i.unit?`<span>per ${esc(i.unit)}</span>`:""}`));
+    `${priceHTML(i)}${i.unit?`<span>per ${esc(i.unit)}</span>`:""}`));
   if(hasOffer(i)) body.appendChild(el("p","sh-offer",
     `${esc(offerLabel(i))} \u2014 we work the saving out at the till.`));
   if(isAge18(i)) body.appendChild(el("p","sh-note",
@@ -3178,7 +3276,7 @@ function usualRow(){
     if(inB) ph.appendChild(el("span","uin",String(inB.qty)));
     card.appendChild(ph);
     card.appendChild(el("span","uname",esc(i.name)));
-    card.appendChild(el("span","uprice num",money(i.price)));
+    const up=el("span","uprice num"); up.innerHTML=priceHTML(i); card.appendChild(up);
     card.setAttribute("aria-label","Add "+i.name);
     card.onclick=()=>{ add(i,1); };
     rail.appendChild(card);
@@ -3597,7 +3695,8 @@ function viewShop(){
         const ph=el("div","tphoto");
         if(i.img) watchImg(ph, i.id);
         else shelfPaint(ph, i);
-        if(hasOffer(i)) ph.appendChild(el("span","tflag",offerLabel(i)));
+        if(dropLive(i)) ph.appendChild(el("span","tflag drop",`${dropPct(i)}% off`));
+        else if(hasOffer(i)) ph.appendChild(el("span","tflag",offerLabel(i)));
         if(isAge18(i))  ph.appendChild(el("span","tage","18+"));
         if(isOut(i))    ph.appendChild(el("span","tout","Sold out"));
         r.appendChild(ph);
@@ -3606,7 +3705,7 @@ function viewShop(){
         r.appendChild(el("div","tunit", i.unit?esc(i.unit):"&nbsp;"));
 
         const foot=el("div","tfoot");
-        foot.appendChild(el("span","tprice num",money(i.price)));
+        const tp=el("span","tprice num"); tp.innerHTML=priceHTML(i); foot.appendChild(tp);
         const inB=S.basket.get(i.id);
         if(isOut(i)){
           /* nothing to add: it isn't in the shop today */
@@ -4509,7 +4608,7 @@ function viewCheckout(){
   lines().forEach(i=>{
     const r=el("div","orow");
     r.appendChild(el("div","pn",`${esc(i.name)}${isAge18(i)?" "+badge18:""}`+
-      `<small>${i.unit?esc(i.unit)+" · ":""}${money(i.price)} each`+
+      `<small>${i.unit?esc(i.unit)+" · ":""}${money(unitPrice(i))} each`+
       `${hasOffer(i)?` <span class="sepbit">\u00b7 <span class="offer">${offerLabel(i)}</span></span>`:""}</small>`));
     const q=el("div","qbox");
     const m=el("button",null,"−"), n=el("span","q num",String(i.qty)), p=el("button",null,"+");
@@ -4562,6 +4661,41 @@ function viewCheckout(){
       `Collection only today \u2014 ${money(DELIV.collect)} collection charge is in the total below.`));
   }
 
+  /* a code, if they have one */
+  const vb=el("div","voubox");
+  const v=S.vou;
+  if(v && v.ok && !vouReason(v,total())){
+    const on=el("div","vou-on");
+    on.innerHTML=`${ic("tick",15)}<b>${esc(v.code)}</b>`+
+                 `<span>${esc(vouWords(v))} \u2014 ${money(voucherOff())} off</span>`;
+    const x=el("button","vou-x","Remove");
+    x.onclick=()=>{ S.vou=null; try{localStorage.removeItem(VOU_KEY);}catch(e){} render(); };
+    on.appendChild(x);
+    vb.appendChild(on);
+  }else{
+    const form=el("form","vou-row");
+    const inp=el("input","vou-in");
+    inp.type="text"; inp.placeholder="Voucher code"; inp.value=S.vouDraft||"";
+    inp.setAttribute("aria-label","Voucher code");
+    inp.style.textTransform="uppercase";
+    inp.oninput=()=>{ S.vouDraft=inp.value; S.vouErr=""; };
+    const go=el("button","vou-go", S.vouBusy?"\u2026":"Apply");
+    go.type="submit"; go.disabled=!!S.vouBusy;
+    form.onsubmit=async (e)=>{
+      e.preventDefault();
+      S.vouBusy=true; S.vouErr=""; render();
+      const r=await lookupVoucher(S.vouDraft);
+      S.vouBusy=false;
+      if(r.ok){ S.vou=r; S.vouDraft=""; S.vouErr="";
+                try{ localStorage.setItem(VOU_KEY, JSON.stringify(r)); }catch(e2){} }
+      else { S.vou=null; S.vouErr=r.why; }
+      render();
+    };
+    form.append(inp,go); vb.appendChild(form);
+    if(S.vouErr) vb.appendChild(el("p","vou-err",esc(S.vouErr)));
+  }
+  f.appendChild(vb);
+
   const tb=el("div","totbar");
   tb.appendChild(el("span","lab","TOTAL"));
   const amtBox=el("div"); amtBox.style.cssText="margin-left:auto;text-align:right";
@@ -4569,8 +4703,10 @@ function viewCheckout(){
   amtBox.appendChild(el("div","amt num"+(unchosen?" waiting":""), unchosen?"\u2014":money(grand())));
   if(unchosen) amtBox.appendChild(el("span","waiting-note",
     `${money(total())} of shopping \u2014 pick one above`));
-  else if(extras()) amtBox.appendChild(el("span","saved",
-    `${money(total())} shopping + ${feeNote()}`));
+  else if(extras() || voucherOff()) amtBox.appendChild(el("span","saved",
+    `${money(total())} shopping`
+    + (voucherOff() ? ` \u2212 ${money(voucherOff())} voucher` : "")
+    + (extras() ? ` + ${feeNote()}` : "")));
   const sv=savedAll();
   if(sv>0.001) amtBox.appendChild(el("span","saved",`${money(sv)} saved on offers`));
   tb.appendChild(amtBox);
@@ -4711,23 +4847,26 @@ function viewCheckout(){
           postcode: wantsDeliv()?String(S.postcode||"").trim():"",
           dnote: wantsDeliv()?String(S.dnote||"").trim():"",
           fee: extras(), feeNote: feeNote(), pin: S.pin||"",
+          voucher: (S.vou&&S.vou.ok&&voucherOff()) ? S.vou.code : "",
+          voucherOff: Math.round(voucherOff()*100)/100,
           subs: S.subs||"leave", subsNote: subsWord(S.subs),
           preorder: !takingOrders(), forLabel: (preFor()||{}).label || "",
           forAt: (preFor()||{}).at ? preFor().at.toISOString() : "",
           miles: wantsDeliv() ? (knownMiles()||null) : null,
           items:lines().map(i=>({id:i.id,name:i.name,unit:i.unit||"",qty:i.qty,
-                                 price:typeof i.price==="number"?i.price:null,
+                                 price:unitPrice(i),
+                                 wasPrice: dropLive(i) ? i.price : null,
                                  offerQty:Number(i.offerQty)||null,
                                  offerPrice:Number(i.offerPrice)||null,
                                  age18:!!i.age18})),
           uid:S.auth?.uid||"", account:S.auth?.email||"",
-          total:Math.round(total()*100)/100,
+          total:Math.round(Math.max(0,total()-voucherOff())*100)/100,
           status:"new", source:"online", taken:false, createdAt:new Date().toISOString()
         });
         landed=true;
         emailTheShop();
         addMyOrder({code:S.code, docId, pin:S.pin||"", name:S.name, phone:S.phone||"", when:S.when||"",
-                    items:lines().map(i=>({id:i.id,name:i.name,unit:i.unit||"",qty:i.qty,price:i.price,
+                    items:lines().map(i=>({id:i.id,name:i.name,unit:i.unit||"",qty:i.qty,price:unitPrice(i),wasPrice:dropLive(i)?i.price:null,
                                        offerQty:Number(i.offerQty)||null, offerPrice:Number(i.offerPrice)||null,
                                        age18:!!i.age18})),
                     total:Math.round(grand()*100)/100, at:Date.now(), state:"new", sent:"online",
@@ -4765,7 +4904,7 @@ function viewCheckout(){
       }
     }
     addMyOrder({code:S.code, pin:S.pin||"", name:S.name, phone:S.phone||"", when:S.when||"",
-                items:lines().map(i=>({id:i.id,name:i.name,unit:i.unit||"",qty:i.qty,price:i.price,
+                items:lines().map(i=>({id:i.id,name:i.name,unit:i.unit||"",qty:i.qty,price:unitPrice(i),wasPrice:dropLive(i)?i.price:null,
                                        offerQty:Number(i.offerQty)||null, offerPrice:Number(i.offerPrice)||null,
                                        age18:!!i.age18})),
                 total:Math.round(grand()*100)/100, at:Date.now(), state:"new", sent:"text",

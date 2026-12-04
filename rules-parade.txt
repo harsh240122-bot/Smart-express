@@ -1,4 +1,4 @@
-CLICK IT — FIRESTORE RULES
+PARADE — FIRESTORE RULES
 ==========================
 Firebase Console -> Firestore Database -> Rules ->
 paste all of this over what is there -> Publish.
@@ -97,6 +97,16 @@ service cloud.firestore {
         allow write: if owns() || (worksHere() && id != '_shop');
       }
 
+      // Discount codes. A customer's phone reads one to check it is
+      // real before taking money off, so reading is open — a code is
+      // only any use to somebody who already has it. Only the shop
+      // writes them, except for the use count, which the shop bumps
+      // when an order lands.
+      match /vouchers/{code} {
+        allow read: if true;
+        allow write: if owns() || worksHere();
+      }
+
       // Messages about one order, keyed on the order code. Whoever
       // has the code may read the thread. Neither side can touch
       // the other's messages.
@@ -173,6 +183,10 @@ service cloud.firestore {
     match /status/{id} {
       allow read: if true;
       allow write: if founder() || (seOwner() && id != '_shop');
+    }
+    match /vouchers/{code} {
+      allow read: if true;
+      allow write: if founder() || seOwner();
     }
     match /chats/{code} {
       allow read: if true;

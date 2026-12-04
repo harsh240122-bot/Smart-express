@@ -1016,6 +1016,21 @@
 
   .brand .mark{display:flex;align-items:center;line-height:0}
   .pword{display:block}
+  /* vouchers */
+  .vrow{display:flex;align-items:center;gap:12px;padding:13px 14px;margin-top:9px;
+        border:1px solid var(--edge);border-radius:14px;background:var(--glass)}
+  .vrow.dead{opacity:.55}
+  .v-l{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+  .v-code{font-family:ui-monospace,Menlo,monospace;font-size:14.5px;font-weight:700;
+          letter-spacing:.06em;color:var(--amber)}
+  .v-what{font-size:13px;color:var(--text)}
+  .v-sub{font-size:11.5px;color:var(--text3)}
+  .v-r{display:flex;gap:6px;flex:0 0 auto}
+  .v-r .btn{margin-bottom:0;min-height:34px;padding:0 11px;font-size:12px}
+  .btn.danger{color:var(--coral);border-color:color-mix(in srgb,var(--coral) 40%,transparent)}
+  .sh3{font-size:13px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;
+       color:var(--text3);margin:22px 0 2px}
+  .pe-row input[type="date"]{color-scheme:dark}
 </style>
 </head>
 <body>
@@ -1600,11 +1615,13 @@ async function pullCloudOrders(){
                      mode: dv?"delivery":"collect",
                      address: d.address||"", postcode: d.postcode||"", dnote: d.dnote||"",
                      fee: Number(d.fee)||0, feeNote: d.feeNote||"", pin: d.pin||"",
+                     voucher: d.voucher||"", voucherOff: Number(d.voucherOff)||0,
                      subs: d.subs||"leave", miles: Number(d.miles)||null,
                      preorder: d.preorder===true, forLabel: d.forLabel||"",
                      cuid: d.uid||"",
                      day:S.today, createdAt:d.createdAt||new Date().toISOString(), by:"customer"});
       publishStatus({code:d.code, id}, "new");
+      if(d.voucher) bumpVoucher(d.voucher);
       toast(dv ? `New DELIVERY order \u2014 ${d.customer||"customer"}`
                : `New online order \u2014 ${d.customer||"customer"}`);
       const n18=items.filter(x=>x.age18).length;
@@ -1786,18 +1803,20 @@ function openMsBetween(from,to){
 
 /* What the shop will and won't do today. Lives in /status, which the
    customer page can read and only the shop login can write. */
-const DELIV_KEY="smartexpress.delivery";
+const DELIV_KEY_BASE="smartexpress.delivery";
+const DELIV_KEY=()=> STORE.id && !STORE.legacy
+  ? `${DELIV_KEY_BASE}.${STORE.id}` : DELIV_KEY_BASE;
 const DELIV_DEFAULT={on:false, fee:1.49, bag:0.20, collect:0.50,
                      min:10, area:"", mins:"30-45 mins",
                      addrKey:"", addrProv:"ideal",
                      bands:[{mi:1.5,fee:1.49},{mi:2,fee:1.79},{mi:3,fee:1.99}]};
 function getDeliv(){
-  try{ return {...DELIV_DEFAULT, ...(JSON.parse(localStorage.getItem(DELIV_KEY)||"{}")||{})}; }
+  try{ return {...DELIV_DEFAULT, ...(JSON.parse(localStorage.getItem(DELIV_KEY())||"{}")||{})}; }
   catch(e){ return {...DELIV_DEFAULT}; }
 }
 async function setDeliv(next){
   const d={...getDeliv(), ...next};
-  try{ localStorage.setItem(DELIV_KEY, JSON.stringify(d)); }catch(e){}
+  try{ localStorage.setItem(DELIV_KEY(), JSON.stringify(d)); }catch(e){}
   render();
   await pushShopStatus({hoursJson: JSON.stringify(getHours()),
                         deliveryOn:!!d.on, deliveryFee:Number(d.fee)||0,
@@ -1808,6 +1827,35 @@ async function setDeliv(next){
                         deliveryRadius:(d.bands&&d.bands.length)?d.bands[d.bands.length-1].mi:0,
                         addrKey:d.addrKey||"", addrProv:d.addrProv||"ideal"});
   return d;
+}
+/* What the shop charges lives on the shop, not on the phone that happened
+   to set it. Pull it down on sign-in so a second phone, a new manager or a
+   reinstalled app all see the same prices instead of the defaults. */
+async function pullCharges(){
+  if(!cloudOn()||!signedIn()) return;
+  try{
+    const t=await cloudAuth();
+    const r=await fetch(`${FS()}/status/_shop?key=${CLOUD.apiKey}`,
+                        {headers:{Authorization:"Bearer "+t}});
+    if(!r.ok) return;
+    const d=fsDoc(await r.json());
+    if(d.deliveryFee==null && d.bagFee==null && d.collectFee==null) return;
+    let bands=null;
+    try{ const b=JSON.parse(d.bandsJson||"null"); if(Array.isArray(b)&&b.length) bands=b; }catch(e){}
+    const next={
+      on:   d.deliveryOn===true,
+      fee:  Number(d.deliveryFee)||0,
+      bag:  Number(d.bagFee)||0,
+      collect: Number(d.collectFee)||0,
+      min:  Number(d.deliveryMin)||0,
+      area: d.deliveryArea||"",
+      mins: d.deliveryMins||"",
+    };
+    if(bands) next.bands=bands;
+    /* straight to storage \u2014 going through setDeliv would push it all
+       back up again and overwrite what we just read */
+    try{ localStorage.setItem(DELIV_KEY(), JSON.stringify({...getDeliv(), ...next})); }catch(e){}
+  }catch(e){}
 }
 async function pushShopStatus(extra){
   if(!cloudOn()||!signedIn()) return;
@@ -2088,6 +2136,8 @@ async function pullCloudCatalog(){
     const items=(c.items||[]).map(i=>({id:i.id,name:i.name,unit:i.unit||"",
       price:typeof i.price==="number"?i.price:null,
       offerQty:Number(i.offerQty)||null, offerPrice:Number(i.offerPrice)||null,
+      dropPrice:Number(i.dropPrice)||null, dropUntil:Number(i.dropUntil)||null,
+      dropPrice:Number(i.dropPrice)||null, dropUntil:Number(i.dropUntil)||null,
       age18:!!i.age18, oos:!!i.oos, img:!!i.img}));
     const same = local && local.name===c.name && JSON.stringify(local.items||[])===JSON.stringify(items);
     if(!same) await S.db.doc(`catalog/${c.id}`).set({name:c.name||"Products", order:c.order??99, items});
@@ -2436,7 +2486,7 @@ function viewNewShop(){
     try{
       const st=await createStore(d);
       setStore(st); S.newShop=null; S.screen=null;
-      await loadMe(); startCloud();
+      await loadMe(); await pullCharges(); startCloud();
       render(); toast(`${st.name} is in \u2014 we'll check it over`);
     }catch(e){ d.busy=false; d.err=e.message||"Couldn't open the shop"; render(); }
   };
@@ -2461,7 +2511,7 @@ function viewPickShop(){
                 `${st.address?`<span>${esc(st.address)}</span>`:""}`;
     b.onclick=async ()=>{
       setStore(st); S.pickStores=null; S.screen=null;
-      await loadMe(); startCloud(); render();
+      await loadMe(); await pullCharges(); startCloud(); render();
     };
     list.appendChild(b);
   });
@@ -2487,6 +2537,7 @@ async function shopSignIn(who,password){
     if(!pick){ S.pickStores=mine; S.screen={name:"pickshop"}; render(); return; }
     setStore(pick);
     await loadMe();
+    await pullCharges();
     if(ME.revoked){
       setCreds(null); cloudTok=null; cloudExp=0;
       ME.revoked=false; ME.loaded=false;
@@ -2573,11 +2624,30 @@ const newCode = ()=> Array.from({length:4},()=>CODE[Math.floor(Math.random()*COD
 let ridN=0;
 const rid = (p)=> p + Date.now().toString(36) + (ridN++).toString(36) + Math.random().toString(36).slice(2,5);
 const money = (n)=> "\u00a3" + (Math.round((Number(n)||0)*100)/100).toFixed(2);
+/* ---- Price drops -------------------------------------------------------
+   A drop is a second, lower price with an optional end on it. Both apps
+   work it out from the same two fields, so when the end passes the price
+   simply goes back on its own \u2014 no job to run, nothing to remember. */
+function dropLive(i){
+  if(!i) return false;
+  const d=Number(i.dropPrice)||0;
+  if(!(d>0)) return false;
+  const p=typeof i.price==="number" ? i.price : 0;
+  if(!(d<p)) return false;                       /* not a drop at all */
+  const u=Number(i.dropUntil)||0;
+  return !u || Date.now()<u;
+}
+/* What a customer pays for one of these right now. */
+function unitPrice(i){
+  if(dropLive(i)) return Number(i.dropPrice);
+  return typeof i.price==="number" ? i.price : 0;
+}
+
 /* An offer is "offerQty for offerPrice", e.g. 2 for 4.00. Whole bundles
    are charged at the offer price, the rest at the single price. */
 function lineTotal(i){
   const q=Math.max(0, Number(i.qty)||0);
-  const p=typeof i.price==="number" ? i.price : 0;
+  const p=unitPrice(i);
   let oq=Number(i.offerQty)||0, op=Number(i.offerPrice)||0;
   if(!oq && i.offerQty===undefined){            /* line predates offers */
     const m=catalogMatch(i)||{};
@@ -3335,13 +3405,86 @@ async function setSoldOut(catId,id,out){
   });
 }
 
-async function setProductPrice(catId,id,price,offerQty,offerPrice,age18){
+/* ---- Vouchers ----------------------------------------------------------
+   A code the shop hands out: spend fifteen, take twenty percent off. The
+   code is the document id, upper case, so two people cannot make the same
+   one twice and a customer's lookup is a single read. */
+const VOU_KINDS=[["pct","% off"],["off","\u00a3 off"]];
+const vouCode=(s)=> String(s||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,16);
+
+async function loadVouchers(){
+  if(!cloudOn()||!signedIn()) return [];
+  const t=await cloudAuth();
+  const r=await fetch(`${FS()}/vouchers?key=${CLOUD.apiKey}&pageSize=100`,
+                      {headers:{Authorization:"Bearer "+t}});
+  if(!r.ok) return [];
+  return (((await r.json()).documents)||[]).map(d=>{
+    const f=fsDoc(d), id=d.name.split("/").pop();
+    return {code:id, kind:f.kind||"pct", amount:Number(f.amount)||0,
+            minSpend:Number(f.minSpend)||0, until:Number(f.until)||0,
+            on:f.on!==false, used:Number(f.used)||0,
+            maxUses:Number(f.maxUses)||0};
+  }).sort((a,b)=>a.code.localeCompare(b.code));
+}
+async function saveVoucher(v){
+  const code=vouCode(v.code);
+  if(!code) throw new Error("Give the voucher a code.");
+  if(!(Number(v.amount)>0)) throw new Error("How much is it worth?");
+  if(v.kind==="pct" && Number(v.amount)>90) throw new Error("90% off is as far as this goes.");
+  const t=await cloudAuth();
+  const body={fields:fsFields({kind:v.kind, amount:Number(v.amount),
+    minSpend:Number(v.minSpend)||0, until:Number(v.until)||0,
+    on:v.on!==false, used:Number(v.used)||0, maxUses:Number(v.maxUses)||0})};
+  const r=await fetch(`${FS()}/vouchers/${encodeURIComponent(code)}?key=${CLOUD.apiKey}`,
+    {method:"PATCH", headers:{Authorization:"Bearer "+t,"Content-Type":"application/json"},
+     body:JSON.stringify(body)});
+  if(!r.ok) throw new Error("Couldn't save that \u2014 check the shop's rules are published.");
+  return code;
+}
+/* One more use on the code. Best effort: a voucher that fails to count
+   is better than an order that fails to land. */
+async function bumpVoucher(code){
+  try{
+    const t=await cloudAuth();
+    const u=`${FS()}/vouchers/${encodeURIComponent(code)}?key=${CLOUD.apiKey}`;
+    const r=await fetch(u,{headers:{Authorization:"Bearer "+t}});
+    if(!r.ok) return;
+    const f=fsDoc(await r.json());
+    await fetch(u+"&updateMask.fieldPaths=used",{method:"PATCH",
+      headers:{Authorization:"Bearer "+t,"Content-Type":"application/json"},
+      body:JSON.stringify({fields:fsFields({used:(Number(f.used)||0)+1})})});
+  }catch(e){}
+}
+async function deleteVoucher(code){
+  const t=await cloudAuth();
+  await fetch(`${FS()}/vouchers/${encodeURIComponent(code)}?key=${CLOUD.apiKey}`,
+    {method:"DELETE", headers:{Authorization:"Bearer "+t}});
+}
+/* what the customer will read on the code */
+function vouWords(v){
+  const worth = v.kind==="pct" ? `${v.amount}% off` : `${money(v.amount)} off`;
+  const when  = v.minSpend>0 ? ` when you spend ${money(v.minSpend)}` : "";
+  return worth+when;
+}
+function vouDead(v){
+  if(!v.on) return "off";
+  if(v.until && Date.now()>v.until) return "expired";
+  if(v.maxUses>0 && v.used>=v.maxUses) return "used up";
+  return "";
+}
+
+async function setProductPrice(catId,id,price,offerQty,offerPrice,age18,drop){
   await guard(async ()=>{
     const cat=S.catalog.find(c=>c.id===catId); if(!cat) return;
     const pr = price==="" || price==null ? null : Math.max(0,Number(price));
     const oq = Number(offerQty)||0, op = offerPrice==="" || offerPrice==null ? 0 : Number(offerPrice)||0;
+    /* a drop only counts if it is actually below the normal price */
+    const dp = drop && drop.price!=="" && drop.price!=null ? Math.max(0,Number(drop.price)) : 0;
+    const keep = dp>0 && pr!=null && dp<pr;
     await S.db.doc(`catalog/${cat.id}`).update({items:(cat.items||[]).map(i=> i.id===id?{...i,
       price:pr, offerQty: oq>1?oq:null, offerPrice: oq>1&&op>0?op:null,
+      dropPrice: keep ? dp : null,
+      dropUntil: keep ? (Number(drop.until)||null) : null,
       age18: !!age18}:i)});
     S.pricing=null; autoPublish();
   });
@@ -3536,6 +3679,8 @@ function renderMenu(){
      ()=>{ S.screen={name:"hours"}; scrollTo({top:0}); render(); });
   if(can("settings")) go("Delivery settings", getDeliv().on?"on":"off",
      ()=>{ S.screen={name:"delivery"}; scrollTo({top:0}); render(); });
+  if(can("settings")) go("Vouchers", "Codes and discounts",
+     ()=>{ S.vou=null; S.screen={name:"vouchers"}; scrollTo({top:0}); render(); });
   if(can("stock")) go("Regular orders","Saved runs",()=>{ S.screen={name:"regulars"}; scrollTo({top:0}); render(); });
   if(can("products")) go("Import products","Spreadsheet",()=>{ S.imp=null; setTab("products");
                                            S.screen={name:"import"}; scrollTo({top:0}); render(); });
@@ -3748,7 +3893,7 @@ function chrome(){
 }
 
 
-const BUILD="4 Dec 10:40";
+const BUILD="4 Dec 12:35";
 function locked(){ return cloudOn() && (!signedIn() || ME.revoked); }
 
 function render(){
@@ -3782,6 +3927,7 @@ function render(){
   else if(sc?.name==="regulars") v.appendChild(viewRegulars());
   else if(sc?.name==="hours")    v.appendChild(viewHours());
   else if(sc?.name==="delivery") v.appendChild(viewDelivery());
+  else if(sc?.name==="vouchers") v.appendChild(viewVouchers());
   else if(sc?.name==="import")   v.appendChild(viewImport());
   else if(sc?.name==="photos")   v.appendChild(viewPhotos());
   else if(sc?.name==="staff")    v.appendChild(viewStaff());
@@ -4188,6 +4334,7 @@ function buildReceipt(o){
   const items=o.items||[];
   const bill=billOf(items);
   const fee=Number(o.fee)||0;
+  const voff=Number(o.voucherOff)||0;
   const dv=isDeliv(o);
   const when=new Date(o.collectedAt||o.createdAt||Date.now());
   const line=(l,r,cls)=>`<div class="rr-l ${cls||""}"><span>${l}</span><b>${r}</b></div>`;
@@ -4222,9 +4369,10 @@ function buildReceipt(o){
     `<div class="rr-rule"></div>`+
     rows+
     `<div class="rr-rule"></div>`+
-    (fee?line("Shopping", money(bill.sum)):"")+
+    ((fee||voff)?line("Shopping", money(bill.sum)):"")+
+    (voff?line(`Voucher ${esc(o.voucher||"")}`, "\u2212"+money(voff)):"")+
     (fee?line(esc(o.feeNote||(dv?"Delivery":"Collection")), money(fee)):"")+
-    line("TOTAL", money(bill.sum+fee), "rr-tot")+
+    line("TOTAL", money(Math.max(0,bill.sum-voff)+fee), "rr-tot")+
     (bill.saved>0.001?`<div class="rr-saved">You saved ${money(bill.saved)} on offers</div>`:"")+
     `<div class="rr-rule"></div>`+
     `<div class="rr-foot">`+
@@ -4313,7 +4461,8 @@ function dayBand(){
   const out=all.filter(o=>o.status==="onway"||
                           (o.status==="ready")).length;
   const done=all.filter(o=>o.status==="collected"&&o.day===S.today);
-  const took=done.reduce((n,o)=>n+(billOf(o.items||[]).sum+(Number(o.fee)||0)),0);
+  const took=done.reduce((n,o)=>n+Math.max(0,billOf(o.items||[]).sum-(Number(o.voucherOff)||0))
+                                  +(Number(o.fee)||0),0);
   const toBuy=(S.items||[]).filter(i=>i.status==="pending").length;
 
   /* the date is already in the page header; saying it twice is clutter */
@@ -4924,6 +5073,125 @@ function viewHours(){
   return f;
 }
 
+function viewVouchers(){
+  const f=document.createDocumentFragment();
+  f.appendChild(el("h2","sh2","Vouchers"));
+  f.appendChild(el("p","lede",
+    "A code you hand out \u2014 on a receipt, a flyer, a shop window. "+
+    "Customers type it in at checkout and the money comes off there and then."));
+
+  if(S.vou===null || S.vou===undefined){
+    S.vou={list:null, busy:false, err:"",
+           draft:{code:"",kind:"pct",amount:"20",minSpend:"15",until:"",maxUses:""}};
+    loadVouchers().then(l=>{ if(S.vou) S.vou.list=l; render(); })
+                  .catch(()=>{ if(S.vou) S.vou.list=[]; render(); });
+  }
+  const V=S.vou, d=V.draft;
+
+  /* ---- make one ---- */
+  const box=el("div","card pad");
+  box.appendChild(el("h3",null,"New voucher"));
+
+  const code=el("input"); code.placeholder="e.g. SAVE20";
+  code.value=d.code; code.style.textTransform="uppercase";
+  code.oninput=()=>{ d.code=vouCode(code.value); code.value=d.code; sayIt(); };
+  box.appendChild(lab("CODE", code));
+
+  const kseg=el("div","ns-seg");
+  VOU_KINDS.forEach(([k,nm])=>{
+    const b=el("button","segb"+(d.kind===k?" on":""),esc(nm));
+    b.onclick=()=>{ d.kind=k; render(); };
+    kseg.appendChild(b);
+  });
+  box.appendChild(el("label",null,"WORTH")); box.appendChild(kseg);
+
+  const amt=el("input"); amt.type="number"; amt.step="0.01"; amt.min="0";
+  amt.inputMode="decimal"; amt.placeholder=d.kind==="pct"?"20":"5.00";
+  amt.value=d.amount; amt.oninput=()=>{ d.amount=amt.value; sayIt(); };
+  box.appendChild(lab(d.kind==="pct"?"PERCENT OFF":"POUNDS OFF", amt));
+
+  const min=el("input"); min.type="number"; min.step="0.01"; min.min="0";
+  min.inputMode="decimal"; min.placeholder="15.00";
+  min.value=d.minSpend; min.oninput=()=>{ d.minSpend=min.value; sayIt(); };
+  box.appendChild(lab("MINIMUM SPEND \u2014 LEAVE BLANK FOR NONE", min));
+
+  const un=el("input"); un.type="date"; un.value=d.until;
+  un.oninput=()=>{ d.until=un.value; sayIt(); };
+  box.appendChild(lab("LAST DAY \u2014 LEAVE BLANK TO RUN ON", un));
+
+  const mx=el("input"); mx.type="number"; mx.step="1"; mx.min="0";
+  mx.inputMode="numeric"; mx.placeholder="No limit"; mx.value=d.maxUses;
+  mx.oninput=()=>{ d.maxUses=mx.value; sayIt(); };
+  box.appendChild(lab("HOW MANY TIMES IT CAN BE USED", mx));
+
+  const say=el("p","f-hint"); box.appendChild(say);
+  function sayIt(){
+    const a=Number(d.amount)||0, m=Number(d.minSpend)||0;
+    if(!d.code || !a){ say.textContent="Give it a code and a value."; return; }
+    const worth=d.kind==="pct" ? `${a}% off` : `${money(a)} off`;
+    let t=`${d.code}: ${worth}`;
+    if(m>0) t+=` when they spend ${money(m)}`;
+    if(d.until) t+=`, until ${new Date(d.until+"T23:59").toLocaleDateString("en-GB",{day:"numeric",month:"short"})}`;
+    say.textContent=t+".";
+  }
+  sayIt();
+  if(V.err) box.appendChild(el("p","f-err",esc(V.err)));
+
+  const mk=el("button","btn btn-go", V.busy?"Saving\u2026":"Create voucher");
+  mk.disabled=V.busy || !d.code || !(Number(d.amount)>0);
+  mk.onclick=async ()=>{
+    V.busy=true; V.err=""; render();
+    try{
+      await saveVoucher({code:d.code, kind:d.kind, amount:d.amount,
+        minSpend:d.minSpend, maxUses:d.maxUses,
+        until: d.until ? new Date(d.until+"T23:59:59").getTime() : 0, on:true});
+      V.draft={code:"",kind:d.kind,amount:"",minSpend:"",until:"",maxUses:""};
+      V.list=await loadVouchers(); V.busy=false; render();
+      toast("Voucher created");
+    }catch(e){ V.busy=false; V.err=e.message||"Couldn't save that"; render(); }
+  };
+  box.appendChild(mk);
+  f.appendChild(box);
+
+  /* ---- the ones already out there ---- */
+  if(V.list===null){ f.appendChild(el("p","ro","Loading\u2026")); return f; }
+  if(!V.list.length){ f.appendChild(el("p","ro","No vouchers yet.")); return f; }
+
+  f.appendChild(el("h3","sh3","Your vouchers"));
+  V.list.forEach(v=>{
+    const dead=vouDead(v);
+    const row=el("div","vrow"+(dead?" dead":""));
+    const L=el("div","v-l");
+    L.appendChild(el("span","v-code",esc(v.code)));
+    L.appendChild(el("span","v-what",esc(vouWords(v))));
+    const bits=[];
+    if(v.until) bits.push("until "+new Date(v.until).toLocaleDateString("en-GB",{day:"numeric",month:"short"}));
+    bits.push(v.maxUses>0 ? `${v.used}/${v.maxUses} used` : `${v.used} used`);
+    if(dead) bits.push(dead);
+    L.appendChild(el("span","v-sub",esc(bits.join(" \u00b7 "))));
+    row.appendChild(L);
+
+    const R=el("div","v-r");
+    const tg=el("button","btn ghost sm", v.on?"Turn off":"Turn on");
+    tg.onclick=async ()=>{ await saveVoucher({...v, on:!v.on});
+                           V.list=await loadVouchers(); render(); };
+    const rm=el("button","btn ghost sm danger","Delete");
+    rm.onclick=async ()=>{
+      if(!confirm(`Delete voucher ${v.code}? Anyone holding it won't be able to use it.`)) return;
+      await deleteVoucher(v.code); V.list=await loadVouchers(); render();
+    };
+    R.append(tg,rm); row.appendChild(R);
+    f.appendChild(row);
+  });
+  return f;
+}
+function lab(text, input){
+  const w=el("div","field");
+  w.appendChild(el("label",null,text));
+  w.appendChild(input);
+  return w;
+}
+
 function viewDelivery(){
   const f=document.createDocumentFragment();
   const d=getDeliv();
@@ -5406,18 +5674,43 @@ function viewProducts(){
           op.placeholder="for \u00a3"; op.value=i.offerPrice||"";
           const a18=chk18(isAge18(i));
           const oos=chk18(isOut(i),"Sold out \u2014 hide it from customers");
+          /* a price drop: a lower price, and when it should end */
+          const dp=el("input"); dp.type="number"; dp.step="0.01"; dp.min="0";
+          dp.inputMode="decimal"; dp.placeholder="Drop to \u00a3";
+          dp.value = Number(i.dropPrice)||"";
+          const du=el("input"); du.type="date";
+          du.value = i.dropUntil ? new Date(Number(i.dropUntil)).toISOString().slice(0,10) : "";
+          const dnote=el("span","pe-lab");
+          const sayDrop=()=>{
+            const now=Number(dp.value)||0, full=Number(inp.value)||0;
+            if(!now){ dnote.textContent=
+              "Price drop \u2014 leave blank for none. Customers see the old price crossed out."; return; }
+            if(!(now<full)){ dnote.textContent=
+              "A drop has to be below the normal price, so this one won't show."; return; }
+            const off=Math.round((1-now/full)*100);
+            dnote.textContent = du.value
+              ? `${off}% off until ${new Date(du.value+"T23:59").toLocaleDateString("en-GB",{day:"numeric",month:"short"})}, then back to ${money(full)}.`
+              : `${off}% off, until you end it.`;
+          };
+          [dp,du,inp].forEach(x=>x.oninput=sayDrop); sayDrop();
+
           const sv=el("button","sv","Save"); const cx=el("button","cx","Cancel");
           sv.onclick=async ()=>{
             const was=isOut(i), now=oos.box.checked;
-            await setProductPrice(c.id,i.id,inp.value,oq.value,op.value,a18.box.checked);
+            /* the drop runs to the end of the day they picked */
+            const until = du.value ? new Date(du.value+"T23:59:59").getTime() : 0;
+            await setProductPrice(c.id,i.id,inp.value,oq.value,op.value,a18.box.checked,
+                                  {price:dp.value, until});
             if(was!==now) await setSoldOut(c.id,i.id,now);
           };
           cx.onclick=()=>{ S.pricing=null; draw(); };
-          [inp,oq,op].forEach(x=>x.onkeydown=(e)=>{ if(e.key==="Enter") sv.click(); });
+          [inp,oq,op,dp].forEach(x=>x.onkeydown=(e)=>{ if(e.key==="Enter") sv.click(); });
           const r1=el("div","pe-row"); r1.append(inp);
           const r2=el("div","pe-row"); r2.append(oq,op);
+          const r4=el("div","pe-row"); r4.append(dp,du);
           const r3=el("div","pe-row"); r3.append(sv,cx);
-          ed.append(r1, el("span","pe-lab","Offer, e.g. 2 for \u00a34.00 \u2014 leave blank for none"), r2, a18, oos, r3);
+          ed.append(r1, el("span","pe-lab","Offer, e.g. 2 for \u00a34.00 \u2014 leave blank for none"), r2,
+                    r4, dnote, a18, oos, r3);
           L.appendChild(ed);
           setTimeout(()=>inp.focus(),30);
         }
