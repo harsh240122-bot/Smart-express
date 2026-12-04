@@ -962,6 +962,9 @@
   @keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
   @media(prefers-reduced-motion:reduce){*{animation-duration:.001ms!important;transition-duration:.001ms!important}}
 
+  .pe-cue{display:block;font-size:12px;color:var(--text3);line-height:1.45;
+          margin:7px 2px 2px}
+  .pe-cue[hidden]{display:none}
   .pe-drop{margin-top:2px}
   .pe-drop[hidden]{display:none}
   .pe-drop .pe-row{align-items:center;gap:10px}
@@ -3630,7 +3633,7 @@ function chrome(){
 }
 
 
-const BUILD="4 Dec 13:55";
+const BUILD="4 Dec 14:25";
 function locked(){ return cloudOn() && (!signedIn() || ME.revoked); }
 
 function render(){
@@ -5479,8 +5482,7 @@ function viewProducts(){
                 : `Customers see ${money(normal)} crossed out, ${money(v)} beside it \u2014 ${off}% off. `+
                   `Leave the date blank and it runs until you change it back.`;
           }
-          [inp,du].forEach(x=>x.oninput=sayDrop);
-          sayDrop();
+          [inp,du].forEach(x=>x.oninput=()=>{ sayDrop(); sayCue(); });
 
           const sv=el("button","sv","Save"); const cx=el("button","cx","Cancel");
           sv.onclick=async ()=>{
@@ -5496,10 +5498,22 @@ function viewProducts(){
           };
           cx.onclick=()=>{ S.pricing=null; draw(); };
           [inp,oq,op].forEach(x=>x.onkeydown=(e)=>{ if(e.key==="Enter") sv.click(); });
+          /* Visible before anything is typed. The controls below only
+             appear once there is a drop to describe, but somebody looking
+             for the feature has to be able to see that it exists. */
+          const pcue=el("span","pe-cue");
+          const sayCue=()=>{
+            pcue.hidden = isDrop();
+            pcue.textContent = normal==null
+              ? "Set a price first. Lower it later to put it on offer."
+              : `Now ${money(normal)}. Type anything lower to put it on offer \u2014 `+
+                `customers see the old price crossed out next to the new one.`;
+          };
           const r1=el("div","pe-row"); r1.append(inp);
           const r2=el("div","pe-row"); r2.append(oq,op);
           const r3=el("div","pe-row"); r3.append(sv,cx);
-          ed.append(r1, dwrap,
+          sayDrop(); sayCue();
+          ed.append(r1, pcue, dwrap,
                     el("span","pe-lab","Offer, e.g. 2 for \u00a34.00 \u2014 leave blank for none"), r2,
                     a18, oos, r3);
           L.appendChild(ed);
