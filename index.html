@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#141414">
-<title>Smart Express — order for collection</title>
+<title>Top Up Your Home — order for collection</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
@@ -589,6 +589,14 @@
     animation:spCh .5s cubic-bezier(.22,.9,.3,1) forwards;
   }
   @keyframes spCh{to{opacity:1;transform:none}}
+  /* the quiet half of the name, under the shout */
+  .sp-small{
+    margin-top:1px;font-family:"Archivo",system-ui,sans-serif;
+    font-weight:600;font-size:clamp(.78rem,3.3vw,1rem);
+    letter-spacing:.17em;color:#fff;opacity:0;
+    animation:spSmall .5s ease 1.72s forwards;
+  }
+  @keyframes spSmall{to{opacity:.72}}
   .sp-sub{
     margin-top:10px;font-size:12.5px;font-weight:700;letter-spacing:.005em;
     color:var(--mint);opacity:0;animation:spSub .5s ease 1.80s forwards;
@@ -1051,9 +1059,15 @@
   .hf span{display:block;margin-top:1px;font-size:11px;color:var(--text3);
            text-transform:uppercase;letter-spacing:.04em;font-weight:700}
   .brow.slim{padding-bottom:2px}
+  .bwrap{display:flex;flex-direction:column;gap:0;margin-left:-2px;min-width:0}
   .bword{
     font-family:"Archivo",system-ui,sans-serif;font-weight:800;font-stretch:112%;
-    font-size:14px;letter-spacing:.04em;color:var(--mint);margin-left:-2px;
+    font-size:14px;letter-spacing:.04em;color:var(--mint);line-height:1.05;
+  }
+  .bsmall{
+    font-family:"Archivo",system-ui,sans-serif;font-weight:600;
+    font-size:9.5px;letter-spacing:.15em;line-height:1.05;
+    color:var(--mint);opacity:.68;
   }
   .bspace{flex:1}
   /* light, dark, or by the clock */
@@ -1375,10 +1389,11 @@
               stroke-dasharray="250" stroke-dashoffset="250"/>
         <text class="sp-se" x="50" y="79.5" text-anchor="middle"
               font-family="Instrument Sans, system-ui, sans-serif"
-              font-size="23" font-weight="700">SE</text>
+              font-size="23" font-weight="700">TU</text>
       </g>
     </svg>
     <div class="sp-name" id="spName"></div>
+    <div class="sp-small">your home</div>
     <div class="sp-sub">Shop from home, collect from store</div>
   </div>
 </div>
@@ -1448,7 +1463,7 @@ function ic(name,size,cls){
 }
 
 /* ===========================================================
-   SMART EXPRESS — customer ordering page
+   TOP UP YOUR HOME — customer ordering page
    The customer builds a basket here and sends it to the shop
    as a text message. Nothing is stored anywhere else.
    =========================================================== */
@@ -1458,7 +1473,10 @@ function ic(name,size,cls){
        is written +447700900123                                  */
 const SHOP_SMS   = "+447301078597";   /* the shop mobile: order texts and Message the shop */
 const SMS_PLACEHOLDER = "+447700900123";
-const SHOP_NAME    = "Smart Express";
+const SHOP_NAME    = "Top Up Your Home";
+/* The full name needs room. In the top bar, on a sign-off, anywhere
+   narrow, the short one goes instead. */
+const SHOP_SHORT   = "Top Up";
 
 /* >>> WHERE THE SHOP IS. Fill these in and the Find us section appears
        with working Directions, Call and Message buttons.               */
@@ -2004,7 +2022,7 @@ const orderNow = ()=> takingOrders();
 const mayCollect = ()=> collectOn() || (canPre() && preCollect());
 const mayDeliver = ()=> deliverOn() || (canPre() && preDeliver());
 
-const BUILD="4 Dec 14:25";
+const BUILD="12 Dec 22:25";
 const BANDS_DEFAULT=[{mi:1.5,fee:1.49},{mi:2,fee:1.79},{mi:3,fee:1.99}];
 const DELIV={on:false, fee:1.49, bag:0.20, collect:0.50, min:0, area:"", mins:"",
              bands:BANDS_DEFAULT.slice()};
@@ -2264,7 +2282,7 @@ function cornerBar(){
   return bar;
 }
 
-/* Smart Express mark: a shop bag with a double chevron cut out of it.
+/* Top Up Your Home mark: a shop bag with a double chevron cut out of it.
    Drawn with currentColor so it takes whatever colour it sits in. */
 let logoN=0;
 function logoSVG(size){
@@ -2276,7 +2294,7 @@ function logoSVG(size){
         <path d="M69 20 L65 48 M53 20 L49 48 M37 20 L33 48" stroke="#000" stroke-width="7"/></mask>
       <mask id="se${id}"><rect width="100" height="100" fill="#fff"/>
         <text x="50" y="80" text-anchor="middle" font-family="Instrument Sans, system-ui, sans-serif"
-              font-size="23" font-weight="700" fill="#000">SE</text></mask>
+              font-size="23" font-weight="700" fill="#000">TU</text></mask>
     </defs>
     <rect x="11" y="15" width="78" height="7.5" rx="3.75" fill="currentColor"/>
     <g mask="url(#st${id})">
@@ -2286,9 +2304,9 @@ function logoSVG(size){
       <rect x="23" y="55" width="54" height="32" rx="7" stroke="currentColor" stroke-width="6.5" fill="none"/>
     </g>
     <text x="50" y="80" text-anchor="middle" font-family="Instrument Sans, system-ui, sans-serif"
-          font-size="23" font-weight="700" fill="currentColor">SE</text>
+          font-size="23" font-weight="700" fill="currentColor">TU</text>
   </svg>`;
-  /* small sizes: the window frame would close up, so the SE stands on its own */
+  /* small sizes: the window frame would close up, so the TU stands on its own */
   return `<svg viewBox="0 0 100 100" width="${size}" height="${size}" fill="none" aria-hidden="true">
     <defs><mask id="st${id}"><rect width="100" height="100" fill="#fff"/>
       <path d="M70 16 L66 50 M50 16 L46 50 M30 16 L26 50" stroke="#000" stroke-width="8"/></mask></defs>
@@ -2297,7 +2315,7 @@ function logoSVG(size){
       <path d="M10 21 H90 L84 45 q-9 8 -18.5 0 q-9 8 -18.5 0 q-9 8 -18.5 0 Z" fill="currentColor"/>
     </g>
     <text x="50" y="92" text-anchor="middle" font-family="Instrument Sans, system-ui, sans-serif"
-          font-size="38" font-weight="700" fill="currentColor">SE</text>
+          font-size="34" font-weight="700" fill="currentColor">TU</text>
   </svg>`;
 }
 
@@ -2757,7 +2775,7 @@ function statusToast({title, body, code, kind}){
 
 /* the message the shop receives */
 function orderText(){
-  const L=["SMART EXPRESS ORDER "+S.code,
+  const L=[SHOP_NAME.toUpperCase()+" ORDER "+S.code,
            "Name: "+S.name,
            S.phone?("Phone: "+S.phone):"",
            wantsDeliv()?("DELIVERY TO: "+[S.address,S.postcode].filter(Boolean).join(", ")):"",
@@ -3077,7 +3095,10 @@ function viewShop(){
 
   const brow=el("div","brow slim");
   const bmark=el("div","bmark"); bmark.innerHTML=logoSVG(26);
-  brow.append(bmark, el("div","bword",esc(SHOP_NAME.toUpperCase())),
+  const bwrap=el("div","bwrap");
+  bwrap.appendChild(el("div","bword",esc(SHOP_SHORT.toUpperCase())));
+  bwrap.appendChild(el("div","bsmall","your home"));
+  brow.append(bmark, bwrap,
               el("div","bspace"), themeBtn(), cornerBar());
   top.appendChild(brow);
 
@@ -4055,7 +4076,7 @@ function findUsTop(){
   }
   if(textNumber()){
     const live=S.orders?.filter(ACTIVE)[0];
-    const body=encodeURIComponent(live ? `Hello, about my Smart Express order ${live.code}: ` : "Hello Smart Express, ");
+    const body=encodeURIComponent(live ? `Hello, about my ${SHOP_SHORT} order ${live.code}: ` : `Hello ${SHOP_SHORT}, `);
     const m=el("a","tc-btn",ic("chat",16)+" Message");
     m.href=`sms:${textNumber()}?&body=${body}`; row.appendChild(m);
   }
@@ -4095,7 +4116,7 @@ function findUs(compact){
     row.appendChild(m);
   } else if(textNumber()){
     const m=el("a","fbtn",ic("chat",16)+" Message the shop");
-    m.href=`sms:${textNumber()}?&body=${encodeURIComponent("Hello Smart Express, ")}`;
+    m.href=`sms:${textNumber()}?&body=${encodeURIComponent(`Hello ${SHOP_SHORT}, `)}`;
     row.appendChild(m);
   }
   wrap.appendChild(row);
@@ -4611,8 +4632,8 @@ function viewSent(){
   if(seen || matchMedia("(prefers-reduced-motion: reduce)").matches){ sp.remove(); return; }
   try{ sessionStorage.setItem("smartexpress.splash","1"); }catch(e){}
 
-  const name=$("#spName");
-  [...SHOP_NAME.toUpperCase()].forEach((c,i)=>{
+  const name=$("#spName");   /* the shout is the short name; "your home" sits under it */
+  [...SHOP_SHORT.toUpperCase()].forEach((c,i)=>{
     const s=el("span","ch", c===" " ? "&nbsp;" : esc(c));
     s.style.animationDelay=(1.52+i*0.024)+"s";   /* once the sign is lit */
     name.appendChild(s);

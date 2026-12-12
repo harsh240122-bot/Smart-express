@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#141414">
-<title>Smart Express — shop app</title>
+<title>Top Up Your Home — shop app</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
@@ -124,10 +124,16 @@
   }
   .brand{display:flex;align-items:center;gap:10px;padding:11px 0 8px}
   .brand .logo{color:var(--amber);line-height:0;display:inline-flex}
+  .brand .brandtxt{display:flex;flex-direction:column;min-width:0}
   .brand .mark{
     font-family:"Archivo",system-ui,sans-serif;
     font-weight:800;font-stretch:112%;
-    font-size:14px;letter-spacing:.04em;color:var(--amber);
+    font-size:14px;letter-spacing:.04em;color:var(--amber);line-height:1.05;
+  }
+  .brand .small{
+    font-family:"Archivo",system-ui,sans-serif;font-weight:600;
+    font-size:9.5px;letter-spacing:.15em;line-height:1.05;
+    color:var(--amber);opacity:.68;
   }
   .brand .bell{
     margin-left:auto;width:38px;height:38px;border-radius:11px;
@@ -1001,7 +1007,7 @@
     0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--coral) 55%,transparent)}
     50%    {box-shadow:0 0 0 7px transparent}
   }
-  body.hasnag .brand .mark{display:none}
+  body.hasnag .brand .brandtxt{display:none}
   body.hasnag .nagbtn{margin-left:2px}
   body.locked .nagbtn{display:none}
   @media (prefers-reduced-motion: reduce){ .nagbtn.loud{animation:none} }
@@ -1011,7 +1017,7 @@
 
 <header>
   <div class="wrap brand">
-    <span class="logo" id="brandLogo"></span><span class="mark">SMART EXPRESS</span>
+    <span class="logo" id="brandLogo"></span><span class="brandtxt"><span class="mark">TOP UP</span><span class="small">your home</span></span>
     <button class="tgl" id="tglCollect" hidden></button>
     <button class="tgl" id="tglDeliver" hidden></button>
     <button class="bell" id="bell" aria-label="Turn on alerts"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></button>
@@ -1092,7 +1098,7 @@ function ic(name,size,cls){
 }
 
 /* ============================================================
-   SMART EXPRESS — shop app
+   TOP UP YOUR HOME — shop app
    Three jobs in one place:
      1. Collections  — customer orders to pick and hand over
      2. Stock run    — the shop's own shopping list
@@ -1127,7 +1133,10 @@ function markAllRead(){ S.notes=S.notes.map(n=>({...n,read:true})); saveNotes(S.
 
 const CRED_KEY = "smartexpress.shoplogin";
 /* printed at the top of every receipt - change these and they change everywhere */
-const SHOP_NAME    = "Smart Express";
+const SHOP_NAME    = "Top Up Your Home";
+/* The full name needs room. In the top bar and anywhere narrow, the
+   short one goes instead. */
+const SHOP_SHORT   = "Top Up";
 const SHOP_ADDRESS = "74 Wood Ln, Dagenham RM8 2NT";
 const SHOP_PHONE   = "07301078597";
 const SHOP_VAT     = "";      /* a VAT number goes here if you're registered */
@@ -2204,7 +2213,7 @@ function shopSignOut(){
   S.cloud=null; toast("Signed out of online orders"); render();
 }
 
-/* Smart Express mark: a shop bag with a double chevron cut out of it. */
+/* Top Up Your Home mark: a shop bag with a double chevron cut out of it. */
 let logoN=0;
 function logoSVG(size){
   const id="se"+(++logoN);
@@ -2215,7 +2224,7 @@ function logoSVG(size){
         <path d="M69 20 L65 48 M53 20 L49 48 M37 20 L33 48" stroke="#000" stroke-width="7"/></mask>
       <mask id="se${id}"><rect width="100" height="100" fill="#fff"/>
         <text x="50" y="80" text-anchor="middle" font-family="Instrument Sans, system-ui, sans-serif"
-              font-size="23" font-weight="700" fill="#000">SE</text></mask>
+              font-size="23" font-weight="700" fill="#000">TU</text></mask>
     </defs>
     <rect x="11" y="15" width="78" height="7.5" rx="3.75" fill="currentColor"/>
     <g mask="url(#st${id})">
@@ -2225,7 +2234,7 @@ function logoSVG(size){
       <rect x="23" y="55" width="54" height="32" rx="7" stroke="currentColor" stroke-width="6.5" fill="none"/>
     </g>
     <text x="50" y="80" text-anchor="middle" font-family="Instrument Sans, system-ui, sans-serif"
-          font-size="23" font-weight="700" fill="currentColor">SE</text>
+          font-size="23" font-weight="700" fill="currentColor">TU</text>
   </svg>`;
   /* small sizes: the window frame would close up, so the SE stands on its own */
   return `<svg viewBox="0 0 100 100" width="${size}" height="${size}" fill="none" aria-hidden="true">
@@ -2236,7 +2245,7 @@ function logoSVG(size){
       <path d="M10 21 H90 L84 45 q-9 8 -18.5 0 q-9 8 -18.5 0 q-9 8 -18.5 0 Z" fill="currentColor"/>
     </g>
     <text x="50" y="92" text-anchor="middle" font-family="Instrument Sans, system-ui, sans-serif"
-          font-size="38" font-weight="700" fill="currentColor">SE</text>
+          font-size="34" font-weight="700" fill="currentColor">TU</text>
   </svg>`;
 }
 
@@ -3613,7 +3622,7 @@ function chrome(){
   else if(S.tab==="products"){ title="Products"; sub=`${S.catalog.reduce((n,c)=>n+(c.items||[]).length,0)} stored`; }
   else if(S.tab==="history"){ title="History"; sub="Past runs and orders"; }
   else if(S.tab==="sales"){ title="Sales"; sub=PERIODS[S.period||"day"].sub(); }
-  if(locked()){ title="Smart Express"; sub="Sign in to get started"; }
+  if(locked()){ title=SHOP_NAME; sub="Sign in to get started"; }
   $("#hTitle").textContent=title; $("#hSub").textContent=sub;
 
   const hrow=$("#hrow");
@@ -3633,7 +3642,7 @@ function chrome(){
 }
 
 
-const BUILD="4 Dec 14:25";
+const BUILD="12 Dec 22:25";
 function locked(){ return cloudOn() && (!signedIn() || ME.revoked); }
 
 function render(){
@@ -3690,9 +3699,9 @@ function textCustomer(o,kind){
   if(!num) return toast("No phone number on this order.");
   const tot=billOf(o.items||[]).sum;
   const msg = kind==="ready"
-    ? `Hi ${o.customer||"there"}, your Smart Express order ${o.code} is ready to collect.`+
+    ? `Hi ${o.customer||"there"}, your ${SHOP_SHORT} order ${o.code} is ready to collect.`+
       (tot?` ${money(tot)} to pay at the counter.`:"")
-    : `Hi ${o.customer||"there"}, about your Smart Express order ${o.code}: `;
+    : `Hi ${o.customer||"there"}, about your ${SHOP_SHORT} order ${o.code}: `;
   location.href = `sms:${num}?&body=${encodeURIComponent(msg)}`;
 }
 const statusWord=(s,o)=>{
